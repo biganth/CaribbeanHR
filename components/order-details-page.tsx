@@ -161,12 +161,10 @@ export function OrderDetailsPage({ orderId, onBack }: OrderDetailsPageProps) {
   }
 
   const handleStatusUpdate = () => {
-    // TODO: Implement status update API call
     console.log("Updating order status to:", orderStatus)
   }
 
   const handleNotesUpdate = () => {
-    // TODO: Implement notes update API call
     console.log("Updating order notes to:", notes)
   }
 
@@ -327,7 +325,6 @@ export function OrderDetailsPage({ orderId, onBack }: OrderDetailsPageProps) {
         </Card>
       </div>
 
-      {/* Order Items */}
       {/* Order Details Card */}
       <Card>
         <CardHeader>
@@ -374,10 +371,7 @@ export function OrderDetailsPage({ orderId, onBack }: OrderDetailsPageProps) {
                   <DialogHeader>
                     <DialogTitle>Invoice - {orderDetails.orderNumber}</DialogTitle>
                   </DialogHeader>
-
-                  {/* Invoice Content */}
                   <div className="bg-white border border-gray-200 rounded-lg">
-                    {/* Invoice Header */}
                     <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-4">
@@ -398,188 +392,76 @@ export function OrderDetailsPage({ orderId, onBack }: OrderDetailsPageProps) {
                         </div>
                       </div>
                     </div>
-
-                    {/* Company & Customer Info */}
-                    <div className="p-6 bg-gray-50 border-b border-gray-200">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        {/* From */}
-                        <div>
-                          <h4 className="font-bold text-gray-900 mb-2">FROM:</h4>
-                          <div className="text-sm space-y-1 text-gray-700">
-                            <p className="font-semibold text-gray-900">{COMPANY_INFO.name}</p>
-                            <p>{COMPANY_INFO.address}</p>
-                            <p>{COMPANY_INFO.city}</p>
-                            <p>
-                              <span className="font-medium">Phone:</span> {COMPANY_INFO.phone}
-                            </p>
-                            <p>
-                              <span className="font-medium">Email:</span> {COMPANY_INFO.email}
-                            </p>
-                            <p>
-                              <span className="font-medium">Web:</span> {COMPANY_INFO.website}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* To */}
-                        <div>
-                          <h4 className="font-bold text-gray-900 mb-2">TO:</h4>
-                          <div className="text-sm space-y-1 text-gray-700">
-                            <p className="font-semibold text-gray-900">{orderDetails.customer.name}</p>
-                            <p>
-                              <span className="font-medium">Contact:</span> {orderDetails.customer.contact}
-                            </p>
-                            <p>{orderDetails.customer.address}</p>
-                            <p>
-                              <span className="font-medium">Phone:</span> {orderDetails.customer.phone}
-                            </p>
-                            <p>
-                              <span className="font-medium">Email:</span> {orderDetails.customer.email}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Delivery Info */}
-                      <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <h4 className="font-bold text-gray-900 mb-2">DELIVERY INFORMATION:</h4>
-                        <p className="text-sm text-gray-700">
-                          <span className="font-medium">Expected Delivery Date:</span>{" "}
-                          <span className="font-semibold">
-                            {new Date(orderDetails.deliveryDate).toLocaleDateString()}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Invoice Items */}
-                    <div className="p-6 bg-white">
-                      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                        <Table>
-                          <TableHeader>
-                            <TableRow className="bg-gray-100 border-b border-gray-200">
-                              <TableHead className="font-bold text-gray-900">Item Description</TableHead>
-                              <TableHead className="font-bold text-center text-gray-900">Qty</TableHead>
-                              <TableHead className="font-bold text-center text-gray-900">Unit</TableHead>
-                              <TableHead className="font-bold text-right text-gray-900">Price/Unit</TableHead>
-                              <TableHead className="font-bold text-right text-gray-900">Weight (KGs)</TableHead>
-                              <TableHead className="font-bold text-right text-gray-900">Line Total</TableHead>
+                    <div className="p-6">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Item Description</TableHead>
+                            <TableHead className="text-center">Qty</TableHead>
+                            <TableHead className="text-right">Price/Unit</TableHead>
+                            <TableHead className="text-right">Total</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {orderDetails.lineItems.map((item) => (
+                            <TableRow key={item.id}>
+                              <TableCell>{item.feedType}</TableCell>
+                              <TableCell className="text-center">{item.quantity.toLocaleString()}</TableCell>
+                              <TableCell className="text-right">
+                                $
+                                {item.pricePerBag.toLocaleString("en-US", {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                $
+                                {item.totalPrice.toLocaleString("en-US", {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2,
+                                })}
+                              </TableCell>
                             </TableRow>
-                          </TableHeader>
-                          <TableBody className="bg-white">
-                            {orderDetails.lineItems.map((item, index) => (
-                              <TableRow key={item.id} className={index % 2 === 0 ? "bg-gray-50" : "bg-white"}>
-                                <TableCell className="text-gray-900">
-                                  <div>
-                                    <p className="font-semibold">{item.feedType}</p>
-                                    <p className="text-xs text-gray-600">Premium quality feed</p>
-                                  </div>
-                                </TableCell>
-                                <TableCell className="text-center font-semibold text-gray-900">
-                                  {item.quantity.toLocaleString()}
-                                </TableCell>
-                                <TableCell className="text-center text-sm text-gray-700">Bags (30kg)</TableCell>
-                                <TableCell className="text-right font-semibold text-gray-900">
-                                  $
-                                  {item.pricePerBag.toLocaleString("en-US", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2,
-                                  })}
-                                </TableCell>
-                                <TableCell className="text-right font-medium text-gray-900">
-                                  {item.weight.toLocaleString()}
-                                </TableCell>
-                                <TableCell className="text-right font-bold text-gray-900">
-                                  $
-                                  {item.totalPrice.toLocaleString("en-US", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2,
-                                  })}
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </div>
-
-                      {/* Invoice Totals */}
-                      <div className="mt-6 border-t border-gray-200 pt-4 bg-white">
-                        <div className="flex justify-end">
-                          <div className="w-80 space-y-2">
-                            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                              <div className="flex justify-between py-2">
-                                <span className="font-semibold text-gray-900">Subtotal:</span>
-                                <span className="font-semibold text-gray-900">
-                                  $
-                                  {orderDetails.subtotal.toLocaleString("en-US", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2,
-                                  })}
-                                </span>
-                              </div>
-                              <div className="flex justify-between py-2">
-                                <span className="font-semibold text-gray-900">Tax (8%):</span>
-                                <span className="font-semibold text-gray-900">
-                                  $
-                                  {orderDetails.tax.toLocaleString("en-US", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2,
-                                  })}
-                                </span>
-                              </div>
-                              <div className="flex justify-between py-2 border-t-2 border-gray-300">
-                                <span className="text-lg font-bold text-gray-900">TOTAL:</span>
-                                <span className="text-lg font-bold text-blue-600">
-                                  $
-                                  {orderDetails.total.toLocaleString("en-US", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2,
-                                  })}
-                                </span>
-                              </div>
-                              <div className="mt-4 p-3 bg-blue-50 rounded border border-blue-200">
-                                <div className="text-sm text-gray-700">
-                                  <p>
-                                    <span className="font-semibold">Total Bags:</span>{" "}
-                                    {orderDetails.totalBags.toLocaleString()}
-                                  </p>
-                                  <p>
-                                    <span className="font-semibold">Total Weight:</span>{" "}
-                                    {orderDetails.totalWeight.toLocaleString()} KGs
-                                  </p>
-                                  <p>
-                                    <span className="font-semibold">Line Items:</span> {orderDetails.lineItems.length}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
+                          ))}
+                        </TableBody>
+                      </Table>
+                      <div className="mt-6 flex justify-end">
+                        <div className="w-80 space-y-2">
+                          <div className="flex justify-between">
+                            <span>Subtotal:</span>
+                            <span>
+                              $
+                              {orderDetails.subtotal.toLocaleString("en-US", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
+                            </span>
                           </div>
-                        </div>
-                      </div>
-
-                      {/* Terms and Notes */}
-                      <div className="mt-8 pt-6 border-t border-gray-200 bg-white">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-                          <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                            <h4 className="font-bold mb-2 text-gray-900">TERMS & CONDITIONS:</h4>
-                            <ul className="space-y-1 text-gray-700">
-                              <li className="font-medium">• Payment due within 30 days</li>
-                              <li className="font-medium">• Delivery subject to weather conditions</li>
-                              <li className="font-medium">• Prices valid for 30 days</li>
-                              <li className="font-medium">• Quality guaranteed</li>
-                            </ul>
+                          <div className="flex justify-between">
+                            <span>Tax (8%):</span>
+                            <span>
+                              $
+                              {orderDetails.tax.toLocaleString("en-US", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
+                            </span>
                           </div>
-                          <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                            <h4 className="font-bold mb-2 text-gray-900">NOTES:</h4>
-                            <p className="text-gray-700 font-medium">
-                              Thank you for choosing SuperFeeds. We appreciate your business and look forward to serving
-                              your feed needs.
-                            </p>
+                          <div className="flex justify-between border-t pt-2 font-bold">
+                            <span>Total:</span>
+                            <span>
+                              $
+                              {orderDetails.total.toLocaleString("en-US", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
+                            </span>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </DialogContent>
+                  </div>
+                </DialogContent>
               </Dialog>
             </div>
 
