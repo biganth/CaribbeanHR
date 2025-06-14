@@ -603,8 +603,8 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
           </Card>
 
           {/* Professional Invoice Summary */}
-          <Card>
-            <CardContent className="p-0">
+          <Card className="bg-white border border-gray-200">
+            <CardContent className="p-0 bg-white">
               {/* Invoice Header */}
               <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6">
                 <div className="flex items-center justify-between">
@@ -628,18 +628,24 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
               </div>
 
               {/* Company & Customer Info */}
-              <div className="p-6 bg-gray-50 border-b">
+              <div className="p-6 bg-gray-50 border-b border-gray-200">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {/* From */}
                   <div>
                     <h4 className="font-bold text-gray-900 mb-2">FROM:</h4>
-                    <div className="text-sm space-y-1">
-                      <p className="font-semibold">{COMPANY_INFO.name}</p>
+                    <div className="text-sm space-y-1 text-gray-700">
+                      <p className="font-semibold text-gray-900">{COMPANY_INFO.name}</p>
                       <p>{COMPANY_INFO.address}</p>
                       <p>{COMPANY_INFO.city}</p>
-                      <p>Phone: {COMPANY_INFO.phone}</p>
-                      <p>Email: {COMPANY_INFO.email}</p>
-                      <p>Web: {COMPANY_INFO.website}</p>
+                      <p>
+                        <span className="font-medium">Phone:</span> {COMPANY_INFO.phone}
+                      </p>
+                      <p>
+                        <span className="font-medium">Email:</span> {COMPANY_INFO.email}
+                      </p>
+                      <p>
+                        <span className="font-medium">Web:</span> {COMPANY_INFO.website}
+                      </p>
                     </div>
                   </div>
 
@@ -647,12 +653,18 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
                   <div>
                     <h4 className="font-bold text-gray-900 mb-2">TO:</h4>
                     {selectedCustomer && (
-                      <div className="text-sm space-y-1">
-                        <p className="font-semibold">{selectedCustomer.name}</p>
-                        <p>Contact: {selectedCustomer.contact}</p>
+                      <div className="text-sm space-y-1 text-gray-700">
+                        <p className="font-semibold text-gray-900">{selectedCustomer.name}</p>
+                        <p>
+                          <span className="font-medium">Contact:</span> {selectedCustomer.contact}
+                        </p>
                         <p>{selectedCustomer.address}</p>
-                        <p>Phone: {selectedCustomer.phone}</p>
-                        <p>Email: {selectedCustomer.email}</p>
+                        <p>
+                          <span className="font-medium">Phone:</span> {selectedCustomer.phone}
+                        </p>
+                        <p>
+                          <span className="font-medium">Email:</span> {selectedCustomer.email}
+                        </p>
                       </div>
                     )}
                   </div>
@@ -660,62 +672,70 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
 
                 {/* Delivery Info */}
                 {deliveryDate && (
-                  <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+                  <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
                     <h4 className="font-bold text-gray-900 mb-2">DELIVERY INFORMATION:</h4>
-                    <p className="text-sm">
+                    <p className="text-sm text-gray-700">
                       <span className="font-medium">Expected Delivery Date:</span>{" "}
-                      {format(deliveryDate, "EEEE, MMMM do, yyyy")}
+                      <span className="font-semibold">{format(deliveryDate, "EEEE, MMMM do, yyyy")}</span>
                     </p>
                   </div>
                 )}
               </div>
 
               {/* Invoice Items */}
-              <div className="p-6">
+              <div className="p-6 bg-white">
                 {validLineItems.length > 0 ? (
                   <>
-                    <Table>
-                      <TableHeader>
-                        <TableRow className="bg-gray-100">
-                          <TableHead className="font-bold">Item Description</TableHead>
-                          <TableHead className="font-bold text-center">Qty</TableHead>
-                          <TableHead className="font-bold text-center">Unit</TableHead>
-                          <TableHead className="font-bold text-right">Price/Unit</TableHead>
-                          <TableHead className="font-bold text-right">Weight (KGs)</TableHead>
-                          <TableHead className="font-bold text-right">Line Total</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {validLineItems.map((item, index) => {
-                          const feedType = getFeedType(item.feedTypeId)
-                          if (!feedType) return null
+                    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="bg-gray-100 border-b border-gray-200">
+                            <TableHead className="font-bold text-gray-900">Item Description</TableHead>
+                            <TableHead className="font-bold text-center text-gray-900">Qty</TableHead>
+                            <TableHead className="font-bold text-center text-gray-900">Unit</TableHead>
+                            <TableHead className="font-bold text-right text-gray-900">Price/Unit</TableHead>
+                            <TableHead className="font-bold text-right text-gray-900">Weight (KGs)</TableHead>
+                            <TableHead className="font-bold text-right text-gray-900">Line Total</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody className="bg-white">
+                          {validLineItems.map((item, index) => {
+                            const feedType = getFeedType(item.feedTypeId)
+                            if (!feedType) return null
 
-                          const itemWeight = item.quantity * 30
-                          const itemTotal = item.quantity * feedType.pricePerBag
+                            const itemWeight = item.quantity * 30
+                            const itemTotal = item.quantity * feedType.pricePerBag
 
-                          return (
-                            <TableRow key={item.id} className={index % 2 === 0 ? "bg-gray-50" : ""}>
-                              <TableCell>
-                                <div>
-                                  <p className="font-medium">{feedType.name}</p>
-                                  <p className="text-xs text-muted-foreground">Premium quality feed</p>
-                                </div>
-                              </TableCell>
-                              <TableCell className="text-center font-medium">{item.quantity}</TableCell>
-                              <TableCell className="text-center text-sm">Bags (30kg)</TableCell>
-                              <TableCell className="text-right font-medium">
-                                ${feedType.pricePerBag.toFixed(2)}
-                              </TableCell>
-                              <TableCell className="text-right">{itemWeight.toLocaleString()}</TableCell>
-                              <TableCell className="text-right font-bold">${itemTotal.toFixed(2)}</TableCell>
-                            </TableRow>
-                          )
-                        })}
-                      </TableBody>
-                    </Table>
+                            return (
+                              <TableRow key={item.id} className={index % 2 === 0 ? "bg-gray-50" : "bg-white"}>
+                                <TableCell className="text-gray-900">
+                                  <div>
+                                    <p className="font-semibold">{feedType.name}</p>
+                                    <p className="text-xs text-gray-600">Premium quality feed</p>
+                                  </div>
+                                </TableCell>
+                                <TableCell className="text-center font-semibold text-gray-900">
+                                  {item.quantity}
+                                </TableCell>
+                                <TableCell className="text-center text-sm text-gray-700">Bags (30kg)</TableCell>
+                                <TableCell className="text-right font-semibold text-gray-900">
+                                  ${feedType.pricePerBag.toFixed(2)}
+                                </TableCell>
+                                <TableCell className="text-right font-medium text-gray-900">
+                                  {itemWeight.toLocaleString()}
+                                </TableCell>
+                                <TableCell className="text-right font-bold text-gray-900">
+                                  ${itemTotal.toFixed(2)}
+                                </TableCell>
+                              </TableRow>
+                            )
+                          })}
+                        </TableBody>
+                      </Table>
+                    </div>
 
                     {/* Invoice Totals */}
-                    <div className="mt-6 border-t pt-4">
+                    <div className="mt-6 border-t border-gray-200 pt-4 bg-white">
                       <div className="flex justify-end">
                         <div className="w-80 space-y-2">
                           {(() => {
@@ -727,35 +747,35 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
                             const total = subtotal + tax
 
                             return (
-                              <>
+                              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                                 <div className="flex justify-between py-2">
-                                  <span className="font-medium">Subtotal:</span>
-                                  <span className="font-medium">${subtotal.toFixed(2)}</span>
+                                  <span className="font-semibold text-gray-900">Subtotal:</span>
+                                  <span className="font-semibold text-gray-900">${subtotal.toFixed(2)}</span>
                                 </div>
                                 <div className="flex justify-between py-2">
-                                  <span className="font-medium">Tax (8%):</span>
-                                  <span className="font-medium">${tax.toFixed(2)}</span>
+                                  <span className="font-semibold text-gray-900">Tax (8%):</span>
+                                  <span className="font-semibold text-gray-900">${tax.toFixed(2)}</span>
                                 </div>
                                 <div className="flex justify-between py-2 border-t-2 border-gray-300">
-                                  <span className="text-lg font-bold">TOTAL:</span>
+                                  <span className="text-lg font-bold text-gray-900">TOTAL:</span>
                                   <span className="text-lg font-bold text-blue-600">${total.toFixed(2)}</span>
                                 </div>
-                                <div className="mt-4 p-3 bg-blue-50 rounded">
-                                  <div className="text-sm">
+                                <div className="mt-4 p-3 bg-blue-50 rounded border border-blue-200">
+                                  <div className="text-sm text-gray-700">
                                     <p>
-                                      <span className="font-medium">Total Items:</span> {totalItems}
+                                      <span className="font-semibold">Total Items:</span> {totalItems}
                                     </p>
                                     <p>
-                                      <span className="font-medium">Total Weight:</span> {totalWeight.toLocaleString()}{" "}
-                                      KGs
+                                      <span className="font-semibold">Total Weight:</span>{" "}
+                                      {totalWeight.toLocaleString()} KGs
                                     </p>
                                     <p>
-                                      <span className="font-medium">Total Bags:</span>{" "}
+                                      <span className="font-semibold">Total Bags:</span>{" "}
                                       {validLineItems.reduce((sum, item) => sum + item.quantity, 0)}
                                     </p>
                                   </div>
                                 </div>
-                              </>
+                              </div>
                             )
                           })()}
                         </div>
@@ -763,20 +783,20 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
                     </div>
 
                     {/* Terms and Notes */}
-                    <div className="mt-8 pt-6 border-t border-gray-200">
+                    <div className="mt-8 pt-6 border-t border-gray-200 bg-white">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-                        <div>
-                          <h4 className="font-bold mb-2">TERMS & CONDITIONS:</h4>
-                          <ul className="space-y-1 text-muted-foreground">
-                            <li>• Payment due within 30 days</li>
-                            <li>• Delivery subject to weather conditions</li>
-                            <li>• Prices valid for 30 days</li>
-                            <li>• Quality guaranteed</li>
+                        <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                          <h4 className="font-bold mb-2 text-gray-900">TERMS & CONDITIONS:</h4>
+                          <ul className="space-y-1 text-gray-700">
+                            <li className="font-medium">• Payment due within 30 days</li>
+                            <li className="font-medium">• Delivery subject to weather conditions</li>
+                            <li className="font-medium">• Prices valid for 30 days</li>
+                            <li className="font-medium">• Quality guaranteed</li>
                           </ul>
                         </div>
-                        <div>
-                          <h4 className="font-bold mb-2">NOTES:</h4>
-                          <p className="text-muted-foreground">
+                        <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                          <h4 className="font-bold mb-2 text-gray-900">NOTES:</h4>
+                          <p className="text-gray-700 font-medium">
                             Thank you for choosing SuperFeeds. We appreciate your business and look forward to serving
                             your feed needs.
                           </p>
@@ -785,8 +805,8 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
                     </div>
                   </>
                 ) : (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <p>No items added to order yet</p>
+                  <div className="text-center py-8 text-gray-600 bg-gray-50 rounded-lg border border-gray-200">
+                    <p className="font-medium">No items added to order yet</p>
                     <p className="text-sm">Add line items above to see invoice details</p>
                   </div>
                 )}

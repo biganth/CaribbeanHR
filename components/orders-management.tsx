@@ -47,6 +47,7 @@ import { Calendar as CalendarComponent } from "@/components/ui/calendar"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { format } from "date-fns"
 import { CreateOrderPage } from "./create-order-page"
+import { OrderDetailsPage } from "./order-details-page"
 
 export type Order = {
   id: string
@@ -380,6 +381,7 @@ export function OrdersManagement() {
   const [globalFilter, setGlobalFilter] = React.useState("")
   const [dateRange, setDateRange] = React.useState<{ from?: Date; to?: Date }>({})
   const [showCreateOrderPage, setShowCreateOrderPage] = React.useState(false)
+  const [selectedOrderId, setSelectedOrderId] = React.useState<string | null>(null)
 
   const columns: ColumnDef<Order>[] = [
     {
@@ -411,7 +413,14 @@ export function OrdersManagement() {
           </Button>
         )
       },
-      cell: ({ row }) => <div className="font-medium">{row.getValue("orderNumber")}</div>,
+      cell: ({ row }) => (
+        <div
+          className="font-medium cursor-pointer hover:text-blue-600 hover:underline"
+          onClick={() => setSelectedOrderId(row.original.id)}
+        >
+          {row.getValue("orderNumber")}
+        </div>
+      ),
     },
     {
       accessorKey: "customer",
@@ -426,7 +435,14 @@ export function OrdersManagement() {
           </div>
         )
       },
-      cell: ({ row }) => <div className="max-w-[150px] truncate">{row.getValue("customer")}</div>,
+      cell: ({ row }) => (
+        <div
+          className="max-w-[150px] truncate cursor-pointer hover:text-blue-600"
+          onClick={() => setSelectedOrderId(row.original.id)}
+        >
+          {row.getValue("customer")}
+        </div>
+      ),
       filterFn: (row, id, value) => {
         return value.includes(row.getValue(id))
       },
@@ -548,9 +564,9 @@ export function OrdersManagement() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => setSelectedOrderId(order.id)}>View details</DropdownMenuItem>
               <DropdownMenuItem onClick={() => navigator.clipboard.writeText(order.id)}>Copy order ID</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>View details</DropdownMenuItem>
               <DropdownMenuItem>Edit order</DropdownMenuItem>
               <DropdownMenuItem>Duplicate</DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -587,9 +603,14 @@ export function OrdersManagement() {
     },
   })
 
-  // Show create order page instead of orders list
+  // Show create order page
   if (showCreateOrderPage) {
     return <CreateOrderPage onBack={() => setShowCreateOrderPage(false)} />
+  }
+
+  // Show order details page
+  if (selectedOrderId) {
+    return <OrderDetailsPage orderId={selectedOrderId} onBack={() => setSelectedOrderId(null)} />
   }
 
   // Clear all filters
@@ -747,7 +768,12 @@ export function OrdersManagement() {
                 <TableBody>
                   {table.getRowModel().rows?.length ? (
                     table.getRowModel().rows.map((row) => (
-                      <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                      <TableRow
+                        key={row.id}
+                        data-state={row.getIsSelected() && "selected"}
+                        className="cursor-pointer hover:bg-muted/50"
+                        onClick={() => setSelectedOrderId(row.original.id)}
+                      >
                         {row.getVisibleCells().map((cell) => (
                           <TableCell key={cell.id} className="whitespace-nowrap">
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
