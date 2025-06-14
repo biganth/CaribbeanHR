@@ -17,11 +17,16 @@ import {
   Settings,
   Bell,
   Search,
-  Filter,
   Download,
   Plus,
   Eye,
   Edit,
+  ChevronDown,
+  Factory,
+  Truck,
+  Thermometer,
+  Shield,
+  Wrench,
 } from "lucide-react"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -53,7 +58,20 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  SidebarInset,
 } from "@/components/ui/sidebar"
+
+import { FeedMillOverview } from "../components/feed-mill-content"
+import { HatcheryOverview } from "../components/hatchery-content"
+import { BreederOverview } from "../components/breeder-content"
+import { BroilerOverview } from "../components/broiler-content"
+import { LayerOverview } from "../components/layer-content"
+import { CBFOverview } from "../components/cbf-content"
+import { ProcessingOverview } from "../components/processing-content"
+import { OrdersManagement } from "../components/orders-management"
+import { DeliveriesManagement } from "../components/deliveries-management"
+import { CustomersManagement } from "../components/customers-management"
+import { ProductsManagement } from "../components/products-management"
 
 // Mock data
 const flockData = [
@@ -94,20 +112,123 @@ const salesData = [
   { id: 4, customer: "Bakery Supply", product: "Grade A Eggs", quantity: 600, amount: 1800, status: "Delivered" },
 ]
 
-function AppSidebar() {
-  const [activeSection, setActiveSection] = useState("overview")
-
-  const menuItems = [
-    { id: "overview", title: "Overview", icon: BarChart3 },
-    { id: "flock", title: "Flock Management", icon: Bird },
-    { id: "production", title: "Production", icon: Egg },
-    { id: "inventory", title: "Inventory", icon: Package },
-    { id: "sales", title: "Sales & Orders", icon: ShoppingCart },
-    { id: "finance", title: "Finance", icon: DollarSign },
-    { id: "staff", title: "Staff", icon: Users },
-    { id: "reports", title: "Reports", icon: FileText },
-    { id: "settings", title: "Settings", icon: Settings },
+function AppSidebar({
+  activeVertical,
+  setActiveVertical,
+  activeSection,
+  setActiveSection,
+}: {
+  activeVertical: string
+  setActiveVertical: (vertical: string) => void
+  activeSection: string
+  setActiveSection: (section: string) => void
+}) {
+  const feedMillMenuItems = [
+    { id: "dashboard", title: "Dashboard", icon: BarChart3, level: 0 },
+    { id: "orders", title: "Orders", icon: ShoppingCart, level: 0 },
+    { id: "deliveries", title: "Deliveries", icon: Truck, level: 0 },
+    { id: "customers", title: "Customers", icon: Users, level: 0 },
+    { id: "products", title: "Products", icon: Package, level: 0 },
+    { id: "formulas", title: "Formulas", icon: FileText, level: 0 },
+    { id: "production", title: "Feed Production", icon: Factory, level: 0 },
+    { id: "inventory", title: "Inventory", icon: Package, level: 0 },
+    { id: "quality", title: "Quality Control", icon: Shield, level: 0 },
+    { id: "grain-offloading", title: "Grain Offloading", icon: Truck, level: 0 },
+    { id: "reports", title: "Reports", icon: FileText, level: 0 },
+    { id: "settings", title: "Settings", icon: Settings, level: 0 },
   ]
+
+  const hatcheryMenuItems = [
+    { id: "dashboard", title: "Dashboard", icon: BarChart3, level: 0 },
+    { id: "incubation", title: "Incubation", icon: Thermometer, level: 0 },
+    { id: "breeding", title: "Breeding Stock", icon: Bird, level: 0 },
+    { id: "hatching", title: "Hatching Process", icon: Egg, level: 0 },
+    { id: "chick-care", title: "Chick Care", icon: Activity, level: 0 },
+    { id: "health", title: "Health Management", icon: Shield, level: 0 },
+    { id: "environment", title: "Environment Control", icon: Thermometer, level: 0 },
+    { id: "reports", title: "Reports", icon: FileText, level: 0 },
+    { id: "settings", title: "Settings", icon: Settings, level: 0 },
+  ]
+
+  const breederMenuItems = [
+    { id: "dashboard", title: "Dashboard", icon: BarChart3, level: 0 },
+    { id: "breeding", title: "Breeding Management", icon: Bird, level: 0 },
+    { id: "genetics", title: "Genetics Program", icon: Activity, level: 0 },
+    { id: "reproduction", title: "Reproduction", icon: Egg, level: 0 },
+    { id: "health", title: "Health Management", icon: Shield, level: 0 },
+    { id: "nutrition", title: "Nutrition Program", icon: Package, level: 0 },
+    { id: "performance", title: "Performance Tracking", icon: TrendingUp, level: 0 },
+    { id: "reports", title: "Reports", icon: FileText, level: 0 },
+    { id: "settings", title: "Settings", icon: Settings, level: 0 },
+  ]
+
+  const broilerMenuItems = [
+    { id: "dashboard", title: "Dashboard", icon: BarChart3, level: 0 },
+    { id: "flock", title: "Flock Management", icon: Bird, level: 0 },
+    { id: "growth", title: "Growth Tracking", icon: TrendingUp, level: 0 },
+    { id: "feed", title: "Feed Management", icon: Package, level: 0 },
+    { id: "health", title: "Health Management", icon: Shield, level: 0 },
+    { id: "environment", title: "Environment Control", icon: Thermometer, level: 0 },
+    { id: "processing", title: "Processing Schedule", icon: Calendar, level: 0 },
+    { id: "reports", title: "Reports", icon: FileText, level: 0 },
+    { id: "settings", title: "Settings", icon: Settings, level: 0 },
+  ]
+
+  const layerMenuItems = [
+    { id: "dashboard", title: "Dashboard", icon: BarChart3, level: 0 },
+    { id: "flock", title: "Flock Management", icon: Bird, level: 0 },
+    { id: "production", title: "Egg Production", icon: Egg, level: 0 },
+    { id: "feed", title: "Feed Management", icon: Package, level: 0 },
+    { id: "health", title: "Health Management", icon: Shield, level: 0 },
+    { id: "quality", title: "Egg Quality Control", icon: Shield, level: 0 },
+    { id: "collection", title: "Egg Collection", icon: Activity, level: 0 },
+    { id: "grading", title: "Egg Grading", icon: Eye, level: 0 },
+    { id: "reports", title: "Reports", icon: FileText, level: 0 },
+    { id: "settings", title: "Settings", icon: Settings, level: 0 },
+  ]
+
+  const cbfMenuItems = [
+    { id: "dashboard", title: "Dashboard", icon: BarChart3, level: 0 },
+    { id: "inventory", title: "Raw Materials", icon: Package, level: 0 },
+    { id: "blending", title: "Blending Operations", icon: Activity, level: 0 },
+    { id: "mixing", title: "Mixing Process", icon: Factory, level: 0 },
+    { id: "quality", title: "Quality Control", icon: Shield, level: 0 },
+    { id: "packaging", title: "Packaging", icon: Package, level: 0 },
+    { id: "storage", title: "Storage Management", icon: Package, level: 0 },
+    { id: "reports", title: "Reports", icon: FileText, level: 0 },
+    { id: "settings", title: "Settings", icon: Settings, level: 0 },
+  ]
+
+  const processingMenuItems = [
+    { id: "dashboard", title: "Dashboard", icon: BarChart3, level: 0 },
+    { id: "receiving", title: "Live Bird Receiving", icon: Truck, level: 0 },
+    { id: "slaughter", title: "Slaughter Operations", icon: Wrench, level: 0 },
+    { id: "processing", title: "Processing Lines", icon: Factory, level: 0 },
+    { id: "cutting", title: "Cutting & Deboning", icon: Wrench, level: 0 },
+    { id: "packaging", title: "Packaging", icon: Package, level: 0 },
+    { id: "cold-storage", title: "Cold Storage", icon: Thermometer, level: 0 },
+    { id: "quality", title: "Quality Control", icon: Shield, level: 0 },
+    { id: "shipping", title: "Shipping", icon: Truck, level: 0 },
+    { id: "reports", title: "Reports", icon: FileText, level: 0 },
+    { id: "settings", title: "Settings", icon: Settings, level: 0 },
+  ]
+
+  const menuItems =
+    activeVertical === "feedmill"
+      ? feedMillMenuItems
+      : activeVertical === "hatchery"
+        ? hatcheryMenuItems
+        : activeVertical === "breeder"
+          ? breederMenuItems
+          : activeVertical === "broiler"
+            ? broilerMenuItems
+            : activeVertical === "layer"
+              ? layerMenuItems
+              : activeVertical === "cbf"
+                ? cbfMenuItems
+                : activeVertical === "processing"
+                  ? processingMenuItems
+                  : feedMillMenuItems
 
   return (
     <Sidebar>
@@ -117,9 +238,65 @@ function AppSidebar() {
             <Bird className="h-4 w-4" />
           </div>
           <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-semibold">PoultryPro ERP</span>
-            <span className="truncate text-xs text-muted-foreground">Farm Management</span>
+            <span className="truncate font-semibold">SupaPoultry</span>
+            <span className="truncate text-xs text-muted-foreground">Poultry ERP</span>
           </div>
+        </div>
+        <div className="px-4 pb-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="w-full justify-between">
+                <span>
+                  {activeVertical === "feedmill"
+                    ? "Feed Mill"
+                    : activeVertical === "hatchery"
+                      ? "Hatchery"
+                      : activeVertical === "breeder"
+                        ? "Breeder"
+                        : activeVertical === "broiler"
+                          ? "Broiler"
+                          : activeVertical === "layer"
+                            ? "Layer"
+                            : activeVertical === "cbf"
+                              ? "CBF"
+                              : activeVertical === "processing"
+                                ? "Processing Plant"
+                                : "Feed Mill"}
+                </span>
+                <ChevronDown className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-[--radix-popper-anchor-width]">
+              <DropdownMenuItem onClick={() => setActiveVertical("feedmill")}>
+                <Factory className="h-4 w-4 mr-2" />
+                Feed Mill
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setActiveVertical("hatchery")}>
+                <Egg className="h-4 w-4 mr-2" />
+                Hatchery
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setActiveVertical("breeder")}>
+                <Bird className="h-4 w-4 mr-2" />
+                Breeder
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setActiveVertical("broiler")}>
+                <Activity className="h-4 w-4 mr-2" />
+                Broiler
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setActiveVertical("layer")}>
+                <Egg className="h-4 w-4 mr-2" />
+                Layer
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setActiveVertical("cbf")}>
+                <Package className="h-4 w-4 mr-2" />
+                CBF
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setActiveVertical("processing")}>
+                <Wrench className="h-4 w-4 mr-2" />
+                Processing Plant
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -134,7 +311,7 @@ function AppSidebar() {
                     isActive={activeSection === item.id}
                     onClick={() => setActiveSection(item.id)}
                   >
-                    <button className="w-full">
+                    <button className="w-full" style={{ paddingLeft: `${0.5 + item.level * 0.75}rem` }}>
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
                     </button>
@@ -183,14 +360,6 @@ function DashboardHeader() {
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input type="search" placeholder="Search..." className="pl-8" />
         </div>
-        <Button variant="outline" size="sm">
-          <Filter className="h-4 w-4 mr-2" />
-          Filter
-        </Button>
-        <Button variant="outline" size="sm">
-          <Download className="h-4 w-4 mr-2" />
-          Export
-        </Button>
       </div>
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon">
@@ -690,21 +859,10 @@ function InventoryManagement() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Critical Items</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">1</div>
-            <p className="text-xs text-muted-foreground">Items requiring immediate attention</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Value</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">$28,450</div>
-            <p className="text-xs text-muted-foreground">Current inventory value</p>
+            <p className="text-xs text-muted-foreground">Items requiring immediate action</p>
           </CardContent>
         </Card>
       </div>
@@ -712,8 +870,8 @@ function InventoryManagement() {
       {/* Inventory Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Inventory Status</CardTitle>
-          <CardDescription>Current stock levels and status of all inventory items</CardDescription>
+          <CardTitle>Inventory Details</CardTitle>
+          <CardDescription>Comprehensive list of all inventory items</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -721,10 +879,9 @@ function InventoryManagement() {
               <TableRow>
                 <TableHead>Item</TableHead>
                 <TableHead>Current Stock</TableHead>
-                <TableHead>Minimum Level</TableHead>
+                <TableHead>Minimum Stock</TableHead>
                 <TableHead>Unit</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Stock Level</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -743,14 +900,6 @@ function InventoryManagement() {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center space-x-2">
-                      <Progress value={(item.current / (item.minimum * 3)) * 100} className="w-16 h-2" />
-                      <span className="text-xs text-muted-foreground">
-                        {Math.round((item.current / item.minimum) * 100)}%
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="h-8 w-8 p-0">
@@ -759,11 +908,11 @@ function InventoryManagement() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>Update Stock</DropdownMenuItem>
-                        <DropdownMenuItem>Order More</DropdownMenuItem>
-                        <DropdownMenuItem>View History</DropdownMenuItem>
-                        <DropdownMenuSeparator />
+                        <DropdownMenuItem>View Details</DropdownMenuItem>
                         <DropdownMenuItem>Edit Item</DropdownMenuItem>
+                        <DropdownMenuItem>Adjust Stock</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="text-red-600">Remove Item</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -773,62 +922,6 @@ function InventoryManagement() {
           </Table>
         </CardContent>
       </Card>
-
-      {/* Quick Actions */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Quick Reorder</CardTitle>
-            <CardDescription>Items that need immediate attention</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm">Disinfectant</span>
-              <Button size="sm" variant="destructive">
-                Order Now
-              </Button>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm">Starter Feed</span>
-              <Button size="sm" variant="outline">
-                Order Soon
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Recent Deliveries</CardTitle>
-            <CardDescription>Latest inventory updates</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="text-sm">
-              <div className="font-medium">Layer Feed - 5,000 kg</div>
-              <div className="text-muted-foreground">Delivered 2 days ago</div>
-            </div>
-            <div className="text-sm">
-              <div className="font-medium">Vaccines - 100 doses</div>
-              <div className="text-muted-foreground">Delivered 1 week ago</div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Upcoming Orders</CardTitle>
-            <CardDescription>Scheduled deliveries</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="text-sm">
-              <div className="font-medium">Egg Cartons - 1,000 pcs</div>
-              <div className="text-muted-foreground">Expected tomorrow</div>
-            </div>
-            <div className="text-sm">
-              <div className="font-medium">Layer Feed - 3,000 kg</div>
-              <div className="text-muted-foreground">Expected in 3 days</div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   )
 }
@@ -838,68 +931,64 @@ function SalesManagement() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Sales & Orders</h2>
-          <p className="text-muted-foreground">Manage customer orders and sales performance</p>
+          <h2 className="text-2xl font-bold tracking-tight">Sales Management</h2>
+          <p className="text-muted-foreground">Manage sales orders and track customer transactions</p>
         </div>
         <Button>
           <Plus className="h-4 w-4 mr-2" />
-          New Order
+          Create Order
         </Button>
       </div>
 
-      {/* Sales Metrics */}
+      {/* Sales Overview Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Today's Sales</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Sales</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$3,240</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+8.2%</span> from yesterday
-            </p>
+            <div className="text-2xl font-bold">$12,400</div>
+            <p className="text-xs text-muted-foreground">This month's revenue</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Pending Orders</CardTitle>
-            <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+            <ShoppingCart className="h-4 w-4 text-yellow-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12</div>
+            <div className="text-2xl font-bold">3</div>
             <p className="text-xs text-muted-foreground">Orders awaiting processing</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Monthly Revenue</CardTitle>
+            <CardTitle className="text-sm font-medium">Average Order Value</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$45,230</div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">+12.3%</span> from last month
-            </p>
+            <div className="text-2xl font-bold">$3,100</div>
+            <p className="text-xs text-muted-foreground">Per transaction</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Customers</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Customer Retention</CardTitle>
+            <Users className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">28</div>
-            <p className="text-xs text-muted-foreground">Regular customers this month</p>
+            <div className="text-2xl font-bold">85%</div>
+            <p className="text-xs text-muted-foreground">Repeat customers</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Orders Table */}
+      {/* Sales Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Recent Orders</CardTitle>
-          <CardDescription>Latest customer orders and their status</CardDescription>
+          <CardTitle>Sales Transactions</CardTitle>
+          <CardDescription>Detailed list of all sales transactions</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -915,24 +1004,24 @@ function SalesManagement() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {salesData.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell className="font-medium">#{order.id.toString().padStart(4, "0")}</TableCell>
-                  <TableCell>{order.customer}</TableCell>
-                  <TableCell>{order.product}</TableCell>
-                  <TableCell>{order.quantity.toLocaleString()}</TableCell>
-                  <TableCell>${order.amount.toLocaleString()}</TableCell>
+              {salesData.map((sale) => (
+                <TableRow key={sale.id}>
+                  <TableCell className="font-medium">{sale.id}</TableCell>
+                  <TableCell>{sale.customer}</TableCell>
+                  <TableCell>{sale.product}</TableCell>
+                  <TableCell>{sale.quantity.toLocaleString()}</TableCell>
+                  <TableCell>${sale.amount.toLocaleString()}</TableCell>
                   <TableCell>
                     <Badge
                       variant={
-                        order.status === "Delivered"
+                        sale.status === "Delivered"
                           ? "default"
-                          : order.status === "Processing"
+                          : sale.status === "Pending"
                             ? "secondary"
-                            : "outline"
+                            : "destructive"
                       }
                     >
-                      {order.status}
+                      {sale.status}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -945,10 +1034,10 @@ function SalesManagement() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem>View Details</DropdownMenuItem>
-                        <DropdownMenuItem>Update Status</DropdownMenuItem>
-                        <DropdownMenuItem>Generate Invoice</DropdownMenuItem>
+                        <DropdownMenuItem>Edit Order</DropdownMenuItem>
+                        <DropdownMenuItem>Track Delivery</DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>Contact Customer</DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-600">Cancel Order</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -958,72 +1047,47 @@ function SalesManagement() {
           </Table>
         </CardContent>
       </Card>
-
-      {/* Sales Analytics */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Sales Performance</CardTitle>
-            <CardDescription>Monthly sales trends and targets</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[300px] flex items-center justify-center text-muted-foreground">
-              <BarChart3 className="h-16 w-16" />
-              <span className="ml-2">Sales Chart Placeholder</span>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Top Customers</CardTitle>
-            <CardDescription>Highest value customers this month</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="font-medium">Fresh Market Co.</div>
-                <div className="text-sm text-muted-foreground">15 orders</div>
-              </div>
-              <div className="text-right">
-                <div className="font-medium">$12,450</div>
-                <div className="text-sm text-muted-foreground">27% of total</div>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="font-medium">Restaurant Chain</div>
-                <div className="text-sm text-muted-foreground">8 orders</div>
-              </div>
-              <div className="text-right">
-                <div className="font-medium">$8,200</div>
-                <div className="text-sm text-muted-foreground">18% of total</div>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="font-medium">Local Grocery</div>
-                <div className="text-sm text-muted-foreground">12 orders</div>
-              </div>
-              <div className="text-right">
-                <div className="font-medium">$6,800</div>
-                <div className="text-sm text-muted-foreground">15% of total</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   )
 }
 
-export default function PoultryERPDashboard() {
-  const [activeSection, setActiveSection] = useState("overview")
+export default function PoultryDashboard() {
+  const [activeVertical, setActiveVertical] = useState("feedmill")
+  const [activeSection, setActiveSection] = useState("dashboard")
 
   const renderContent = () => {
+    if (activeSection === "dashboard") {
+      switch (activeVertical) {
+        case "feedmill":
+          return <FeedMillOverview />
+        case "hatchery":
+          return <HatcheryOverview />
+        case "breeder":
+          return <BreederOverview />
+        case "broiler":
+          return <BroilerOverview />
+        case "layer":
+          return <LayerOverview />
+        case "cbf":
+          return <CBFOverview />
+        case "processing":
+          return <ProcessingOverview />
+        default:
+          return <FeedMillOverview />
+      }
+    }
+
+    // Handle other sections
     switch (activeSection) {
-      case "overview":
-        return <OverviewDashboard />
-      case "flock":
+      case "orders":
+        return <OrdersManagement />
+      case "deliveries":
+        return <DeliveriesManagement />
+      case "customers":
+        return <CustomersManagement />
+      case "products":
+        return <ProductsManagement />
+      case "flock-management":
         return <FlockManagement />
       case "production":
         return <ProductionDashboard />
@@ -1031,20 +1095,41 @@ export default function PoultryERPDashboard() {
         return <InventoryManagement />
       case "sales":
         return <SalesManagement />
-      default:
+      case "overview":
         return <OverviewDashboard />
+      default:
+        return activeVertical === "feedmill" ? (
+          <FeedMillOverview />
+        ) : activeVertical === "hatchery" ? (
+          <HatcheryOverview />
+        ) : activeVertical === "breeder" ? (
+          <BreederOverview />
+        ) : activeVertical === "broiler" ? (
+          <BroilerOverview />
+        ) : activeVertical === "layer" ? (
+          <LayerOverview />
+        ) : activeVertical === "cbf" ? (
+          <CBFOverview />
+        ) : activeVertical === "processing" ? (
+          <ProcessingOverview />
+        ) : (
+          <FeedMillOverview />
+        )
     }
   }
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full">
-        <AppSidebar />
-        <div className="flex-1">
-          <DashboardHeader />
-          <main className="flex-1 space-y-4 p-4 md:p-6 lg:p-8">{renderContent()}</main>
-        </div>
-      </div>
+      <AppSidebar
+        activeVertical={activeVertical}
+        setActiveVertical={setActiveVertical}
+        activeSection={activeSection}
+        setActiveSection={setActiveSection}
+      />
+      <SidebarInset>
+        <DashboardHeader />
+        <main className="flex-1 space-y-4 p-4 md:p-6 lg:p-8">{renderContent()}</main>
+      </SidebarInset>
     </SidebarProvider>
   )
 }
