@@ -36,7 +36,7 @@ export type Order = {
   id: string
   orderNumber: string
   customer: string
-  product: string
+  feedType: string
   quantity: number
   unit: string
   unitPrice: number
@@ -54,7 +54,7 @@ const data: Order[] = [
     id: "1",
     orderNumber: "ORD-2024-001",
     customer: "Sunrise Poultry Farm",
-    product: "Starter Feed Premium",
+    feedType: "Starter Feed Premium",
     quantity: 500,
     unit: "bags",
     unitPrice: 25.5,
@@ -70,7 +70,7 @@ const data: Order[] = [
     id: "2",
     orderNumber: "ORD-2024-002",
     customer: "Green Valley Farms",
-    product: "Layer Feed Standard",
+    feedType: "Layer Feed Standard",
     quantity: 1200,
     unit: "bags",
     unitPrice: 22.0,
@@ -86,7 +86,7 @@ const data: Order[] = [
     id: "3",
     orderNumber: "ORD-2024-003",
     customer: "Mountain Ridge Poultry",
-    product: "Broiler Feed High Energy",
+    feedType: "Broiler Feed High Energy",
     quantity: 800,
     unit: "bags",
     unitPrice: 28.75,
@@ -102,7 +102,7 @@ const data: Order[] = [
     id: "4",
     orderNumber: "ORD-2024-004",
     customer: "Coastal Farms Co-op",
-    product: "Organic Layer Feed",
+    feedType: "Organic Layer Feed",
     quantity: 300,
     unit: "bags",
     unitPrice: 35.0,
@@ -118,7 +118,7 @@ const data: Order[] = [
     id: "5",
     orderNumber: "ORD-2024-005",
     customer: "Heritage Poultry Ranch",
-    product: "Finisher Feed Premium",
+    feedType: "Finisher Feed Premium",
     quantity: 600,
     unit: "bags",
     unitPrice: 26.25,
@@ -134,7 +134,7 @@ const data: Order[] = [
     id: "6",
     orderNumber: "ORD-2024-006",
     customer: "Prairie Wind Farms",
-    product: "Starter Feed Standard",
+    feedType: "Starter Feed Standard",
     quantity: 400,
     unit: "bags",
     unitPrice: 23.5,
@@ -150,7 +150,7 @@ const data: Order[] = [
     id: "7",
     orderNumber: "ORD-2024-007",
     customer: "Golden Egg Producers",
-    product: "Layer Feed Premium",
+    feedType: "Layer Feed Premium",
     quantity: 1000,
     unit: "bags",
     unitPrice: 24.75,
@@ -166,7 +166,7 @@ const data: Order[] = [
     id: "8",
     orderNumber: "ORD-2024-008",
     customer: "Riverside Poultry",
-    product: "Broiler Feed Standard",
+    feedType: "Broiler Feed Standard",
     quantity: 750,
     unit: "bags",
     unitPrice: 25.0,
@@ -182,7 +182,7 @@ const data: Order[] = [
     id: "9",
     orderNumber: "ORD-2024-009",
     customer: "Valley View Farms",
-    product: "Organic Starter Feed",
+    feedType: "Organic Starter Feed",
     quantity: 200,
     unit: "bags",
     unitPrice: 32.0,
@@ -198,7 +198,7 @@ const data: Order[] = [
     id: "10",
     orderNumber: "ORD-2024-010",
     customer: "Hilltop Poultry Farm",
-    product: "Layer Feed Standard",
+    feedType: "Layer Feed Standard",
     quantity: 900,
     unit: "bags",
     unitPrice: 22.0,
@@ -257,9 +257,9 @@ export const columns: ColumnDef<Order>[] = [
     cell: ({ row }) => <div className="max-w-[150px] truncate">{row.getValue("customer")}</div>,
   },
   {
-    accessorKey: "product",
-    header: "Product",
-    cell: ({ row }) => <div className="max-w-[120px] truncate">{row.getValue("product")}</div>,
+    accessorKey: "feedType",
+    header: "Feed Type",
+    cell: ({ row }) => <div className="max-w-[120px] truncate">{row.getValue("feedType")}</div>,
   },
   {
     accessorKey: "quantity",

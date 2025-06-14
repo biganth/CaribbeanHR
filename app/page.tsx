@@ -71,7 +71,7 @@ import { ProcessingOverview } from "../components/processing-content"
 import { OrdersManagement } from "../components/orders-management"
 import { DeliveriesManagement } from "../components/deliveries-management"
 import { CustomersManagement } from "../components/customers-management"
-import { ProductsManagement } from "../components/products-management"
+import { FeedTypesManagement } from "../components/feed-types-management"
 
 // Mock data
 const flockData = [
@@ -106,10 +106,10 @@ const inventoryData = [
 ]
 
 const salesData = [
-  { id: 1, customer: "Fresh Market Co.", product: "Grade A Eggs", quantity: 1200, amount: 3600, status: "Delivered" },
-  { id: 2, customer: "Local Grocery", product: "Grade B Eggs", quantity: 800, amount: 2000, status: "Pending" },
-  { id: 3, customer: "Restaurant Chain", product: "Grade A Eggs", quantity: 2000, amount: 6000, status: "Processing" },
-  { id: 4, customer: "Bakery Supply", product: "Grade A Eggs", quantity: 600, amount: 1800, status: "Delivered" },
+  { id: 1, customer: "Fresh Market Co.", feedType: "Grade A Eggs", quantity: 1200, amount: 3600, status: "Delivered" },
+  { id: 2, customer: "Local Grocery", feedType: "Grade B Eggs", quantity: 800, amount: 2000, status: "Pending" },
+  { id: 3, customer: "Restaurant Chain", feedType: "Grade A Eggs", quantity: 2000, amount: 6000, status: "Processing" },
+  { id: 4, customer: "Bakery Supply", feedType: "Grade A Eggs", quantity: 600, amount: 1800, status: "Delivered" },
 ]
 
 function AppSidebar({
@@ -128,7 +128,7 @@ function AppSidebar({
     { id: "orders", title: "Orders", icon: ShoppingCart, level: 0 },
     { id: "deliveries", title: "Deliveries", icon: Truck, level: 0 },
     { id: "customers", title: "Customers", icon: Users, level: 0 },
-    { id: "products", title: "Products", icon: Package, level: 0 },
+    { id: "feed-types", title: "Feed Types", icon: Package, level: 0 },
     { id: "formulas", title: "Formulas", icon: FileText, level: 0 },
     { id: "production", title: "Feed Production", icon: Factory, level: 0 },
     { id: "inventory", title: "Inventory", icon: Package, level: 0 },
@@ -1011,7 +1011,7 @@ function SalesManagement() {
               <TableRow>
                 <TableHead>Order ID</TableHead>
                 <TableHead>Customer</TableHead>
-                <TableHead>Product</TableHead>
+                <TableHead>Feed Type</TableHead>
                 <TableHead>Quantity</TableHead>
                 <TableHead>Amount</TableHead>
                 <TableHead>Status</TableHead>
@@ -1023,7 +1023,7 @@ function SalesManagement() {
                 <TableRow key={sale.id}>
                   <TableCell className="font-medium">{sale.id}</TableCell>
                   <TableCell>{sale.customer}</TableCell>
-                  <TableCell>{sale.product}</TableCell>
+                  <TableCell>{sale.feedType}</TableCell>
                   <TableCell>{sale.quantity.toLocaleString()}</TableCell>
                   <TableCell>${sale.amount.toLocaleString()}</TableCell>
                   <TableCell>
@@ -1100,8 +1100,8 @@ export default function PoultryDashboard() {
         return <DeliveriesManagement />
       case "customers":
         return <CustomersManagement />
-      case "products":
-        return <ProductsManagement />
+      case "feed-types":
+        return <FeedTypesManagement />
       case "flock-management":
         return <FlockManagement />
       case "production":
