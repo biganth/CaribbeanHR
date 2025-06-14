@@ -363,13 +363,13 @@ function DashboardHeader() {
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <SidebarTrigger className="-ml-1" />
-      <div className="flex flex-1 items-center gap-2">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-1 items-center gap-2 min-w-0">
+        <div className="relative flex-1 max-w-md min-w-0">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input type="search" placeholder="Search..." className="pl-8" />
+          <Input type="search" placeholder="Search..." className="pl-8 w-full" />
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 shrink-0">
         <Button variant="ghost" size="icon" className="h-9 w-9 hover:bg-accent">
           <Bell className="h-4 w-4 text-foreground" />
           <span className="sr-only">Notifications</span>
@@ -377,7 +377,7 @@ function DashboardHeader() {
         <ThemeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="relative h-8 w-8 rounded-full hover:bg-accent">
+            <Button variant="ghost" className="relative h-8 w-8 rounded-full hover:bg-accent ml-1">
               <Avatar className="h-8 w-8">
                 <AvatarImage src="/placeholder-user.jpg" alt="User" />
                 <AvatarFallback className="bg-primary text-primary-foreground">JD</AvatarFallback>
@@ -1141,9 +1141,9 @@ export default function PoultryDashboard() {
         activeSection={activeSection}
         setActiveSection={setActiveSection}
       />
-      <SidebarInset>
+      <SidebarInset className="flex flex-col min-w-0">
         <DashboardHeader />
-        <main className="flex-1 space-y-4 p-4 md:p-6 lg:p-8">{renderContent()}</main>
+        <main className="flex-1 space-y-4 p-4 md:p-6 lg:p-8 min-w-0 overflow-x-auto">{renderContent()}</main>
       </SidebarInset>
     </SidebarProvider>
   )
