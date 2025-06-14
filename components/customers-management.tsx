@@ -13,7 +13,17 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown, ChevronDown, MoreHorizontal, Plus, Search } from "lucide-react"
+import {
+  ArrowUpDown,
+  ChevronDown,
+  MoreHorizontal,
+  Plus,
+  Search,
+  Users,
+  DollarSign,
+  TrendingUp,
+  Star,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -371,6 +381,12 @@ export function CustomersManagement() {
     },
   })
 
+  // Calculate stats from data
+  const totalCustomers = data.length
+  const activeCustomers = data.filter((customer) => customer.status === "active").length
+  const totalRevenue = data.reduce((sum, customer) => sum + customer.totalSpent, 0)
+  const avgCustomerValue = totalRevenue / activeCustomers
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -382,6 +398,56 @@ export function CustomersManagement() {
           <Plus className="h-4 w-4 mr-2" />
           Add Customer
         </Button>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Customers</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalCustomers}</div>
+            <p className="text-xs text-muted-foreground">
+              <span className="text-green-600">+15%</span> from last month
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Customers</CardTitle>
+            <Star className="h-4 w-4 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{activeCustomers}</div>
+            <p className="text-xs text-muted-foreground">
+              {Math.round((activeCustomers / totalCustomers) * 100)}% of total
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">${totalRevenue.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground">
+              <span className="text-green-600">+22.5%</span> from last month
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Avg Customer Value</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">${Math.round(avgCustomerValue).toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground">Per active customer</p>
+          </CardContent>
+        </Card>
       </div>
 
       <Card>

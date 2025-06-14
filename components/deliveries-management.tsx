@@ -13,7 +13,17 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown, ChevronDown, MoreHorizontal, Plus, Search } from "lucide-react"
+import {
+  ArrowUpDown,
+  ChevronDown,
+  MoreHorizontal,
+  Plus,
+  Search,
+  Truck,
+  Clock,
+  CheckCircle,
+  AlertTriangle,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -324,6 +334,18 @@ export function DeliveriesManagement() {
     },
   })
 
+  // Calculate stats from data
+  const totalDeliveries = data.length
+  const inTransitDeliveries = data.filter((delivery) => delivery.status === "in-transit").length
+  const deliveredToday = data.filter(
+    (delivery) => delivery.status === "delivered" && delivery.deliveredDate === "2024-01-20",
+  ).length
+  const onTimeDeliveryRate = Math.round(
+    (data.filter((delivery) => delivery.status === "delivered").length /
+      data.filter((delivery) => delivery.status !== "scheduled").length) *
+      100,
+  )
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -335,6 +357,54 @@ export function DeliveriesManagement() {
           <Plus className="h-4 w-4 mr-2" />
           Schedule Delivery
         </Button>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Deliveries</CardTitle>
+            <Truck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalDeliveries}</div>
+            <p className="text-xs text-muted-foreground">
+              <span className="text-green-600">+8%</span> from last week
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">In Transit</CardTitle>
+            <Clock className="h-4 w-4 text-blue-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{inTransitDeliveries}</div>
+            <p className="text-xs text-muted-foreground">Currently en route</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Delivered Today</CardTitle>
+            <CheckCircle className="h-4 w-4 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{deliveredToday}</div>
+            <p className="text-xs text-muted-foreground">Completed deliveries</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">On-Time Rate</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{onTimeDeliveryRate}%</div>
+            <p className="text-xs text-muted-foreground">
+              <span className="text-green-600">+2.1%</span> from last month
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       <Card>

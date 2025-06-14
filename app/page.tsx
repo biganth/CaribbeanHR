@@ -1,6 +1,4 @@
 "use client"
-
-import { useState } from "react"
 import {
   Bird,
   Egg,
@@ -56,11 +54,14 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarProvider,
   SidebarTrigger,
-  SidebarInset,
 } from "@/components/ui/sidebar"
 
+// Add the missing imports at the top of the file:
+import { useState } from "react"
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
+
+// Import all the component modules
 import { FeedMillOverview } from "../components/feed-mill-content"
 import { HatcheryOverview } from "../components/hatchery-content"
 import { BreederOverview } from "../components/breeder-content"
@@ -72,6 +73,13 @@ import { OrdersManagement } from "../components/orders-management"
 import { DeliveriesManagement } from "../components/deliveries-management"
 import { CustomersManagement } from "../components/customers-management"
 import { FeedTypesManagement } from "../components/feed-types-management"
+import { FormulasManagement } from "../components/formulas-management"
+import { ProductionManagement } from "../components/production-management"
+import { InventoryManagement } from "../components/inventory-management"
+import { QualityControl } from "../components/quality-control"
+import { GrainOffloading } from "../components/grain-offloading"
+import { ReportsManagement } from "../components/reports-management"
+import { SettingsManagement } from "../components/settings-management"
 
 // Mock data
 const flockData = [
@@ -835,7 +843,7 @@ function ProductionDashboard() {
   )
 }
 
-function InventoryManagement() {
+function InventoryManagementOld() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -1092,22 +1100,44 @@ export default function PoultryDashboard() {
       }
     }
 
-    // Handle other sections
+    // Handle Feed Mill specific sections
+    if (activeVertical === "feedmill") {
+      switch (activeSection) {
+        case "orders":
+          return <OrdersManagement />
+        case "deliveries":
+          return <DeliveriesManagement />
+        case "customers":
+          return <CustomersManagement />
+        case "feed-types":
+          return <FeedTypesManagement />
+        case "formulas":
+          return <FormulasManagement />
+        case "production":
+          return <ProductionManagement />
+        case "inventory":
+          return <InventoryManagement />
+        case "quality":
+          return <QualityControl />
+        case "grain-offloading":
+          return <GrainOffloading />
+        case "reports":
+          return <ReportsManagement />
+        case "settings":
+          return <SettingsManagement />
+        default:
+          return <FeedMillOverview />
+      }
+    }
+
+    // Handle other sections for other verticals
     switch (activeSection) {
-      case "orders":
-        return <OrdersManagement />
-      case "deliveries":
-        return <DeliveriesManagement />
-      case "customers":
-        return <CustomersManagement />
-      case "feed-types":
-        return <FeedTypesManagement />
       case "flock-management":
         return <FlockManagement />
       case "production":
         return <ProductionDashboard />
       case "inventory":
-        return <InventoryManagement />
+        return <InventoryManagementOld />
       case "sales":
         return <SalesManagement />
       case "overview":
