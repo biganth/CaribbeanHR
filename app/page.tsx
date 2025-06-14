@@ -56,6 +56,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarTrigger,
+  SidebarFooter,
 } from "@/components/ui/sidebar"
 
 // Add the missing imports at the top of the file:
@@ -144,7 +145,6 @@ function AppSidebar({
     { id: "quality", title: "Quality Control", icon: Shield, level: 0 },
     { id: "grain-offloading", title: "Grain Offloading", icon: Truck, level: 0 },
     { id: "reports", title: "Reports", icon: FileText, level: 0 },
-    { id: "settings", title: "Settings", icon: Settings, level: 0 },
   ]
 
   const hatcheryMenuItems = [
@@ -156,7 +156,6 @@ function AppSidebar({
     { id: "health", title: "Health Management", icon: Shield, level: 0 },
     { id: "environment", title: "Environment Control", icon: Thermometer, level: 0 },
     { id: "reports", title: "Reports", icon: FileText, level: 0 },
-    { id: "settings", title: "Settings", icon: Settings, level: 0 },
   ]
 
   const breederMenuItems = [
@@ -168,7 +167,6 @@ function AppSidebar({
     { id: "nutrition", title: "Nutrition Program", icon: Package, level: 0 },
     { id: "performance", title: "Performance Tracking", icon: TrendingUp, level: 0 },
     { id: "reports", title: "Reports", icon: FileText, level: 0 },
-    { id: "settings", title: "Settings", icon: Settings, level: 0 },
   ]
 
   const broilerMenuItems = [
@@ -180,7 +178,6 @@ function AppSidebar({
     { id: "environment", title: "Environment Control", icon: Thermometer, level: 0 },
     { id: "processing", title: "Processing Schedule", icon: Calendar, level: 0 },
     { id: "reports", title: "Reports", icon: FileText, level: 0 },
-    { id: "settings", title: "Settings", icon: Settings, level: 0 },
   ]
 
   const layerMenuItems = [
@@ -193,7 +190,6 @@ function AppSidebar({
     { id: "collection", title: "Egg Collection", icon: Activity, level: 0 },
     { id: "grading", title: "Egg Grading", icon: Eye, level: 0 },
     { id: "reports", title: "Reports", icon: FileText, level: 0 },
-    { id: "settings", title: "Settings", icon: Settings, level: 0 },
   ]
 
   const cbfMenuItems = [
@@ -205,7 +201,6 @@ function AppSidebar({
     { id: "packaging", title: "Packaging", icon: Package, level: 0 },
     { id: "storage", title: "Storage Management", icon: Package, level: 0 },
     { id: "reports", title: "Reports", icon: FileText, level: 0 },
-    { id: "settings", title: "Settings", icon: Settings, level: 0 },
   ]
 
   const processingMenuItems = [
@@ -219,7 +214,6 @@ function AppSidebar({
     { id: "quality", title: "Quality Control", icon: Shield, level: 0 },
     { id: "shipping", title: "Shipping", icon: Truck, level: 0 },
     { id: "reports", title: "Reports", icon: FileText, level: 0 },
-    { id: "settings", title: "Settings", icon: Settings, level: 0 },
   ]
 
   const menuItems =
@@ -327,22 +321,26 @@ function AppSidebar({
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
-              <SidebarMenuItem key="settings-footer">
-                <SidebarMenuButton
-                  asChild
-                  isActive={activeSection === "settings"}
-                  onClick={() => setActiveSection("settings")}
-                >
-                  <button className="w-full" style={{ paddingLeft: `${0.5}rem` }}>
-                    <Settings className="h-4 w-4" />
-                    <span>Settings</span>
-                  </button>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={activeSection === "settings"}
+              onClick={() => setActiveSection("settings")}
+            >
+              <button className="w-full">
+                <Settings className="h-4 w-4" />
+                <span>Settings</span>
+              </button>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   )
 }
