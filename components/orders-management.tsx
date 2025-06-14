@@ -15,7 +15,6 @@ import {
 } from "@tanstack/react-table"
 import {
   ArrowUpDown,
-  ChevronDown,
   MoreHorizontal,
   Plus,
   Search,
@@ -23,13 +22,14 @@ import {
   Clock,
   DollarSign,
   TrendingUp,
+  X,
+  Calendar,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -39,8 +39,11 @@ import {
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar as CalendarComponent } from "@/components/ui/calendar"
+import { format } from "date-fns"
 
 export type Order = {
   id: string
@@ -222,6 +225,10 @@ const data: Order[] = [
   },
 ]
 
+// Get unique customers and feed types for filter options
+const uniqueCustomers = Array.from(new Set(data.map((order) => order.customer))).sort()
+const uniqueFeedTypes = Array.from(new Set(data.map((order) => order.feedType))).sort()
+
 export const columns: ColumnDef<Order>[] = [
   {
     id: "select",
@@ -268,7 +275,14 @@ export const columns: ColumnDef<Order>[] = [
   },
   {
     accessorKey: "feedType",
-    header: "Feed Type",
+    header: ({ column }) => {
+      return (
+        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+          Feed Type
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      )
+    },
     cell: ({ row }) => <div className="max-w-[120px] truncate">{row.getValue("feedType")}</div>,
   },
   {
@@ -332,21 +346,6 @@ export const columns: ColumnDef<Order>[] = [
     },
   },
   {
-    accessorKey: "orderDate",
-    header: ({ column }) => {
-      return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
-          Date
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      )
-    },
-    cell: ({ row }) => {
-      const date = new Date(row.getValue("orderDate"))
-      return <div>{date.toLocaleDateString()}</div>
-    },
-  },
-  {
     id: "actions",
     enableHiding: false,
     cell: ({ row }) => {
@@ -385,6 +384,13 @@ export function OrdersManagement() {
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = React.useState({})
 
+  // Filter states
+  const [searchValue, setSearchValue] = React.useState("")
+  const [selectedCustomer, setSelectedCustomer] = React.useState("all")
+  const [selectedFeedType, setSelectedFeedType] = React.useState("all")
+  const [selectedStatus, setSelectedStatus] = React.useState("all")
+  const [dateRange, setDateRange] = React.useState<{ from?: Date; to?: Date }>({})
+
   const table = useReactTable({
     data,
     columns,
@@ -404,6 +410,45 @@ export function OrdersManagement() {
     },
   })
 
+  // Apply filters
+  React.useEffect(() => {
+    const filters: ColumnFiltersState = []
+
+    if (searchValue) {
+      filters.push({ id: "orderNumber", value: searchValue })
+    }
+    if (selectedCustomer !== "all") {
+      filters.push({ id: "customer", value: selectedCustomer })
+    }
+    if (selectedFeedType !== "all") {
+      filters.push({ id: "feedType", value: selectedFeedType })
+    }
+    if (selectedStatus !== "all") {
+      filters.push({ id: "status", value: selectedStatus })
+    }
+
+    setColumnFilters(filters)
+  }, [searchValue, selectedCustomer, selectedFeedType, selectedStatus])
+
+  // Clear all filters
+  const clearFilters = () => {
+    setSearchValue("")
+    setSelectedCustomer("all")
+    setSelectedFeedType("all")
+    setSelectedStatus("all")
+    setDateRange({})
+    setColumnFilters([])
+  }
+
+  // Get active filter count
+  const activeFiltersCount = [
+    searchValue,
+    selectedCustomer !== "all" ? selectedCustomer : null,
+    selectedFeedType !== "all" ? selectedFeedType : null,
+    selectedStatus !== "all" ? selectedStatus : null,
+    dateRange.from || dateRange.to ? "date" : null,
+  ].filter(Boolean).length
+
   // Calculate stats from data
   const totalOrders = data.length
   const pendingOrders = data.filter((order) => order.status === "pending").length
@@ -414,8 +459,7 @@ export function OrdersManagement() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Orders Management</h2>
-          <p className="text-muted-foreground">Manage and track all feed orders</p>
+          <h2 className="text-2xl font-bold tracking-tight">Order Management</h2>
         </div>
         <Button>
           <Plus className="h-4 w-4 mr-2" />
@@ -474,64 +518,145 @@ export function OrdersManagement() {
       <Card>
         <CardHeader>
           <CardTitle>Orders</CardTitle>
-          <CardDescription>
-            A comprehensive list of all orders with advanced filtering and management options.
-          </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center py-4 gap-2">
-            <div className="flex items-center space-x-2">
-              <Search className="h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Filter orders..."
-                value={(table.getColumn("customer")?.getFilterValue() as string) ?? ""}
-                onChange={(event) => table.getColumn("customer")?.setFilterValue(event.target.value)}
-                className="w-[200px]"
-              />
-            </div>
-            <Select
-              value={(table.getColumn("status")?.getFilterValue() as string) ?? ""}
-              onValueChange={(value) => table.getColumn("status")?.setFilterValue(value === "all" ? "" : value)}
-            >
-              <SelectTrigger className="w-[150px]">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="confirmed">Confirmed</SelectItem>
-                <SelectItem value="processing">Processing</SelectItem>
-                <SelectItem value="shipped">Shipped</SelectItem>
-                <SelectItem value="delivered">Delivered</SelectItem>
-                <SelectItem value="cancelled">Cancelled</SelectItem>
-              </SelectContent>
-            </Select>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="ml-auto">
-                  Columns <ChevronDown className="ml-2 h-4 w-4" />
+          {/* Comprehensive Filter Bar */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-4">
+              {/* Search */}
+              <div className="flex items-center space-x-2 min-w-[200px]">
+                <Search className="h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search orders..."
+                  value={searchValue}
+                  onChange={(event) => setSearchValue(event.target.value)}
+                  className="w-full"
+                />
+              </div>
+
+              {/* Customer Filter */}
+              <Select value={selectedCustomer} onValueChange={setSelectedCustomer}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue placeholder="All Customers" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Customers</SelectItem>
+                  {uniqueCustomers.map((customer) => (
+                    <SelectItem key={customer} value={customer}>
+                      {customer}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {/* Feed Type Filter */}
+              <Select value={selectedFeedType} onValueChange={setSelectedFeedType}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue placeholder="All Feed Types" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Feed Types</SelectItem>
+                  {uniqueFeedTypes.map((feedType) => (
+                    <SelectItem key={feedType} value={feedType}>
+                      {feedType}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {/* Status Filter */}
+              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                <SelectTrigger className="w-[150px]">
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="confirmed">Confirmed</SelectItem>
+                  <SelectItem value="processing">Processing</SelectItem>
+                  <SelectItem value="shipped">Shipped</SelectItem>
+                  <SelectItem value="delivered">Delivered</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {/* Date Range Picker */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="w-[200px] justify-start text-left font-normal">
+                    <Calendar className="mr-2 h-4 w-4" />
+                    {dateRange.from ? (
+                      dateRange.to ? (
+                        <>
+                          {format(dateRange.from, "LLL dd, y")} - {format(dateRange.to, "LLL dd, y")}
+                        </>
+                      ) : (
+                        format(dateRange.from, "LLL dd, y")
+                      )
+                    ) : (
+                      <span>Pick a date range</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <CalendarComponent
+                    initialFocus
+                    mode="range"
+                    defaultMonth={dateRange.from}
+                    selected={dateRange}
+                    onSelect={setDateRange}
+                    numberOfMonths={2}
+                  />
+                </PopoverContent>
+              </Popover>
+
+              {/* Clear Filters Button */}
+              {activeFiltersCount > 0 && (
+                <Button variant="outline" onClick={clearFilters} className="h-10">
+                  <X className="mr-2 h-4 w-4" />
+                  Clear Filters ({activeFiltersCount})
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {table
-                  .getAllColumns()
-                  .filter((column) => column.getCanHide())
-                  .map((column) => {
-                    return (
-                      <DropdownMenuCheckboxItem
-                        key={column.id}
-                        className="capitalize"
-                        checked={column.getIsVisible()}
-                        onCheckedChange={(value) => column.toggleVisibility(!!value)}
-                      >
-                        {column.id}
-                      </DropdownMenuCheckboxItem>
-                    )
-                  })}
-              </DropdownMenuContent>
-            </DropdownMenu>
+              )}
+            </div>
+
+            {/* Active Filter Chips */}
+            {activeFiltersCount > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {searchValue && (
+                  <Badge variant="secondary" className="gap-1">
+                    Search: {searchValue}
+                    <X className="h-3 w-3 cursor-pointer" onClick={() => setSearchValue("")} />
+                  </Badge>
+                )}
+                {selectedCustomer !== "all" && (
+                  <Badge variant="secondary" className="gap-1">
+                    Customer: {selectedCustomer}
+                    <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedCustomer("all")} />
+                  </Badge>
+                )}
+                {selectedFeedType !== "all" && (
+                  <Badge variant="secondary" className="gap-1">
+                    Feed Type: {selectedFeedType}
+                    <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedFeedType("all")} />
+                  </Badge>
+                )}
+                {selectedStatus !== "all" && (
+                  <Badge variant="secondary" className="gap-1">
+                    Status: {selectedStatus}
+                    <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedStatus("all")} />
+                  </Badge>
+                )}
+                {(dateRange.from || dateRange.to) && (
+                  <Badge variant="secondary" className="gap-1">
+                    Date Range
+                    <X className="h-3 w-3 cursor-pointer" onClick={() => setDateRange({})} />
+                  </Badge>
+                )}
+              </div>
+            )}
           </div>
-          <div className="rounded-md border">
+
+          <div className="rounded-md border mt-4">
             <div className="overflow-auto max-h-[600px]">
               <Table>
                 <TableHeader>
