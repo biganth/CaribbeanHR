@@ -46,6 +46,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { format } from "date-fns"
+import { CreateOrderPage } from "./create-order-page"
 
 export type Order = {
   id: string
@@ -378,6 +379,7 @@ export function OrdersManagement() {
   const [rowSelection, setRowSelection] = React.useState({})
   const [globalFilter, setGlobalFilter] = React.useState("")
   const [dateRange, setDateRange] = React.useState<{ from?: Date; to?: Date }>({})
+  const [showCreateOrderPage, setShowCreateOrderPage] = React.useState(false)
 
   const columns: ColumnDef<Order>[] = [
     {
@@ -585,6 +587,11 @@ export function OrdersManagement() {
     },
   })
 
+  // Show create order page instead of orders list
+  if (showCreateOrderPage) {
+    return <CreateOrderPage onBack={() => setShowCreateOrderPage(false)} />
+  }
+
   // Clear all filters
   const clearAllFilters = () => {
     setGlobalFilter("")
@@ -608,7 +615,7 @@ export function OrdersManagement() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Order Management</h2>
         </div>
-        <Button>
+        <Button onClick={() => setShowCreateOrderPage(true)}>
           <Plus className="h-4 w-4 mr-2" />
           Create Order
         </Button>
