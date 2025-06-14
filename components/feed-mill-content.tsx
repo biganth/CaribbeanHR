@@ -147,24 +147,31 @@ export function FeedMillOverview() {
             <CardTitle>Sales Performance</CardTitle>
             <CardDescription>Daily sales trends and revenue analysis for the current month</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ChartContainer config={salesChartConfig} className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={salesData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="day" />
-                  <YAxis />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Line
-                    type="linear"
-                    dataKey="sales"
-                    stroke="var(--color-sales)"
-                    strokeWidth={2}
-                    dot={{ fill: "var(--color-sales)" }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </ChartContainer>
+          <CardContent className="p-0">
+            <div className="p-6 pb-0">
+              <ChartContainer config={salesChartConfig} className="h-[300px] w-full min-h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={salesData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="day" tick={{ fontSize: 12 }} tickLine={{ stroke: "hsl(var(--border))" }} />
+                    <YAxis
+                      tick={{ fontSize: 12 }}
+                      tickLine={{ stroke: "hsl(var(--border))" }}
+                      axisLine={{ stroke: "hsl(var(--border))" }}
+                    />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Line
+                      type="linear"
+                      dataKey="sales"
+                      stroke="var(--color-sales)"
+                      strokeWidth={2}
+                      dot={{ fill: "var(--color-sales)", strokeWidth: 2, r: 4 }}
+                      activeDot={{ r: 6, stroke: "var(--color-sales)", strokeWidth: 2 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            </div>
           </CardContent>
         </Card>
 
@@ -173,24 +180,31 @@ export function FeedMillOverview() {
             <CardTitle>Production Trends</CardTitle>
             <CardDescription>Daily production output and efficiency metrics for the current month</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ChartContainer config={productionChartConfig} className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={productionData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="day" />
-                  <YAxis />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Line
-                    type="linear"
-                    dataKey="production"
-                    stroke="var(--color-production)"
-                    strokeWidth={2}
-                    dot={{ fill: "var(--color-production)" }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </ChartContainer>
+          <CardContent className="p-0">
+            <div className="p-6 pb-0">
+              <ChartContainer config={productionChartConfig} className="h-[300px] w-full min-h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={productionData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="day" tick={{ fontSize: 12 }} tickLine={{ stroke: "hsl(var(--border))" }} />
+                    <YAxis
+                      tick={{ fontSize: 12 }}
+                      tickLine={{ stroke: "hsl(var(--border))" }}
+                      axisLine={{ stroke: "hsl(var(--border))" }}
+                    />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Line
+                      type="linear"
+                      dataKey="production"
+                      stroke="var(--color-production)"
+                      strokeWidth={2}
+                      dot={{ fill: "var(--color-production)", strokeWidth: 2, r: 4 }}
+                      activeDot={{ r: 6, stroke: "var(--color-production)", strokeWidth: 2 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            </div>
           </CardContent>
         </Card>
       </div>

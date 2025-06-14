@@ -206,3 +206,114 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Chart responsive improvements */
+.chart-container {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+}
+
+/* Ensure charts don't overflow on mobile */
+@media (max-width: 768px) {
+  .chart-container {
+    min-height: 250px;
+  }
+
+  /* Chart text sizing for mobile */
+  .recharts-text {
+    font-size: 10px !important;
+  }
+
+  .recharts-cartesian-axis-tick-value {
+    font-size: 10px !important;
+  }
+
+  .recharts-tooltip-wrapper {
+    font-size: 12px !important;
+  }
+}
+
+/* Responsive chart wrapper */
+.chart-wrapper {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Ensure proper chart scaling */
+.recharts-responsive-container {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Chart card improvements */
+.chart-card {
+  overflow: hidden;
+}
+
+.chart-card .card-content {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Better responsive grid for charts */
+@media (max-width: 1024px) {
+  .chart-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+/* Ensure charts fit within their containers */
+.recharts-wrapper {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Mobile chart optimizations */
+@media (max-width: 640px) {
+  .chart-container {
+    min-height: 200px;
+  }
+
+  /* Reduce chart margins on mobile */
+  .recharts-wrapper .recharts-surface {
+    overflow: visible;
+  }
+
+  /* Adjust tooltip positioning */
+  .recharts-tooltip-wrapper {
+    z-index: 1000;
+  }
+}
+
+/* Prevent horizontal scroll on charts */
+.chart-scroll-container {
+  overflow-x: auto;
+  overflow-y: hidden;
+  width: 100%;
+}
+
+/* Chart loading states */
+.chart-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Better chart legends on mobile */
+@media (max-width: 480px) {
+  .recharts-legend-wrapper {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .recharts-legend-item {
+    margin-right: 8px !important;
+  }
+}

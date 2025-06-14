@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "SupaPoultry - Poultry ERP Dashboard",
+  title: "Poultry Pro - Poultry ERP Dashboard",
   description: "Comprehensive poultry management system",
     generator: 'v0.dev'
 }
