@@ -35,33 +35,34 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 84% 4.9%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
+    /* Horizon UI exact dark theme colors */
+    --background: 216 37% 7%;
+    --foreground: 0 0% 98%;
+    --card: 216 37% 9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 216 37% 9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 245 58% 51%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 216 37% 12%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 216 37% 12%;
     --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 216 37% 12%;
+    --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 94.1%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 0 0% 98%;
-    --sidebar-primary-foreground: 240 5.9% 10%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 216 37% 15%;
+    --input: 216 37% 15%;
+    --ring: 245 58% 51%;
+    --sidebar-background: 216 37% 7%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 245 58% 51%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 216 37% 12%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 216 37% 15%;
+    --sidebar-ring: 245 58% 51%;
   }
 }
 
@@ -72,4 +73,84 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Custom scrollbar for dark theme */
+.dark ::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: hsl(216 37% 9%);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: hsl(216 37% 15%);
+  border-radius: 3px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: hsl(216 37% 20%);
+}
+
+/* Ensure dropdowns are visible in dark mode */
+.dark [data-radix-popper-content-wrapper] {
+  z-index: 50;
+}
+
+/* Fix dropdown menu visibility */
+.dark .dropdown-content {
+  background: hsl(216 37% 9%);
+  border: 1px solid hsl(216 37% 15%);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+}
+
+/* Gradient backgrounds for cards */
+.gradient-card-light {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.gradient-card-dark {
+  background: linear-gradient(135deg, hsl(216 37% 9%) 0%, hsl(216 37% 11%) 100%);
+}
+
+/* Horizon UI brand colors */
+.brand-gradient {
+  background: linear-gradient(135deg, #4318ff 0%, #9f7aea 100%);
+}
+
+.brand-gradient-hover {
+  background: linear-gradient(135deg, #3311db 0%, #805ad5 100%);
+}
+
+/* Add better icon visibility styles for dark mode */
+/* Ensure icons are visible in both light and dark modes */
+.dark .lucide {
+  color: hsl(var(--foreground));
+}
+
+/* Better button hover states */
+.dark button:hover {
+  background-color: hsl(var(--accent));
+}
+
+/* Ensure notification bell is always visible */
+.notification-bell {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Avatar fallback styling */
+.avatar-fallback {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* Header button improvements */
+.header-button {
+  transition: all 0.2s ease-in-out;
+}
+
+.header-button:hover {
+  background-color: hsl(var(--accent));
+  transform: scale(1.05);
 }

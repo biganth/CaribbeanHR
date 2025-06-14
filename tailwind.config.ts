@@ -63,6 +63,43 @@ const config: Config = {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // Horizon UI exact colors
+        brand: {
+          50: "#E9E3FF",
+          100: "#C0B8FE",
+          200: "#A195FD",
+          300: "#8171FC",
+          400: "#7551FF",
+          500: "#4318FF", // Main brand color from Horizon UI
+          600: "#3311DB",
+          700: "#2111A5",
+          800: "#190793",
+          900: "#11047A",
+        },
+        navy: {
+          50: "#d0dcfb",
+          100: "#aac0fe",
+          200: "#a3b9f8",
+          300: "#728fea",
+          400: "#3652ba",
+          500: "#1b3bbb",
+          600: "#24388a",
+          700: "#1B254B", // Main navy from Horizon UI
+          800: "#111c44",
+          900: "#0b1426", // Dark background
+        },
+        gray: {
+          50: "#f7fafc",
+          100: "#edf2f7",
+          200: "#e2e8f0",
+          300: "#cbd5e0",
+          400: "#a0aec0",
+          500: "#718096",
+          600: "#4a5568",
+          700: "#2d3748", // Horizon UI gray
+          800: "#1a202c",
+          900: "#171923",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -82,6 +119,15 @@ const config: Config = {
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+      },
+      backgroundImage: {
+        "gradient-brand": "linear-gradient(135deg, #4318FF 0%, #7551FF 100%)",
+        "gradient-dark": "linear-gradient(135deg, #1B254B 0%, #111c44 100%)",
+        "gradient-navy": "linear-gradient(135deg, #0b1426 0%, #1B254B 100%)",
+      },
+      boxShadow: {
+        horizon: "0px 18px 40px rgba(112, 144, 176, 0.12)",
+        "horizon-dark": "0px 18px 40px rgba(0, 0, 0, 0.4)",
       },
     },
   },
