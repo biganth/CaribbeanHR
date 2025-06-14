@@ -24,6 +24,7 @@ import {
   TrendingUp,
   X,
   Calendar,
+  Filter,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -43,6 +44,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { format } from "date-fns"
 
 export type Order = {
@@ -225,171 +227,328 @@ const data: Order[] = [
   },
 ]
 
-// Get unique customers and feed types for filter options
+// Get unique values for filters
 const uniqueCustomers = Array.from(new Set(data.map((order) => order.customer))).sort()
 const uniqueFeedTypes = Array.from(new Set(data.map((order) => order.feedType))).sort()
+const uniqueStatuses = Array.from(new Set(data.map((order) => order.status))).sort()
 
-export const columns: ColumnDef<Order>[] = [
-  {
-    id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
-  {
-    accessorKey: "orderNumber",
-    header: ({ column }) => {
-      return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
-          Order #
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      )
-    },
-    cell: ({ row }) => <div className="font-medium">{row.getValue("orderNumber")}</div>,
-  },
-  {
-    accessorKey: "customer",
-    header: ({ column }) => {
-      return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
-          Customer
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      )
-    },
-    cell: ({ row }) => <div className="max-w-[150px] truncate">{row.getValue("customer")}</div>,
-  },
-  {
-    accessorKey: "feedType",
-    header: ({ column }) => {
-      return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
-          Feed Type
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      )
-    },
-    cell: ({ row }) => <div className="max-w-[120px] truncate">{row.getValue("feedType")}</div>,
-  },
-  {
-    accessorKey: "quantity",
-    header: ({ column }) => {
-      return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
-          Qty
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      )
-    },
-    cell: ({ row }) => {
-      const quantity = Number.parseFloat(row.getValue("quantity"))
-      return <div>{quantity.toLocaleString()}</div>
-    },
-  },
-  {
-    accessorKey: "totalAmount",
-    header: ({ column }) => {
-      return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
-          Amount
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      )
-    },
-    cell: ({ row }) => {
-      const amount = Number.parseFloat(row.getValue("totalAmount"))
-      const formatted = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-      }).format(amount)
-      return <div className="font-medium">{formatted}</div>
-    },
-  },
-  {
-    accessorKey: "status",
-    header: "Status",
-    cell: ({ row }) => {
-      const status = row.getValue("status") as string
-      return (
-        <Badge
-          variant={
-            status === "delivered"
-              ? "default"
-              : status === "shipped"
-                ? "secondary"
-                : status === "processing"
-                  ? "outline"
-                  : status === "confirmed"
-                    ? "outline"
-                    : status === "cancelled"
-                      ? "destructive"
-                      : "secondary"
-          }
-        >
-          {status}
-        </Badge>
-      )
-    },
-  },
-  {
-    id: "actions",
-    enableHiding: false,
-    cell: ({ row }) => {
-      const order = row.original
+// Multi-select filter component for customers
+function CustomerFilter({ column }: { column: any }) {
+  const selectedValues = new Set(column?.getFilterValue() as string[])
 
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => navigator.clipboard.writeText(order.id)}>Copy order ID</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>View details</DropdownMenuItem>
-            <DropdownMenuItem>Edit order</DropdownMenuItem>
-            <DropdownMenuItem>Duplicate</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>Update status</DropdownMenuItem>
-            <DropdownMenuItem>Send invoice</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-red-600">Cancel order</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )
-    },
-  },
-]
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 hover:bg-muted">
+          <Filter className={`h-3 w-3 ${selectedValues.size > 0 ? "text-blue-600" : "text-muted-foreground"}`} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-[200px] p-0" align="start">
+        <Command>
+          <CommandInput placeholder="Search customers..." />
+          <CommandList>
+            <CommandEmpty>No customers found.</CommandEmpty>
+            <CommandGroup>
+              {uniqueCustomers.map((customer) => {
+                const isSelected = selectedValues.has(customer)
+                return (
+                  <CommandItem
+                    key={customer}
+                    onSelect={() => {
+                      if (isSelected) {
+                        selectedValues.delete(customer)
+                      } else {
+                        selectedValues.add(customer)
+                      }
+                      const filterValues = Array.from(selectedValues)
+                      column?.setFilterValue(filterValues.length ? filterValues : undefined)
+                    }}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <Checkbox checked={isSelected} />
+                      <span>{customer}</span>
+                    </div>
+                  </CommandItem>
+                )
+              })}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+// Multi-select filter component for feed types
+function FeedTypeFilter({ column }: { column: any }) {
+  const selectedValues = new Set(column?.getFilterValue() as string[])
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 hover:bg-muted">
+          <Filter className={`h-3 w-3 ${selectedValues.size > 0 ? "text-blue-600" : "text-muted-foreground"}`} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-[200px] p-0" align="start">
+        <Command>
+          <CommandInput placeholder="Search feed types..." />
+          <CommandList>
+            <CommandEmpty>No feed types found.</CommandEmpty>
+            <CommandGroup>
+              {uniqueFeedTypes.map((feedType) => {
+                const isSelected = selectedValues.has(feedType)
+                return (
+                  <CommandItem
+                    key={feedType}
+                    onSelect={() => {
+                      if (isSelected) {
+                        selectedValues.delete(feedType)
+                      } else {
+                        selectedValues.add(feedType)
+                      }
+                      const filterValues = Array.from(selectedValues)
+                      column?.setFilterValue(filterValues.length ? filterValues : undefined)
+                    }}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <Checkbox checked={isSelected} />
+                      <span>{feedType}</span>
+                    </div>
+                  </CommandItem>
+                )
+              })}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+// Multi-select filter component for status
+function StatusFilter({ column }: { column: any }) {
+  const selectedValues = new Set(column?.getFilterValue() as string[])
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 hover:bg-muted">
+          <Filter className={`h-3 w-3 ${selectedValues.size > 0 ? "text-blue-600" : "text-muted-foreground"}`} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-[150px] p-0" align="start">
+        <Command>
+          <CommandList>
+            <CommandGroup>
+              {uniqueStatuses.map((status) => {
+                const isSelected = selectedValues.has(status)
+                return (
+                  <CommandItem
+                    key={status}
+                    onSelect={() => {
+                      if (isSelected) {
+                        selectedValues.delete(status)
+                      } else {
+                        selectedValues.add(status)
+                      }
+                      const filterValues = Array.from(selectedValues)
+                      column?.setFilterValue(filterValues.length ? filterValues : undefined)
+                    }}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <Checkbox checked={isSelected} />
+                      <span className="capitalize">{status}</span>
+                    </div>
+                  </CommandItem>
+                )
+              })}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 export function OrdersManagement() {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = React.useState({})
-
-  // Filter states
-  const [searchValue, setSearchValue] = React.useState("")
-  const [selectedCustomer, setSelectedCustomer] = React.useState("all")
-  const [selectedFeedType, setSelectedFeedType] = React.useState("all")
-  const [selectedStatus, setSelectedStatus] = React.useState("all")
+  const [globalFilter, setGlobalFilter] = React.useState("")
   const [dateRange, setDateRange] = React.useState<{ from?: Date; to?: Date }>({})
+
+  const columns: ColumnDef<Order>[] = [
+    {
+      id: "select",
+      header: ({ table }) => (
+        <Checkbox
+          checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
+    },
+    {
+      accessorKey: "orderNumber",
+      header: ({ column }) => {
+        return (
+          <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            Order #
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        )
+      },
+      cell: ({ row }) => <div className="font-medium">{row.getValue("orderNumber")}</div>,
+    },
+    {
+      accessorKey: "customer",
+      header: ({ column }) => {
+        return (
+          <div className="flex items-center space-x-1">
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+              Customer
+              <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+            <CustomerFilter column={column} />
+          </div>
+        )
+      },
+      cell: ({ row }) => <div className="max-w-[150px] truncate">{row.getValue("customer")}</div>,
+      filterFn: (row, id, value) => {
+        return value.includes(row.getValue(id))
+      },
+    },
+    {
+      accessorKey: "feedType",
+      header: ({ column }) => {
+        return (
+          <div className="flex items-center space-x-1">
+            <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+              Feed Type
+              <ArrowUpDown className="ml-2 h-4 w-4" />
+            </Button>
+            <FeedTypeFilter column={column} />
+          </div>
+        )
+      },
+      cell: ({ row }) => <div className="max-w-[120px] truncate">{row.getValue("feedType")}</div>,
+      filterFn: (row, id, value) => {
+        return value.includes(row.getValue(id))
+      },
+    },
+    {
+      accessorKey: "quantity",
+      header: ({ column }) => {
+        return (
+          <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            Qty
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        )
+      },
+      cell: ({ row }) => {
+        const quantity = Number.parseFloat(row.getValue("quantity"))
+        return <div>{quantity.toLocaleString()}</div>
+      },
+    },
+    {
+      accessorKey: "totalAmount",
+      header: ({ column }) => {
+        return (
+          <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+            Amount
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        )
+      },
+      cell: ({ row }) => {
+        const amount = Number.parseFloat(row.getValue("totalAmount"))
+        const formatted = new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+        }).format(amount)
+        return <div className="font-medium">{formatted}</div>
+      },
+    },
+    {
+      accessorKey: "status",
+      header: ({ column }) => {
+        return (
+          <div className="flex items-center space-x-1">
+            <span className="text-sm font-medium">Status</span>
+            <StatusFilter column={column} />
+          </div>
+        )
+      },
+      cell: ({ row }) => {
+        const status = row.getValue("status") as string
+        return (
+          <Badge
+            variant={
+              status === "delivered"
+                ? "default"
+                : status === "shipped"
+                  ? "secondary"
+                  : status === "processing"
+                    ? "outline"
+                    : status === "confirmed"
+                      ? "outline"
+                      : status === "cancelled"
+                        ? "destructive"
+                        : "secondary"
+            }
+          >
+            {status}
+          </Badge>
+        )
+      },
+      filterFn: (row, id, value) => {
+        return value.includes(row.getValue(id))
+      },
+    },
+    {
+      id: "actions",
+      enableHiding: false,
+      cell: ({ row }) => {
+        const order = row.original
+
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => navigator.clipboard.writeText(order.id)}>Copy order ID</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>View details</DropdownMenuItem>
+              <DropdownMenuItem>Edit order</DropdownMenuItem>
+              <DropdownMenuItem>Duplicate</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>Update status</DropdownMenuItem>
+              <DropdownMenuItem>Send invoice</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="text-red-600">Cancel order</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )
+      },
+    },
+  ]
 
   const table = useReactTable({
     data,
@@ -402,52 +561,27 @@ export function OrdersManagement() {
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
+    onGlobalFilterChange: setGlobalFilter,
+    globalFilterFn: "includesString",
     state: {
       sorting,
       columnFilters,
       columnVisibility,
       rowSelection,
+      globalFilter,
     },
   })
 
-  // Apply filters
-  React.useEffect(() => {
-    const filters: ColumnFiltersState = []
-
-    if (searchValue) {
-      filters.push({ id: "orderNumber", value: searchValue })
-    }
-    if (selectedCustomer !== "all") {
-      filters.push({ id: "customer", value: selectedCustomer })
-    }
-    if (selectedFeedType !== "all") {
-      filters.push({ id: "feedType", value: selectedFeedType })
-    }
-    if (selectedStatus !== "all") {
-      filters.push({ id: "status", value: selectedStatus })
-    }
-
-    setColumnFilters(filters)
-  }, [searchValue, selectedCustomer, selectedFeedType, selectedStatus])
-
   // Clear all filters
-  const clearFilters = () => {
-    setSearchValue("")
-    setSelectedCustomer("all")
-    setSelectedFeedType("all")
-    setSelectedStatus("all")
+  const clearAllFilters = () => {
+    setGlobalFilter("")
     setDateRange({})
     setColumnFilters([])
+    table.resetColumnFilters()
   }
 
-  // Get active filter count
-  const activeFiltersCount = [
-    searchValue,
-    selectedCustomer !== "all" ? selectedCustomer : null,
-    selectedFeedType !== "all" ? selectedFeedType : null,
-    selectedStatus !== "all" ? selectedStatus : null,
-    dateRange.from || dateRange.to ? "date" : null,
-  ].filter(Boolean).length
+  // Check if any filters are active
+  const hasActiveFilters = globalFilter || dateRange.from || dateRange.to || columnFilters.length > 0
 
   // Calculate stats from data
   const totalOrders = data.length
@@ -520,143 +654,59 @@ export function OrdersManagement() {
           <CardTitle>Orders</CardTitle>
         </CardHeader>
         <CardContent>
-          {/* Comprehensive Filter Bar */}
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-4">
-              {/* Search */}
-              <div className="flex items-center space-x-2 min-w-[200px]">
-                <Search className="h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search orders..."
-                  value={searchValue}
-                  onChange={(event) => setSearchValue(event.target.value)}
-                  className="w-full"
-                />
-              </div>
-
-              {/* Customer Filter */}
-              <Select value={selectedCustomer} onValueChange={setSelectedCustomer}>
-                <SelectTrigger className="w-[200px]">
-                  <SelectValue placeholder="All Customers" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Customers</SelectItem>
-                  {uniqueCustomers.map((customer) => (
-                    <SelectItem key={customer} value={customer}>
-                      {customer}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {/* Feed Type Filter */}
-              <Select value={selectedFeedType} onValueChange={setSelectedFeedType}>
-                <SelectTrigger className="w-[200px]">
-                  <SelectValue placeholder="All Feed Types" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Feed Types</SelectItem>
-                  {uniqueFeedTypes.map((feedType) => (
-                    <SelectItem key={feedType} value={feedType}>
-                      {feedType}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {/* Status Filter */}
-              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger className="w-[150px]">
-                  <SelectValue placeholder="All Statuses" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="confirmed">Confirmed</SelectItem>
-                  <SelectItem value="processing">Processing</SelectItem>
-                  <SelectItem value="shipped">Shipped</SelectItem>
-                  <SelectItem value="delivered">Delivered</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {/* Date Range Picker */}
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-[200px] justify-start text-left font-normal">
-                    <Calendar className="mr-2 h-4 w-4" />
-                    {dateRange.from ? (
-                      dateRange.to ? (
-                        <>
-                          {format(dateRange.from, "LLL dd, y")} - {format(dateRange.to, "LLL dd, y")}
-                        </>
-                      ) : (
-                        format(dateRange.from, "LLL dd, y")
-                      )
-                    ) : (
-                      <span>Pick a date range</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <CalendarComponent
-                    initialFocus
-                    mode="range"
-                    defaultMonth={dateRange.from}
-                    selected={dateRange}
-                    onSelect={setDateRange}
-                    numberOfMonths={2}
-                  />
-                </PopoverContent>
-              </Popover>
-
-              {/* Clear Filters Button */}
-              {activeFiltersCount > 0 && (
-                <Button variant="outline" onClick={clearFilters} className="h-10">
-                  <X className="mr-2 h-4 w-4" />
-                  Clear Filters ({activeFiltersCount})
-                </Button>
-              )}
+          {/* Filter Bar */}
+          <div className="flex flex-wrap items-center gap-4 mb-4">
+            {/* Global Search */}
+            <div className="flex items-center space-x-2 min-w-[200px]">
+              <Search className="h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search orders..."
+                value={globalFilter}
+                onChange={(event) => setGlobalFilter(event.target.value)}
+                className="w-full"
+              />
             </div>
 
-            {/* Active Filter Chips */}
-            {activeFiltersCount > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {searchValue && (
-                  <Badge variant="secondary" className="gap-1">
-                    Search: {searchValue}
-                    <X className="h-3 w-3 cursor-pointer" onClick={() => setSearchValue("")} />
-                  </Badge>
-                )}
-                {selectedCustomer !== "all" && (
-                  <Badge variant="secondary" className="gap-1">
-                    Customer: {selectedCustomer}
-                    <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedCustomer("all")} />
-                  </Badge>
-                )}
-                {selectedFeedType !== "all" && (
-                  <Badge variant="secondary" className="gap-1">
-                    Feed Type: {selectedFeedType}
-                    <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedFeedType("all")} />
-                  </Badge>
-                )}
-                {selectedStatus !== "all" && (
-                  <Badge variant="secondary" className="gap-1">
-                    Status: {selectedStatus}
-                    <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedStatus("all")} />
-                  </Badge>
-                )}
-                {(dateRange.from || dateRange.to) && (
-                  <Badge variant="secondary" className="gap-1">
-                    Date Range
-                    <X className="h-3 w-3 cursor-pointer" onClick={() => setDateRange({})} />
-                  </Badge>
-                )}
-              </div>
+            {/* Date Range Picker */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="w-[200px] justify-start text-left font-normal">
+                  <Calendar className="mr-2 h-4 w-4" />
+                  {dateRange.from ? (
+                    dateRange.to ? (
+                      <>
+                        {format(dateRange.from, "LLL dd, y")} - {format(dateRange.to, "LLL dd, y")}
+                      </>
+                    ) : (
+                      format(dateRange.from, "LLL dd, y")
+                    )
+                  ) : (
+                    <span>Pick a date range</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <CalendarComponent
+                  initialFocus
+                  mode="range"
+                  defaultMonth={dateRange.from}
+                  selected={dateRange}
+                  onSelect={setDateRange}
+                  numberOfMonths={2}
+                />
+              </PopoverContent>
+            </Popover>
+
+            {/* Clear All Filters Button */}
+            {hasActiveFilters && (
+              <Button variant="outline" onClick={clearAllFilters} className="h-10">
+                <X className="mr-2 h-4 w-4" />
+                Clear All Filters
+              </Button>
             )}
           </div>
 
-          <div className="rounded-md border mt-4">
+          <div className="rounded-md border">
             <div className="overflow-auto max-h-[600px]">
               <Table>
                 <TableHeader>
