@@ -63,7 +63,7 @@ const config: Config = {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
-        // Horizon UI exact colors
+        // Horizon UI exact colors - reverted back to blue
         brand: {
           50: "#E9E3FF",
           100: "#C0B8FE",

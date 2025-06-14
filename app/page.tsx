@@ -313,10 +313,32 @@ function AppSidebar({
                     asChild
                     isActive={activeSection === item.id}
                     onClick={() => setActiveSection(item.id)}
+                    className="w-full"
                   >
-                    <button className="w-full" style={{ paddingLeft: `${0.5 + item.level * 0.75}rem` }}>
-                      <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
+                    <button
+                      className={`
+                      w-full flex items-center gap-2 transition-all duration-200 ease-in-out
+                      hover:text-brand-500
+                      ${activeSection === item.id ? "text-brand-500 font-semibold" : ""}
+                    `}
+                      style={{ paddingLeft: `${0.5 + item.level * 0.75}rem` }}
+                    >
+                      <item.icon
+                        className={`
+                      h-4 w-4 transition-colors duration-200
+                      hover:text-brand-500
+                      ${activeSection === item.id ? "text-brand-500" : ""}
+                    `}
+                      />
+                      <span
+                        className={`
+                      transition-colors duration-200
+                      hover:text-brand-500
+                      ${activeSection === item.id ? "text-brand-500" : ""}
+                    `}
+                      >
+                        {item.title}
+                      </span>
                     </button>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -332,10 +354,31 @@ function AppSidebar({
               asChild
               isActive={activeSection === "settings"}
               onClick={() => setActiveSection("settings")}
+              className="w-full"
             >
-              <button className="w-full">
-                <Settings className="h-4 w-4" />
-                <span>Settings</span>
+              <button
+                className={`
+    w-full flex items-center gap-2 transition-all duration-200 ease-in-out
+    hover:text-brand-500
+    ${activeSection === "settings" ? "text-brand-500 font-semibold" : ""}
+  `}
+              >
+                <Settings
+                  className={`
+      h-4 w-4 transition-colors duration-200
+      hover:text-brand-500
+      ${activeSection === "settings" ? "text-brand-500" : ""}
+    `}
+                />
+                <span
+                  className={`
+      transition-colors duration-200
+      hover:text-brand-500
+      ${activeSection === "settings" ? "text-brand-500" : ""}
+    `}
+                >
+                  Settings
+                </span>
               </button>
             </SidebarMenuButton>
           </SidebarMenuItem>
