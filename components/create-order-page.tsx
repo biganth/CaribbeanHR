@@ -316,62 +316,62 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
         </div>
       </div>
 
-      {/* Customer Selection */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Customer Selection</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-2">
-            <Label htmlFor="customer">Customer *</Label>
-            <div className="relative max-w-md">
+      {/* Customer Selection Row - Three Column Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Customer Selection - Always Visible */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Customer Selection</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <Label htmlFor="customer">Customer *</Label>
               <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="customer"
-                  placeholder="Search customers..."
-                  value={customerSearch}
-                  onChange={(e) => handleCustomerSearchChange(e.target.value)}
-                  onFocus={() => setShowCustomerDropdown(customerSearch.length > 0)}
-                  className={`pl-10 ${errors.customer ? "border-red-500" : ""}`}
-                />
-              </div>
-
-              {showCustomerDropdown && (
-                <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                  {filteredCustomers.length > 0 ? (
-                    <>
-                      {filteredCustomers.map((customer) => (
-                        <div
-                          key={customer.id}
-                          className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                          onClick={() => handleCustomerSelect(customer)}
-                        >
-                          <div className="font-bold text-gray-900">{customer.name}</div>
-                        </div>
-                      ))}
-                    </>
-                  ) : (
-                    <div className="px-4 py-3">
-                      <div className="text-sm text-gray-500 mb-2">No customers found</div>
-                      <Button variant="outline" size="sm" className="w-full">
-                        <Plus className="h-4 w-4 mr-2" />
-                        Create Customer
-                      </Button>
-                    </div>
-                  )}
+                <div className="relative">
+                  <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="customer"
+                    placeholder="Search customers..."
+                    value={customerSearch}
+                    onChange={(e) => handleCustomerSearchChange(e.target.value)}
+                    onFocus={() => setShowCustomerDropdown(customerSearch.length > 0)}
+                    className={`pl-10 ${errors.customer ? "border-red-500" : ""}`}
+                  />
                 </div>
-              )}
-            </div>
-            {errors.customer && <p className="text-sm text-red-500">{errors.customer}</p>}
-          </div>
-        </CardContent>
-      </Card>
 
-      {/* Customer Information & Order History */}
-      {selectedCustomer && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Customer Contact Info */}
+                {showCustomerDropdown && (
+                  <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                    {filteredCustomers.length > 0 ? (
+                      <>
+                        {filteredCustomers.map((customer) => (
+                          <div
+                            key={customer.id}
+                            className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                            onClick={() => handleCustomerSelect(customer)}
+                          >
+                            <div className="font-bold text-gray-900">{customer.name}</div>
+                          </div>
+                        ))}
+                      </>
+                    ) : (
+                      <div className="px-4 py-3">
+                        <div className="text-sm text-gray-500 mb-2">No customers found</div>
+                        <Button variant="outline" size="sm" className="w-full">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Create Customer
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+              {errors.customer && <p className="text-sm text-red-500">{errors.customer}</p>}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Customer Information - Shows when customer selected */}
+        {selectedCustomer && (
           <Card>
             <CardHeader>
               <CardTitle>Customer Information</CardTitle>
@@ -399,34 +399,52 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
               </div>
             </CardContent>
           </Card>
+        )}
 
-          {/* Recent Orders */}
+        {/* Recent Orders - Shows when customer selected */}
+        {selectedCustomer && (
           <Card>
             <CardHeader>
               <CardTitle>Recent Orders</CardTitle>
             </CardHeader>
             <CardContent>
               {customerOrderHistory.length > 0 ? (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Order Date</TableHead>
-                      <TableHead>Feed Type</TableHead>
-                      <TableHead>Delivery Date</TableHead>
-                      <TableHead>Driver</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {customerOrderHistory.map((order, index) => (
-                      <TableRow key={index}>
-                        <TableCell className="text-sm">{new Date(order.orderDate).toLocaleDateString()}</TableCell>
-                        <TableCell className="text-sm">{order.feedType}</TableCell>
-                        <TableCell className="text-sm">{new Date(order.deliveryDate).toLocaleDateString()}</TableCell>
-                        <TableCell className="text-sm">{order.driver}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <div className="space-y-2">
+                  {customerOrderHistory.slice(0, 3).map((order, index) => (
+                    <div
+                      key={index}
+                      className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"
+                    >
+                      <div className="text-sm space-y-1">
+                        <div className="flex justify-between">
+                          <span className="font-medium text-gray-900 dark:text-gray-100">Order Date:</span>
+                          <span className="text-gray-700 dark:text-gray-300">
+                            {new Date(order.orderDate).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="font-medium text-gray-900 dark:text-gray-100">Feed Type:</span>
+                          <span className="text-xs text-gray-600 dark:text-gray-400">{order.feedType}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="font-medium text-gray-900 dark:text-gray-100">Delivery:</span>
+                          <span className="text-gray-700 dark:text-gray-300">
+                            {new Date(order.deliveryDate).toLocaleDateString()}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="font-medium text-gray-900 dark:text-gray-100">Driver:</span>
+                          <span className="text-gray-700 dark:text-gray-300">{order.driver}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  {customerOrderHistory.length > 3 && (
+                    <p className="text-xs text-muted-foreground text-center">
+                      +{customerOrderHistory.length - 3} more orders
+                    </p>
+                  )}
+                </div>
               ) : (
                 <div className="text-center py-6 text-muted-foreground">
                   <p>No recent orders found</p>
@@ -434,8 +452,8 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
               )}
             </CardContent>
           </Card>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Order Details Section */}
       {selectedCustomer && (
