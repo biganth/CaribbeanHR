@@ -120,6 +120,21 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [orderStatus, setOrderStatus] = React.useState<"draft" | "submitted" | null>(null)
 
+  // Close dropdown when clicking outside
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element
+      if (!target.closest("[data-customer-dropdown]")) {
+        setShowCustomerDropdown(false)
+      }
+    }
+
+    if (showCustomerDropdown) {
+      document.addEventListener("mousedown", handleClickOutside)
+      return () => document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [showCustomerDropdown])
+
   // Filter customers based on search
   const filteredCustomers = mockCustomers.filter(
     (customer) =>
@@ -326,7 +341,7 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
           <CardContent>
             <div className="space-y-2">
               <Label htmlFor="customer">Customer *</Label>
-              <div className="relative">
+              <div className="relative" data-customer-dropdown>
                 <div className="relative">
                   <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -334,28 +349,57 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
                     placeholder="Search customers..."
                     value={customerSearch}
                     onChange={(e) => handleCustomerSearchChange(e.target.value)}
-                    onFocus={() => setShowCustomerDropdown(customerSearch.length > 0)}
+                    onFocus={() => setShowCustomerDropdown(true)}
                     className={`pl-10 ${errors.customer ? "border-red-500" : ""}`}
                   />
                 </div>
 
                 {showCustomerDropdown && (
                   <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                    {filteredCustomers.length > 0 ? (
+                    {customerSearch.length === 0 ? (
+                      // Show all customers when no search text
                       <>
-                        {filteredCustomers.map((customer) => (
+                        <div className="px-4 py-2 text-xs text-gray-500 bg-gray-50 border-b">
+                          All Customers ({mockCustomers.length})
+                        </div>
+                        {mockCustomers.map((customer) => (
                           <div
                             key={customer.id}
-                            className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                            className="px-4 py-2 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0"
                             onClick={() => handleCustomerSelect(customer)}
                           >
                             <div className="font-bold text-gray-900">{customer.name}</div>
+                            <div className="text-sm text-gray-600">{customer.email}</div>
+                          </div>
+                        ))}
+                        <div className="px-4 py-3 border-t border-gray-200 bg-gray-50">
+                          <Button variant="outline" size="sm" className="w-full">
+                            <Plus className="h-4 w-4 mr-2" />
+                            Create New Customer
+                          </Button>
+                        </div>
+                      </>
+                    ) : filteredCustomers.length > 0 ? (
+                      // Show filtered results when searching
+                      <>
+                        <div className="px-4 py-2 text-xs text-gray-500 bg-gray-50 border-b">
+                          Found {filteredCustomers.length} customer{filteredCustomers.length !== 1 ? "s" : ""}
+                        </div>
+                        {filteredCustomers.map((customer) => (
+                          <div
+                            key={customer.id}
+                            className="px-4 py-2 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0"
+                            onClick={() => handleCustomerSelect(customer)}
+                          >
+                            <div className="font-bold text-gray-900">{customer.name}</div>
+                            <div className="text-sm text-gray-600">{customer.email}</div>
                           </div>
                         ))}
                       </>
                     ) : (
+                      // Show no results found
                       <div className="px-4 py-3">
-                        <div className="text-sm text-gray-500 mb-2">No customers found</div>
+                        <div className="text-sm text-gray-500 mb-2">No customers found for "{customerSearch}"</div>
                         <Button variant="outline" size="sm" className="w-full">
                           <Plus className="h-4 w-4 mr-2" />
                           Create Customer
@@ -460,165 +504,168 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
         <>
           <Separator />
 
-          {/* Delivery Date */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Order Details</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="max-w-md space-y-2">
-                <Label htmlFor="deliveryDate">Expected Delivery Date *</Label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={`w-full justify-start text-left font-normal ${errors.deliveryDate ? "border-red-500" : ""}`}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {deliveryDate ? format(deliveryDate, "PPP") : <span>Pick a date</span>}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0">
-                    <Calendar mode="single" selected={deliveryDate} onSelect={setDeliveryDate} initialFocus />
-                  </PopoverContent>
-                </Popover>
-                {errors.deliveryDate && <p className="text-sm text-red-500">{errors.deliveryDate}</p>}
-              </div>
-            </CardContent>
-          </Card>
+          {/* Delivery Date and Order Items - Side by Side */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Delivery Date */}
+            <Card className="md:col-span-1">
+              <CardHeader>
+                <CardTitle>Delivery Date</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  <Label htmlFor="deliveryDate">Expected Delivery Date *</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={`w-full justify-start text-left font-normal ${errors.deliveryDate ? "border-red-500" : ""}`}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {deliveryDate ? format(deliveryDate, "PPP") : <span>Pick a date</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar mode="single" selected={deliveryDate} onSelect={setDeliveryDate} initialFocus />
+                    </PopoverContent>
+                  </Popover>
+                  {errors.deliveryDate && <p className="text-sm text-red-500">{errors.deliveryDate}</p>}
+                </div>
+              </CardContent>
+            </Card>
 
-          {/* Line Items Section */}
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>Order Items</CardTitle>
-                <Button onClick={addLineItem} variant="outline" size="sm">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Line Item
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {errors.lineItems && <p className="text-sm text-red-500 mb-4">{errors.lineItems}</p>}
+            {/* Order Items */}
+            <Card className="md:col-span-2">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>Order Items</CardTitle>
+                  <Button onClick={addLineItem} variant="outline" size="sm">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Line Item
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {errors.lineItems && <p className="text-sm text-red-500 mb-4">{errors.lineItems}</p>}
 
-              <div className="space-y-4">
-                {lineItems.map((item, index) => {
-                  const feedType = getFeedType(item.feedTypeId)
-                  const totalItemWeight = item.quantity * 30
-                  const itemTotal = feedType ? item.quantity * feedType.pricePerBag : 0
-                  const quantityError = errors[`quantity-${item.id}`]
-                  const feedTypeError = errors[`feedType-${item.id}`]
+                <div className="space-y-4">
+                  {lineItems.map((item, index) => {
+                    const feedType = getFeedType(item.feedTypeId)
+                    const totalItemWeight = item.quantity * 30
+                    const itemTotal = feedType ? item.quantity * feedType.pricePerBag : 0
+                    const quantityError = errors[`quantity-${item.id}`]
+                    const feedTypeError = errors[`feedType-${item.id}`]
 
-                  return (
-                    <Card key={item.id} className="border-l-4 border-l-blue-200">
-                      <CardContent className="pt-6">
-                        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                          {/* Feed Type Selection */}
-                          <div className="md:col-span-3 space-y-2">
-                            <Label>Feed Type *</Label>
-                            <Select
-                              value={item.feedTypeId}
-                              onValueChange={(value) => updateLineItem(item.id, "feedTypeId", value)}
-                            >
-                              <SelectTrigger className={feedTypeError ? "border-red-500" : ""}>
-                                <SelectValue placeholder="Select feed type" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {mockFeedTypes.map((feedType) => (
-                                  <SelectItem key={feedType.id} value={feedType.id}>
-                                    {feedType.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            {feedTypeError && <p className="text-sm text-red-500">{feedTypeError}</p>}
+                    return (
+                      <Card key={item.id} className="border-l-4 border-l-blue-200">
+                        <CardContent className="pt-6">
+                          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                            {/* Feed Type Selection */}
+                            <div className="md:col-span-3 space-y-2">
+                              <Label>Feed Type *</Label>
+                              <Select
+                                value={item.feedTypeId}
+                                onValueChange={(value) => updateLineItem(item.id, "feedTypeId", value)}
+                              >
+                                <SelectTrigger className={feedTypeError ? "border-red-500" : ""}>
+                                  <SelectValue placeholder="Select feed type" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {mockFeedTypes.map((feedType) => (
+                                    <SelectItem key={feedType.id} value={feedType.id}>
+                                      {feedType.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              {feedTypeError && <p className="text-sm text-red-500">{feedTypeError}</p>}
 
-                            {/* Inventory Display */}
-                            {feedType && (
-                              <div className="text-sm text-muted-foreground">
-                                Available: {feedType.availableBags.toLocaleString()} bags
+                              {/* Inventory Display */}
+                              {feedType && (
+                                <div className="text-sm text-muted-foreground">
+                                  Available: {feedType.availableBags.toLocaleString()} bags
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Quantity Input */}
+                            <div className="md:col-span-2 space-y-2">
+                              <Label>Quantity *</Label>
+                              <Input
+                                type="number"
+                                min="0"
+                                value={item.quantity || ""}
+                                onChange={(e) =>
+                                  updateLineItem(item.id, "quantity", Number.parseInt(e.target.value) || 0)
+                                }
+                                placeholder="0"
+                                className={quantityError ? "border-red-500" : ""}
+                              />
+                              {quantityError && <p className="text-sm text-red-500">{quantityError}</p>}
+                            </div>
+
+                            {/* Price Per Bag */}
+                            <div className="md:col-span-2 space-y-2">
+                              <Label>Price/Bag</Label>
+                              <div className="h-10 flex items-center">
+                                {feedType ? (
+                                  <Badge variant="outline" className="text-sm font-medium">
+                                    ${feedType.pricePerBag.toFixed(2)}
+                                  </Badge>
+                                ) : (
+                                  <span className="text-muted-foreground text-sm">-</span>
+                                )}
                               </div>
-                            )}
-                          </div>
+                            </div>
 
-                          {/* Quantity Input */}
-                          <div className="md:col-span-2 space-y-2">
-                            <Label>Quantity *</Label>
-                            <Input
-                              type="number"
-                              min="0"
-                              value={item.quantity || ""}
-                              onChange={(e) =>
-                                updateLineItem(item.id, "quantity", Number.parseInt(e.target.value) || 0)
-                              }
-                              placeholder="0"
-                              className={quantityError ? "border-red-500" : ""}
-                            />
-                            {quantityError && <p className="text-sm text-red-500">{quantityError}</p>}
-                          </div>
-
-                          {/* Price Per Bag */}
-                          <div className="md:col-span-2 space-y-2">
-                            <Label>Price/Bag</Label>
-                            <div className="h-10 flex items-center">
-                              {feedType ? (
-                                <Badge variant="outline" className="text-sm font-medium">
-                                  ${feedType.pricePerBag.toFixed(2)}
+                            {/* Total Weight */}
+                            <div className="md:col-span-2 space-y-2">
+                              <Label>Weight</Label>
+                              <div className="h-10 flex items-center">
+                                <Badge variant="secondary" className="text-sm">
+                                  {totalItemWeight.toLocaleString()} KGs
                                 </Badge>
-                              ) : (
-                                <span className="text-muted-foreground text-sm">-</span>
-                              )}
+                              </div>
                             </div>
-                          </div>
 
-                          {/* Total Weight */}
-                          <div className="md:col-span-2 space-y-2">
-                            <Label>Weight</Label>
-                            <div className="h-10 flex items-center">
-                              <Badge variant="secondary" className="text-sm">
-                                {totalItemWeight.toLocaleString()} KGs
-                              </Badge>
+                            {/* Line Total */}
+                            <div className="md:col-span-2 space-y-2">
+                              <Label>Line Total</Label>
+                              <div className="h-10 flex items-center">
+                                {itemTotal > 0 ? (
+                                  <Badge variant="default" className="text-sm font-bold">
+                                    ${itemTotal.toFixed(2)}
+                                  </Badge>
+                                ) : (
+                                  <span className="text-muted-foreground text-sm">$0.00</span>
+                                )}
+                              </div>
                             </div>
-                          </div>
 
-                          {/* Line Total */}
-                          <div className="md:col-span-2 space-y-2">
-                            <Label>Line Total</Label>
-                            <div className="h-10 flex items-center">
-                              {itemTotal > 0 ? (
-                                <Badge variant="default" className="text-sm font-bold">
-                                  ${itemTotal.toFixed(2)}
-                                </Badge>
-                              ) : (
-                                <span className="text-muted-foreground text-sm">$0.00</span>
-                              )}
+                            {/* Remove Button */}
+                            <div className="md:col-span-1 space-y-2">
+                              <Label className="invisible">Remove</Label>
+                              <div className="h-10 flex items-center">
+                                {lineItems.length > 1 && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => removeLineItem(item.id)}
+                                    className="text-red-600 hover:text-red-700"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              </div>
                             </div>
                           </div>
-
-                          {/* Remove Button */}
-                          <div className="md:col-span-1 space-y-2">
-                            <Label className="invisible">Remove</Label>
-                            <div className="h-10 flex items-center">
-                              {lineItems.length > 1 && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => removeLineItem(item.id)}
-                                  className="text-red-600 hover:text-red-700"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )
-                })}
-              </div>
-            </CardContent>
-          </Card>
+                        </CardContent>
+                      </Card>
+                    )
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
           {/* Professional Invoice Summary */}
           <Card className="bg-white border border-gray-200">
@@ -733,17 +780,25 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
                                   </div>
                                 </TableCell>
                                 <TableCell className="text-center font-semibold text-gray-900">
-                                  {item.quantity}
+                                  {item.quantity.toLocaleString()}
                                 </TableCell>
                                 <TableCell className="text-center text-sm text-gray-700">Bags (30kg)</TableCell>
                                 <TableCell className="text-right font-semibold text-gray-900">
-                                  ${feedType.pricePerBag.toFixed(2)}
+                                  $
+                                  {feedType.pricePerBag.toLocaleString("en-US", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  })}
                                 </TableCell>
                                 <TableCell className="text-right font-medium text-gray-900">
                                   {itemWeight.toLocaleString()}
                                 </TableCell>
                                 <TableCell className="text-right font-bold text-gray-900">
-                                  ${itemTotal.toFixed(2)}
+                                  $
+                                  {itemTotal.toLocaleString("en-US", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  })}
                                 </TableCell>
                               </TableRow>
                             )
@@ -768,15 +823,33 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
                               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                                 <div className="flex justify-between py-2">
                                   <span className="font-semibold text-gray-900">Subtotal:</span>
-                                  <span className="font-semibold text-gray-900">${subtotal.toFixed(2)}</span>
+                                  <span className="font-semibold text-gray-900">
+                                    $
+                                    {subtotal.toLocaleString("en-US", {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2,
+                                    })}
+                                  </span>
                                 </div>
                                 <div className="flex justify-between py-2">
                                   <span className="font-semibold text-gray-900">Tax (8%):</span>
-                                  <span className="font-semibold text-gray-900">${tax.toFixed(2)}</span>
+                                  <span className="font-semibold text-gray-900">
+                                    $
+                                    {tax.toLocaleString("en-US", {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2,
+                                    })}
+                                  </span>
                                 </div>
                                 <div className="flex justify-between py-2 border-t-2 border-gray-300">
                                   <span className="text-lg font-bold text-gray-900">TOTAL:</span>
-                                  <span className="text-lg font-bold text-blue-600">${total.toFixed(2)}</span>
+                                  <span className="text-lg font-bold text-blue-600">
+                                    $
+                                    {total.toLocaleString("en-US", {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2,
+                                    })}
+                                  </span>
                                 </div>
                                 <div className="mt-4 p-3 bg-blue-50 rounded border border-blue-200">
                                   <div className="text-sm text-gray-700">
@@ -789,7 +862,7 @@ export function CreateOrderPage({ onBack }: CreateOrderPageProps) {
                                     </p>
                                     <p>
                                       <span className="font-semibold">Total Bags:</span>{" "}
-                                      {validLineItems.reduce((sum, item) => sum + item.quantity, 0)}
+                                      {validLineItems.reduce((sum, item) => sum + item.quantity, 0).toLocaleString()}
                                     </p>
                                   </div>
                                 </div>
