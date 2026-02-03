@@ -42,7 +42,8 @@ When the post-commit review hook returns results:
 ```bash
 pnpm turbo build              # Build all packages
 pnpm turbo build --filter=web # Build web app only
-pnpm turbo test               # Run all tests
+pnpm --filter web test        # Run web app tests
+pnpm --filter @poultry-pro/auth test  # Run auth package tests
 ```
 
 ## shadcn/ui Setup
@@ -91,4 +92,8 @@ cd apps/web && pnpx shadcn@latest add <component-name>
 - `packages/db/src/schema/` — Drizzle table definitions
 - `packages/auth/src/` — Auth utilities, RBAC, action wrapper
 - `supabase/migrations/` — SQL migrations (RLS, triggers)
-- `docs/` — PRD and architecture docs
+- `docs/` — Project documentation:
+  - `docs/hr-spec.md` — **PRD**: HR System POC Technical Specification (requirements, features, target market)
+  - `docs/implementation-plan.md` — Staged implementation roadmap (Stages 0–8)
+  - `docs/architecture-overview.md` — High-level architecture decisions
+  - `docs/schema-architecture-research.md` — Database schema design research
