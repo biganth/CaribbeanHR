@@ -23,8 +23,28 @@ vi.mock("../rbac", () => ({
   hasPermission: (...args: unknown[]) => mockHasPermission(...args),
 }));
 
+// Mock profile query result — controls orgId resolution
+let mockProfileResult: { orgId: string | null }[] = [{ orgId: "org-456" }];
+
+function createMockDb() {
+  const chain = {
+    select: vi.fn().mockReturnThis(),
+    from: vi.fn().mockReturnThis(),
+    where: vi.fn().mockReturnThis(),
+    limit: vi.fn(() => mockProfileResult),
+  };
+  return chain;
+}
+
+const mockDb = createMockDb();
+
 vi.mock("@poultry-pro/db", () => ({
-  db: {},
+  db: mockDb,
+  profiles: { id: "profiles.id", orgId: "profiles.orgId" },
+}));
+
+vi.mock("drizzle-orm", () => ({
+  eq: vi.fn((...args: unknown[]) => args),
 }));
 
 // --- Import after mocks ---------------------------------------------
@@ -39,7 +59,7 @@ const fakeUser = {
 };
 
 function makeAction<TInput, TOutput>(
-  fn: (input: TInput, ctx: { userId: string }) => TOutput,
+  fn: (input: TInput, ctx: { userId: string; orgId: string }) => TOutput,
 ) {
   return vi.fn(fn);
 }
@@ -49,6 +69,12 @@ function makeAction<TInput, TOutput>(
 describe("withAuth", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockProfileResult = [{ orgId: "org-456" }];
+    // Reset the mock chain methods
+    mockDb.select.mockReturnThis();
+    mockDb.from.mockReturnThis();
+    mockDb.where.mockReturnThis();
+    mockDb.limit.mockImplementation(() => mockProfileResult);
   });
 
   it("returns Unauthorized when no user session exists", async () => {
@@ -62,6 +88,34 @@ describe("withAuth", () => {
     expect(result.success).toBe(false);
     expect(result.error).toBe("Unauthorized");
     expect(result.metadata?.executionTimeMs).toBeGreaterThanOrEqual(0);
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it("returns error when user has no organization", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: fakeUser } });
+    mockProfileResult = [];
+
+    const action = makeAction(async () => "should not run");
+    const wrapped = withAuth(action);
+
+    const result = await wrapped("input");
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe("No organization found for user");
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it("returns error when profile orgId is null", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: fakeUser } });
+    mockProfileResult = [{ orgId: null }];
+
+    const action = makeAction(async () => "should not run");
+    const wrapped = withAuth(action);
+
+    const result = await wrapped("input");
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe("No organization found for user");
     expect(action).not.toHaveBeenCalled();
   });
 
@@ -82,7 +136,7 @@ describe("withAuth", () => {
     expect(action).toHaveBeenCalledOnce();
   });
 
-  it("passes AuthContext with correct fields", async () => {
+  it("passes AuthContext with correct fields including orgId", async () => {
     mockGetUser.mockResolvedValue({ data: { user: fakeUser } });
 
     const action = makeAction(async (_input: unknown, ctx) => ctx);
@@ -94,6 +148,7 @@ describe("withAuth", () => {
     expect(result.data).toMatchObject({
       userId: "user-123",
       email: "test@example.com",
+      orgId: "org-456",
     });
   });
 

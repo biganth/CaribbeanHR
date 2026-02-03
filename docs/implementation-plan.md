@@ -295,7 +295,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 2.4 | Generate + apply migration 002 | 1h | Verify FK ordering |
 | 2.5 | Seed data: sample divisions, departments, locations | 1h | Realistic Barbados data |
 | 2.6 | Seed data: 20–30 sample employees with varied statuses | 2h | Test data across departments |
-| 2.7 | Build Server Actions: employee CRUD | 4h | Feature-based: `apps/web/features/employees/actions.ts`. Issues #21 (wrapper), #22 (employee CRUD) |
+| 2.7 | Build Server Actions: employee CRUD | 4h | **DONE** — Issue #22. Feature-based: `apps/web/features/employees/actions/`. 5 actions (create, get, update, delete, list) + Zod schemas. `withAuth` extended with `orgId`. |
 | 2.8 | Build Server Actions: department CRUD | 2h | `apps/web/features/departments/actions.ts`. Issue #23 |
 | 2.9 | Build Server Actions: org settings | 2h | Issue #24 |
 | 2.10 | Employee list page — server component with search/filter/sort | 5h | Pagination, department/status/location filters, responsive table |

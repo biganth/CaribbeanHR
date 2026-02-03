@@ -10,6 +10,7 @@ import { hasPermission } from "./rbac";
 export interface AuthContext {
   userId: string;
   email: string;
+  orgId: string;
   userMetadata: Record<string, unknown>;
 }
 
@@ -75,11 +76,30 @@ export function withAuth<TInput, TOutput>(
         };
       }
 
-      // 3. Check permission if specified
+      // 3. Resolve the user's org from their profile
+      // Import db lazily to avoid circular dependency issues at module load time.
+      const { db, profiles } = (await import("@poultry-pro/db")) as {
+        db: Database;
+        profiles: typeof import("@poultry-pro/db").profiles;
+      };
+
+      const { eq } = await import("drizzle-orm");
+      const [profile] = await db
+        .select({ orgId: profiles.orgId })
+        .from(profiles)
+        .where(eq(profiles.id, user.id))
+        .limit(1);
+
+      if (!profile?.orgId) {
+        return {
+          success: false,
+          error: "No organization found for user",
+          metadata: { executionTimeMs: performance.now() - start },
+        };
+      }
+
+      // 4. Check permission if specified
       if (options?.permission) {
-        // Import db lazily to avoid circular dependency issues at module load time.
-        // The db module is only needed when permission checks are requested.
-        const { db } = (await import("@poultry-pro/db")) as { db: Database };
         const allowed = await hasPermission(db, user.id, options.permission);
 
         if (!allowed) {
@@ -91,10 +111,11 @@ export function withAuth<TInput, TOutput>(
         }
       }
 
-      // 4. Build context and call the wrapped action
+      // 5. Build context and call the wrapped action
       const ctx: AuthContext = {
         userId: user.id,
         email: user.email ?? "",
+        orgId: profile.orgId,
         userMetadata: (user.user_metadata ?? {}) as Record<string, unknown>,
       };
 
@@ -106,13 +127,25 @@ export function withAuth<TInput, TOutput>(
         metadata: { executionTimeMs: performance.now() - start },
       };
     } catch (err) {
-      // 5. Never throw to the client — always return ActionState
+      // 6. Never throw to the client — always return ActionState
       const message =
         err instanceof Error ? err.message : "An unexpected error occurred";
+
+      // Surface field-level validation errors if attached to the error
+      const fieldErrors =
+        err instanceof Error &&
+        "fieldErrors" in err &&
+        typeof (err as Record<string, unknown>).fieldErrors === "object"
+          ? ((err as Record<string, unknown>).fieldErrors as Record<
+              string,
+              string[]
+            >)
+          : undefined;
 
       return {
         success: false,
         error: message,
+        fieldErrors,
         metadata: { executionTimeMs: performance.now() - start },
       };
     }
