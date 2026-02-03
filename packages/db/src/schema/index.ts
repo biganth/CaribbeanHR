@@ -5,3 +5,4 @@ export * from "./job-titles";
 export * from "./employee-addresses";
 export * from "./employees";
 export * from "./auth";
+export * from "./user-roles";
