@@ -39,7 +39,9 @@ export const organizationSettingsSchema = z.object({
   time_format: z.enum(["12h", "24h"]).default("12h"),
   fiscal_year_start: z.number().int().min(1).max(12).default(1),
   allowed_domains: z.array(z.string().min(1).max(255)).default([]),
-  employee_number_format: z.string().max(50).default("EMP-{0000}"),
+  employee_number_prefix: z.string().min(1).max(20).default("EMP"),
+  employee_number_next_seq: z.number().int().min(1).default(1),
+  employee_number_padding: z.number().int().min(1).max(10).default(4),
 });
 
 export type OrganizationSettings = z.infer<typeof organizationSettingsSchema>;

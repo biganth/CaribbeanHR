@@ -100,10 +100,12 @@ const STEP_FIELDS: Record<StepId, (keyof CreateEmployeeInput)[]> = {
 
 interface EmployeeCreateWizardProps {
   referenceData: ReferenceData;
+  suggestedEmployeeNumber?: string;
 }
 
 export function EmployeeCreateWizard({
   referenceData,
+  suggestedEmployeeNumber = "",
 }: EmployeeCreateWizardProps) {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(0);
@@ -116,7 +118,7 @@ export function EmployeeCreateWizard({
       firstName: "",
       lastName: "",
       workEmail: "",
-      employeeNumber: "",
+      employeeNumber: suggestedEmployeeNumber,
       hireDate: "",
       employmentStatus: "active",
       employmentType: "full_time",
@@ -356,7 +358,7 @@ function JobStep({
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <TextFormField control={control} name="employeeNumber" label="Employee Number" required />
+        <TextFormField control={control} name="employeeNumber" label="Employee Number" placeholder="Auto-generated if left blank" />
         <TextFormField control={control} name="hireDate" label="Hire Date" type="date" required />
         <TextFormField control={control} name="originalHireDate" label="Original Hire Date" type="date" />
         <SelectFormField
@@ -562,7 +564,7 @@ function ReviewStep({
       </ReviewSection>
 
       <ReviewSection title="Employment">
-        <ReviewRow label="Employee Number" value={values.employeeNumber} />
+        <ReviewRow label="Employee Number" value={values.employeeNumber || "(Auto-generated)"} />
         <ReviewRow label="Hire Date" value={values.hireDate} />
         {values.originalHireDate && <ReviewRow label="Original Hire Date" value={values.originalHireDate} />}
         <ReviewRow label="Status" value={enumLabel(EMPLOYMENT_STATUS_OPTIONS, values.employmentStatus)} />

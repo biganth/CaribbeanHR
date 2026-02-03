@@ -309,7 +309,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 2.18 | Employment history — auto-create history record on employee changes | 3h | Trigger or service-layer logic when job/dept/salary changes |
 | 2.19 | Custom fields admin — define custom fields | 3h | CRUD for field definitions |
 | 2.20 | Custom fields — render dynamic fields on employee forms | 3h | Field type → component mapping |
-| 2.21 | Employee number auto-generation | 1h | Configurable format (e.g., `EMP-0001`) |
+| 2.21 | Employee number auto-generation | 1h | **DONE** — Issue #83. Configurable prefix + counter in org settings (`employee_number_prefix`, `employee_number_next_seq`, `employee_number_padding`). Auto-generates on employee creation (e.g., `CKM-0026`), atomically increments sequence in transaction. UI pre-fills with suggested number, editable for manual override. Pure utility with 5 unit tests. |
 | 2.22 | Audit trail — attach `audit_trigger_function` to employees table | 1h | |
 | 2.23 | Write RLS safety-net policies for employees, departments, etc. | 2h | Basic: own record + HR access |
 

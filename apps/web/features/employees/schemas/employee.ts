@@ -62,7 +62,7 @@ export const createEmployeeSchema = z.object({
   firstName: z.string().min(1).max(100),
   lastName: z.string().min(1).max(100),
   workEmail: z.string().email().max(255),
-  employeeNumber: z.string().min(1).max(50),
+  employeeNumber: z.string().max(50).optional().default(""),
   hireDate: dateString,
 
   // Optional personal

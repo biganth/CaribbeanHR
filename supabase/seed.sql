@@ -24,7 +24,7 @@ INSERT INTO organizations (
   'info@chickmontfoods.com',
   'America/Barbados',
   'BBD',
-  '{"date_format": "DD/MM/YYYY", "employee_number_prefix": "CKM", "employee_number_next": 1}'
+  '{"date_format": "DD/MM/YYYY", "employee_number_prefix": "CKM", "employee_number_next_seq": 26, "employee_number_padding": 4}'
 ) ON CONFLICT (slug) DO NOTHING;
 
 -- ============================================================

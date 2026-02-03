@@ -208,7 +208,9 @@ const sampleOrg = {
     time_format: "12h",
     fiscal_year_start: 1,
     allowed_domains: ["barbadospoultry.com"],
-    employee_number_format: "EMP-{0000}",
+    employee_number_prefix: "EMP",
+      employee_number_next_seq: 1,
+      employee_number_padding: 4,
   },
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
@@ -346,7 +348,9 @@ describe("getSettings", () => {
       expect(result.data.time_format).toBe("12h");
       expect(result.data.fiscal_year_start).toBe(1);
       expect(result.data.allowed_domains).toEqual([]);
-      expect(result.data.employee_number_format).toBe("EMP-{0000}");
+      expect(result.data.employee_number_prefix).toBe("EMP");
+      expect(result.data.employee_number_next_seq).toBe(1);
+      expect(result.data.employee_number_padding).toBe(4);
     }
   });
 
@@ -358,7 +362,9 @@ describe("getSettings", () => {
           time_format: "24h",
           fiscal_year_start: 4,
           allowed_domains: ["example.com"],
-          employee_number_format: "PP-{0000}",
+          employee_number_prefix: "PP",
+          employee_number_next_seq: 100,
+          employee_number_padding: 4,
         },
       },
     ]);
@@ -426,7 +432,9 @@ describe("updateSettings", () => {
       time_format: "12h",
       fiscal_year_start: 1,
       allowed_domains: ["example.com"],
-      employee_number_format: "EMP-{0000}",
+      employee_number_prefix: "EMP",
+      employee_number_next_seq: 1,
+      employee_number_padding: 4,
     };
 
     const mergedSettings = {
@@ -459,7 +467,9 @@ describe("updateSettings", () => {
       time_format: "12h",
       fiscal_year_start: 4,
       allowed_domains: [],
-      employee_number_format: "EMP-{0000}",
+      employee_number_prefix: "EMP",
+      employee_number_next_seq: 1,
+      employee_number_padding: 4,
     };
 
     mockSelectSequence([{ settings: null }]);

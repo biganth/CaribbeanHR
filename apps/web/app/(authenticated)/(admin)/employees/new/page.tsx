@@ -4,9 +4,17 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { fetchReferenceData } from "@/features/employees/queries/reference-data";
 import { EmployeeCreateWizard } from "@/features/employees/components/employee-create-wizard";
+import { getNextEmployeeNumber } from "@/features/employees/actions/get-next-employee-number";
 
 export default async function NewEmployeePage() {
   const referenceData = await fetchReferenceData();
+
+  // Fetch the next auto-generated employee number (best-effort)
+  let suggestedEmployeeNumber = "";
+  const result = await getNextEmployeeNumber({});
+  if (result.success) {
+    suggestedEmployeeNumber = result.data.employeeNumber;
+  }
 
   return (
     <div className="space-y-6">
@@ -24,7 +32,10 @@ export default async function NewEmployeePage() {
         </div>
       </div>
 
-      <EmployeeCreateWizard referenceData={referenceData} />
+      <EmployeeCreateWizard
+        referenceData={referenceData}
+        suggestedEmployeeNumber={suggestedEmployeeNumber}
+      />
     </div>
   );
 }
