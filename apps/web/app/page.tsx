@@ -27,6 +27,11 @@ import {
   Wrench,
   User,
   LogOut,
+  Briefcase,
+  Building2,
+  Clock,
+  UserPlus,
+  FolderOpen,
 } from "lucide-react"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -71,6 +76,7 @@ import { BroilerOverview } from "../components/broiler-content"
 import { LayerOverview } from "../components/layer-content"
 import { CBFOverview } from "../components/cbf-content"
 import { ProcessingOverview } from "../components/processing-content"
+import { HROverview } from "../components/hr-content"
 import { OrdersManagement } from "../components/orders-management"
 import { DeliveriesManagement } from "../components/deliveries-management"
 import { CustomersManagement } from "../components/customers-management"
@@ -216,8 +222,22 @@ function AppSidebar({
     { id: "reports", title: "Reports", icon: FileText, level: 0 },
   ]
 
+  const hrMenuItems = [
+    { id: "dashboard", title: "Dashboard", icon: BarChart3, level: 0 },
+    { id: "employees", title: "Employees", icon: Users, level: 0 },
+    { id: "departments", title: "Departments", icon: Building2, level: 0 },
+    { id: "job-titles", title: "Job Titles", icon: Briefcase, level: 0 },
+    { id: "time-off", title: "Time Off", icon: Clock, level: 0 },
+    { id: "onboarding", title: "Onboarding", icon: UserPlus, level: 0 },
+    { id: "documents", title: "Documents", icon: FolderOpen, level: 0 },
+    { id: "reports", title: "Reports", icon: FileText, level: 0 },
+    { id: "settings", title: "Settings", icon: Settings, level: 0 },
+  ]
+
   const menuItems =
-    activeVertical === "feedmill"
+    activeVertical === "hr"
+      ? hrMenuItems
+      : activeVertical === "feedmill"
       ? feedMillMenuItems
       : activeVertical === "hatchery"
         ? hatcheryMenuItems
@@ -231,7 +251,7 @@ function AppSidebar({
                 ? cbfMenuItems
                 : activeVertical === "processing"
                   ? processingMenuItems
-                  : feedMillMenuItems
+                  : hrMenuItems
 
   return (
     <Sidebar>
@@ -250,26 +270,32 @@ function AppSidebar({
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="w-full justify-between">
                 <span>
-                  {activeVertical === "feedmill"
-                    ? "Feed Mill"
-                    : activeVertical === "hatchery"
-                      ? "Hatchery"
-                      : activeVertical === "breeder"
-                        ? "Breeder"
-                        : activeVertical === "broiler"
-                          ? "Broiler"
-                          : activeVertical === "layer"
-                            ? "Layer"
-                            : activeVertical === "cbf"
-                              ? "CBF"
-                              : activeVertical === "processing"
-                                ? "Processing Plant"
-                                : "Feed Mill"}
+                  {activeVertical === "hr"
+                    ? "Human Resources"
+                    : activeVertical === "feedmill"
+                      ? "Feed Mill"
+                      : activeVertical === "hatchery"
+                        ? "Hatchery"
+                        : activeVertical === "breeder"
+                          ? "Breeder"
+                          : activeVertical === "broiler"
+                            ? "Broiler"
+                            : activeVertical === "layer"
+                              ? "Layer"
+                              : activeVertical === "cbf"
+                                ? "CBF"
+                                : activeVertical === "processing"
+                                  ? "Processing Plant"
+                                  : "Human Resources"}
                 </span>
                 <ChevronDown className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-[--radix-popper-anchor-width]">
+              <DropdownMenuItem onClick={() => setActiveVertical("hr")}>
+                <Users className="h-4 w-4 mr-2" />
+                Human Resources
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setActiveVertical("feedmill")}>
                 <Factory className="h-4 w-4 mr-2" />
                 Feed Mill
@@ -1112,12 +1138,14 @@ function SalesManagement() {
 }
 
 export default function PoultryDashboard() {
-  const [activeVertical, setActiveVertical] = useState("feedmill")
+  const [activeVertical, setActiveVertical] = useState("hr")
   const [activeSection, setActiveSection] = useState("dashboard")
 
   const renderContent = () => {
     if (activeSection === "dashboard") {
       switch (activeVertical) {
+        case "hr":
+          return <HROverview />
         case "feedmill":
           return <FeedMillOverview />
         case "hatchery":
@@ -1133,7 +1161,7 @@ export default function PoultryDashboard() {
         case "processing":
           return <ProcessingOverview />
         default:
-          return <FeedMillOverview />
+          return <HROverview />
       }
     }
 
@@ -1180,7 +1208,9 @@ export default function PoultryDashboard() {
       case "overview":
         return <OverviewDashboard />
       default:
-        return activeVertical === "feedmill" ? (
+        return activeVertical === "hr" ? (
+          <HROverview />
+        ) : activeVertical === "feedmill" ? (
           <FeedMillOverview />
         ) : activeVertical === "hatchery" ? (
           <HatcheryOverview />
@@ -1195,7 +1225,7 @@ export default function PoultryDashboard() {
         ) : activeVertical === "processing" ? (
           <ProcessingOverview />
         ) : (
-          <FeedMillOverview />
+          <HROverview />
         )
     }
   }
