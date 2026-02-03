@@ -4,6 +4,7 @@
 
 Poultry Pro is an ERP system for poultry operations in Barbados/Caribbean, starting with the HR module. Monorepo using pnpm workspaces + Turborepo.
 
+- **GitHub:** `biganth/PoultryPro`
 - **Framework:** Next.js 16 (proxy.ts, not middleware.ts)
 - **Database:** Supabase PostgreSQL + Drizzle ORM
 - **Auth:** Supabase Auth (Google OAuth), server-side only
