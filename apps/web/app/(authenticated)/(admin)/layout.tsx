@@ -16,6 +16,7 @@ import {
   BarChart3,
   Bird,
   SlidersHorizontal,
+  Network,
 } from "lucide-react";
 import {
   Sidebar,
@@ -36,6 +37,7 @@ import {
 const hrMenuItems = [
   { href: "/dashboard", title: "Dashboard", icon: BarChart3 },
   { href: "/employees", title: "Employees", icon: Users },
+  { href: "/org-chart", title: "Org Chart", icon: Network },
   { href: "/departments", title: "Departments", icon: Building2 },
   { href: "/divisions", title: "Divisions", icon: Layers },
   { href: "/locations", title: "Locations", icon: MapPin },
