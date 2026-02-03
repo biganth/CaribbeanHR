@@ -1,2 +1,4 @@
 // @poultry-pro/auth
-export {};
+export { createServerClient } from "./supabase/server";
+export { createAdminClient } from "./supabase/admin";
+export { isLocalDev } from "./utils";
