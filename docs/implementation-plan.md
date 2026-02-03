@@ -420,6 +420,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 
 ## Stage 4: Onboarding
 
+**Status: COMPLETE**
 **Duration:** 1.5–2 weeks
 **Dependencies:** Stage 2 (employees), partially Stage 6 (documents — can stub document references)
 

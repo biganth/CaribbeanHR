@@ -19,6 +19,13 @@ export const notificationTypeEnum = pgEnum("notification_type", [
   "time_off_approved",
   "time_off_denied",
   "time_off_cancelled",
+  "onboarding_task_assigned",
+  "onboarding_task_due_soon",
+  "onboarding_task_overdue",
+  "onboarding_task_completed",
+  "onboarding_session_started",
+  "onboarding_session_completed",
+  "onboarding_reminder",
   "general",
 ]);
 

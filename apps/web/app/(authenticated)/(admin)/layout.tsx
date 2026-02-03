@@ -18,6 +18,7 @@ import {
   SlidersHorizontal,
   Network,
 } from "lucide-react";
+import { NotificationBell } from "@/features/onboarding/components/notification-bell";
 import {
   Sidebar,
   SidebarContent,
@@ -80,7 +81,11 @@ export default function AdminLayout({
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       asChild
-                      isActive={pathname === item.href}
+                      isActive={
+                        item.href === "/dashboard"
+                          ? pathname === item.href
+                          : pathname.startsWith(item.href)
+                      }
                     >
                       <Link href={item.href}>
                         <item.icon className="h-4 w-4" />
@@ -121,8 +126,9 @@ export default function AdminLayout({
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="flex flex-col min-w-0">
-        <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
+        <header className="flex h-12 shrink-0 items-center justify-between border-b px-4">
           <SidebarTrigger className="-ml-1" />
+          <NotificationBell />
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 min-w-0 overflow-x-auto">
           {children}

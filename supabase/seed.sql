@@ -1099,3 +1099,461 @@ WHERE e.org_id = '00000000-0000-0000-0000-000000000001'
   AND e.deleted_at IS NULL
   AND (e.hire_date < '2025-10-01') -- 90-day waiting period
 ON CONFLICT ON CONSTRAINT hr_time_off_balances_employee_policy_year_unique DO NOTHING;
+
+-- ============================================================================
+-- ONBOARDING TEMPLATES
+-- ============================================================================
+
+-- Template 1: General New Hire (default)
+INSERT INTO hr_onboarding_templates (id, name, code, description, department_id, employment_type, estimated_duration_days, is_default, is_active, org_id, created_at, updated_at)
+VALUES (
+  '60000000-0000-0000-0000-000000000001',
+  'General New Hire Onboarding',
+  'GENERAL',
+  'Standard onboarding process for all new employees at Chickmont Foods Ltd. Covers essential paperwork, introductions, and initial training.',
+  NULL,
+  NULL,
+  30,
+  true,
+  true,
+  '00000000-0000-0000-0000-000000000001',
+  NOW(), NOW()
+)
+ON CONFLICT ON CONSTRAINT hr_onboarding_templates_org_id_code_unique DO NOTHING;
+
+-- Template 2: IT Department
+INSERT INTO hr_onboarding_templates (id, name, code, description, department_id, employment_type, estimated_duration_days, is_default, is_active, org_id, created_at, updated_at)
+VALUES (
+  '60000000-0000-0000-0000-000000000002',
+  'IT Department Onboarding',
+  'IT-ONBOARD',
+  'Specialized onboarding for IT department hires including development environment setup, security protocols, and technical orientation.',
+  '30000000-0000-0000-0000-000000000013',
+  NULL,
+  30,
+  false,
+  true,
+  '00000000-0000-0000-0000-000000000001',
+  NOW(), NOW()
+)
+ON CONFLICT ON CONSTRAINT hr_onboarding_templates_org_id_code_unique DO NOTHING;
+
+-- Template 3: Management
+INSERT INTO hr_onboarding_templates (id, name, code, description, department_id, employment_type, estimated_duration_days, is_default, is_active, org_id, created_at, updated_at)
+VALUES (
+  '60000000-0000-0000-0000-000000000003',
+  'Management Onboarding',
+  'MGMT-ONBOARD',
+  'Extended onboarding for managers and supervisors covering leadership orientation, budget processes, and strategic planning.',
+  NULL,
+  NULL,
+  45,
+  false,
+  true,
+  '00000000-0000-0000-0000-000000000001',
+  NOW(), NOW()
+)
+ON CONFLICT ON CONSTRAINT hr_onboarding_templates_org_id_code_unique DO NOTHING;
+
+-- Template 4: Production Floor
+INSERT INTO hr_onboarding_templates (id, name, code, description, department_id, employment_type, estimated_duration_days, is_default, is_active, org_id, created_at, updated_at)
+VALUES (
+  '60000000-0000-0000-0000-000000000004',
+  'Production Floor Onboarding',
+  'PROD-ONBOARD',
+  'Safety-focused onboarding for production and processing staff including HACCP/SQF training, PPE, and food safety certification.',
+  '30000000-0000-0000-0000-000000000004',
+  NULL,
+  21,
+  false,
+  true,
+  '00000000-0000-0000-0000-000000000001',
+  NOW(), NOW()
+)
+ON CONFLICT ON CONSTRAINT hr_onboarding_templates_org_id_code_unique DO NOTHING;
+
+-- Template 5: Office/Admin
+INSERT INTO hr_onboarding_templates (id, name, code, description, department_id, employment_type, estimated_duration_days, is_default, is_active, org_id, created_at, updated_at)
+VALUES (
+  '60000000-0000-0000-0000-000000000005',
+  'Office & Administration Onboarding',
+  'OFFICE-ONBOARD',
+  'Onboarding for office and administrative staff covering workspace setup, office systems, and administrative procedures.',
+  '30000000-0000-0000-0000-000000000014',
+  NULL,
+  30,
+  false,
+  true,
+  '00000000-0000-0000-0000-000000000001',
+  NOW(), NOW()
+)
+ON CONFLICT ON CONSTRAINT hr_onboarding_templates_org_id_code_unique DO NOTHING;
+
+-- ============================================================================
+-- ONBOARDING TASK TEMPLATES
+-- ============================================================================
+
+-- --------------------------------------------------------------------------
+-- Template 1: General New Hire (10 tasks)
+-- --------------------------------------------------------------------------
+INSERT INTO hr_onboarding_task_templates (id, template_id, title, description, phase, category, assignment_type, assigned_to_user_id, sort_order, due_days_after_start, is_mandatory, requires_document_upload, org_id, created_at, updated_at)
+VALUES
+  -- pre_boarding
+  ('61000000-0000-0000-0000-000000000101', '60000000-0000-0000-0000-000000000001',
+   'Send welcome email with first-day instructions',
+   'Send the new hire a welcome email including start date, time, location, dress code, parking information, and what to bring on day one.',
+   'pre_boarding', 'introduction', 'hr_contact', NULL, 0, -3, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000102', '60000000-0000-0000-0000-000000000001',
+   'Prepare NIS and PAYE tax forms',
+   'Prepare National Insurance Scheme (NIS) registration and PAYE tax deduction forms for the new employee to complete on day one.',
+   'pre_boarding', 'paperwork', 'hr_contact', NULL, 1, -2, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- day_one
+  ('61000000-0000-0000-0000-000000000103', '60000000-0000-0000-0000-000000000001',
+   'Complete NIS and PAYE tax forms',
+   'Employee completes National Insurance Scheme registration and PAYE tax deduction authorization forms.',
+   'day_one', 'paperwork', 'employee', NULL, 2, 0, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000104', '60000000-0000-0000-0000-000000000001',
+   'Issue employee ID badge',
+   'Take photo and issue employee ID badge with building access credentials.',
+   'day_one', 'equipment', 'hr_contact', NULL, 3, 0, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000105', '60000000-0000-0000-0000-000000000001',
+   'Office tour and facility orientation',
+   'Conduct a tour of the office including restrooms, break room, emergency exits, fire extinguishers, and first aid stations.',
+   'day_one', 'introduction', 'buddy', NULL, 4, 0, false, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- first_week
+  ('61000000-0000-0000-0000-000000000106', '60000000-0000-0000-0000-000000000001',
+   'Review employee handbook and company policies',
+   'Read and acknowledge the Chickmont Foods employee handbook covering company policies, code of conduct, and benefits.',
+   'first_week', 'compliance', 'employee', NULL, 5, 3, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000107', '60000000-0000-0000-0000-000000000001',
+   'Set up system accounts (email, HR portal)',
+   'Create employee accounts for email, HR self-service portal, and any department-specific systems.',
+   'first_week', 'system_access', 'hr_contact', NULL, 6, 1, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000108', '60000000-0000-0000-0000-000000000001',
+   'Meet team members and key contacts',
+   'Introduce the new hire to their immediate team, department head, and key cross-functional contacts.',
+   'first_week', 'introduction', 'manager', NULL, 7, 2, false, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- first_month
+  ('61000000-0000-0000-0000-000000000109', '60000000-0000-0000-0000-000000000001',
+   'Complete workplace safety training',
+   'Complete mandatory workplace safety training including fire safety, evacuation procedures, and incident reporting.',
+   'first_month', 'training', 'employee', NULL, 8, 14, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000110', '60000000-0000-0000-0000-000000000001',
+   'First check-in and performance expectations review',
+   'Manager conducts 30-day check-in to review performance expectations, answer questions, and set initial goals.',
+   'first_month', 'other', 'manager', NULL, 9, 30, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW());
+
+-- --------------------------------------------------------------------------
+-- Template 2: IT Department (10 tasks)
+-- --------------------------------------------------------------------------
+INSERT INTO hr_onboarding_task_templates (id, template_id, title, description, phase, category, assignment_type, assigned_to_user_id, sort_order, due_days_after_start, is_mandatory, requires_document_upload, org_id, created_at, updated_at)
+VALUES
+  -- pre_boarding
+  ('61000000-0000-0000-0000-000000000201', '60000000-0000-0000-0000-000000000002',
+   'Provision laptop and development workstation',
+   'Order and configure laptop with required OS, RAM, and storage. Set up development workstation with monitors and peripherals.',
+   'pre_boarding', 'equipment', 'manager', NULL, 0, -3, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000202', '60000000-0000-0000-0000-000000000002',
+   'Create GitHub/GitLab accounts and repository access',
+   'Set up version control accounts, add to appropriate teams, and grant repository access based on role.',
+   'pre_boarding', 'system_access', 'manager', NULL, 1, -1, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- day_one
+  ('61000000-0000-0000-0000-000000000203', '60000000-0000-0000-0000-000000000002',
+   'Set up development environment',
+   'Install and configure IDE, package managers, Docker, databases, and other development tools per the team standard setup guide.',
+   'day_one', 'equipment', 'employee', NULL, 2, 0, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000204', '60000000-0000-0000-0000-000000000002',
+   'Configure VPN and remote access',
+   'Install VPN client, configure credentials, and verify remote access to internal systems and development servers.',
+   'day_one', 'system_access', 'hr_contact', NULL, 3, 0, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- first_week
+  ('61000000-0000-0000-0000-000000000205', '60000000-0000-0000-0000-000000000002',
+   'Review IT security protocols and acceptable use policy',
+   'Complete IT security training covering password policies, data classification, acceptable use, and incident reporting procedures.',
+   'first_week', 'compliance', 'employee', NULL, 4, 2, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000206', '60000000-0000-0000-0000-000000000002',
+   'Architecture overview and codebase walkthrough',
+   'Senior developer walks through the system architecture, key repositories, deployment pipeline, and coding standards.',
+   'first_week', 'training', 'manager', NULL, 5, 3, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000207', '60000000-0000-0000-0000-000000000002',
+   'Pair programming session on a starter task',
+   'Complete a guided pair programming session on a small starter ticket to get familiar with the codebase and workflow.',
+   'first_week', 'training', 'buddy', NULL, 6, 5, false, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000208', '60000000-0000-0000-0000-000000000002',
+   'Code review process training',
+   'Learn the team code review standards, PR conventions, branching strategy, and how to use review tools effectively.',
+   'first_week', 'training', 'buddy', NULL, 7, 5, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- first_month
+  ('61000000-0000-0000-0000-000000000209', '60000000-0000-0000-0000-000000000002',
+   'Review IT policies and change management procedures',
+   'Review IT department policies including change management, on-call rotation, SLA requirements, and escalation paths.',
+   'first_month', 'compliance', 'employee', NULL, 8, 14, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000210', '60000000-0000-0000-0000-000000000002',
+   'Complete first independent code review',
+   'Submit a pull request and receive a full code review. Address feedback and get approval from a senior team member.',
+   'first_month', 'training', 'manager', NULL, 9, 21, false, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW());
+
+-- --------------------------------------------------------------------------
+-- Template 3: Management (11 tasks)
+-- --------------------------------------------------------------------------
+INSERT INTO hr_onboarding_task_templates (id, template_id, title, description, phase, category, assignment_type, assigned_to_user_id, sort_order, due_days_after_start, is_mandatory, requires_document_upload, org_id, created_at, updated_at)
+VALUES
+  -- pre_boarding
+  ('61000000-0000-0000-0000-000000000301', '60000000-0000-0000-0000-000000000003',
+   'Prepare team roster and org chart briefing',
+   'HR prepares a current team roster, reporting structure, and org chart for the incoming manager to review before day one.',
+   'pre_boarding', 'paperwork', 'hr_contact', NULL, 0, -2, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- day_one
+  ('61000000-0000-0000-0000-000000000302', '60000000-0000-0000-0000-000000000003',
+   'Leadership orientation with executive team',
+   'Attend leadership orientation session with senior executives covering company vision, strategic priorities, and culture expectations.',
+   'day_one', 'introduction', 'hr_contact', NULL, 1, 0, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000303', '60000000-0000-0000-0000-000000000003',
+   'Review team roster and direct reports',
+   'Review the team roster, understand each team member role, current projects, and any ongoing performance matters.',
+   'day_one', 'paperwork', 'employee', NULL, 2, 0, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000304', '60000000-0000-0000-0000-000000000003',
+   'Reporting structure and escalation paths overview',
+   'Review reporting lines, escalation procedures, and decision-making authority within the department and across the organization.',
+   'day_one', 'introduction', 'manager', NULL, 3, 0, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- first_week
+  ('61000000-0000-0000-0000-000000000305', '60000000-0000-0000-0000-000000000003',
+   'HR policies and employment law briefing',
+   'Detailed briefing on HR policies, Barbados employment law essentials, disciplinary procedures, and leave management.',
+   'first_week', 'compliance', 'hr_contact', NULL, 4, 3, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000306', '60000000-0000-0000-0000-000000000003',
+   'Budget review and financial processes',
+   'Review department budget, approval thresholds, procurement process, and financial reporting requirements.',
+   'first_week', 'training', 'manager', NULL, 5, 5, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000307', '60000000-0000-0000-0000-000000000003',
+   'Strategic plan review',
+   'Review the company strategic plan, department objectives, and current quarter KPIs and targets.',
+   'first_week', 'training', 'employee', NULL, 6, 5, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- first_month
+  ('61000000-0000-0000-0000-000000000308', '60000000-0000-0000-0000-000000000003',
+   'Attend first leadership team meeting',
+   'Participate in the regular leadership team meeting, present a brief introduction, and learn ongoing cross-departmental initiatives.',
+   'first_month', 'introduction', 'employee', NULL, 7, 14, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000309', '60000000-0000-0000-0000-000000000003',
+   'Enroll in management training program',
+   'Register for the Chickmont Foods management development program covering performance management, coaching, and team leadership.',
+   'first_month', 'training', 'hr_contact', NULL, 8, 21, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000310', '60000000-0000-0000-0000-000000000003',
+   'Conduct one-on-ones with each direct report',
+   'Schedule and complete initial one-on-one meetings with each direct report to understand their role, goals, and concerns.',
+   'first_month', 'introduction', 'employee', NULL, 9, 14, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- ongoing
+  ('61000000-0000-0000-0000-000000000311', '60000000-0000-0000-0000-000000000003',
+   'Complete 90-day leadership assessment',
+   'Submit a self-assessment and receive feedback from direct reports and peers as part of the 90-day leadership evaluation.',
+   'ongoing', 'other', 'manager', NULL, 10, NULL, false, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW());
+
+-- --------------------------------------------------------------------------
+-- Template 4: Production Floor (12 tasks)
+-- --------------------------------------------------------------------------
+INSERT INTO hr_onboarding_task_templates (id, template_id, title, description, phase, category, assignment_type, assigned_to_user_id, sort_order, due_days_after_start, is_mandatory, requires_document_upload, org_id, created_at, updated_at)
+VALUES
+  -- pre_boarding
+  ('61000000-0000-0000-0000-000000000401', '60000000-0000-0000-0000-000000000004',
+   'Order PPE (personal protective equipment)',
+   'Order required PPE including hard hat, safety boots, hairnet, gloves, ear protection, and high-visibility vest in the correct sizes.',
+   'pre_boarding', 'equipment', 'hr_contact', NULL, 0, -3, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000402', '60000000-0000-0000-0000-000000000004',
+   'Schedule food safety medical clearance',
+   'Arrange pre-employment medical examination and food handler health clearance as required by Barbados food safety regulations.',
+   'pre_boarding', 'compliance', 'hr_contact', NULL, 1, -2, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- day_one
+  ('61000000-0000-0000-0000-000000000403', '60000000-0000-0000-0000-000000000004',
+   'PPE issuance and fitting',
+   'Issue all required PPE, verify proper fit, and document issuance in the equipment log. Train on proper PPE use and maintenance.',
+   'day_one', 'equipment', 'manager', NULL, 2, 0, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000404', '60000000-0000-0000-0000-000000000004',
+   'Safety orientation and emergency procedures',
+   'Complete mandatory safety orientation covering emergency exits, assembly points, alarm signals, first aid stations, and incident reporting.',
+   'day_one', 'compliance', 'manager', NULL, 3, 0, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000405', '60000000-0000-0000-0000-000000000004',
+   'Production line walkthrough',
+   'Guided tour of the entire production facility covering each processing stage, hygiene zones, restricted areas, and waste disposal.',
+   'day_one', 'introduction', 'buddy', NULL, 4, 0, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- first_week
+  ('61000000-0000-0000-0000-000000000406', '60000000-0000-0000-0000-000000000004',
+   'HACCP and SQF awareness training',
+   'Complete HACCP (Hazard Analysis Critical Control Points) and SQF (Safe Quality Food) awareness training modules.',
+   'first_week', 'training', 'employee', NULL, 5, 3, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000407', '60000000-0000-0000-0000-000000000004',
+   'Equipment operation training',
+   'Hands-on training on assigned production equipment including startup/shutdown procedures, basic troubleshooting, and lockout/tagout.',
+   'first_week', 'training', 'manager', NULL, 6, 5, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000408', '60000000-0000-0000-0000-000000000004',
+   'Quality standards and inspection procedures review',
+   'Learn product quality standards, inspection checkpoints, defect identification, and non-conformance reporting procedures.',
+   'first_week', 'training', 'buddy', NULL, 7, 5, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000409', '60000000-0000-0000-0000-000000000004',
+   'Review shift schedule and attendance policy',
+   'Review assigned shift schedule, break times, overtime policy, shift swap procedures, and attendance requirements.',
+   'first_week', 'paperwork', 'manager', NULL, 8, 2, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- first_month
+  ('61000000-0000-0000-0000-000000000410', '60000000-0000-0000-0000-000000000004',
+   'Complete food safety certification',
+   'Pass the food safety certification exam covering personal hygiene, cross-contamination prevention, temperature control, and allergen management.',
+   'first_month', 'compliance', 'employee', NULL, 9, 14, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000411', '60000000-0000-0000-0000-000000000004',
+   'Emergency drill participation',
+   'Participate in a fire drill or emergency evacuation exercise and demonstrate knowledge of assembly point and procedures.',
+   'first_month', 'compliance', 'employee', NULL, 10, 21, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- ongoing
+  ('61000000-0000-0000-0000-000000000412', '60000000-0000-0000-0000-000000000004',
+   'Competency sign-off by production supervisor',
+   'Production supervisor verifies the employee can independently perform all assigned tasks safely and to quality standards.',
+   'ongoing', 'other', 'manager', NULL, 11, NULL, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW());
+
+-- --------------------------------------------------------------------------
+-- Template 5: Office/Admin (10 tasks)
+-- --------------------------------------------------------------------------
+INSERT INTO hr_onboarding_task_templates (id, template_id, title, description, phase, category, assignment_type, assigned_to_user_id, sort_order, due_days_after_start, is_mandatory, requires_document_upload, org_id, created_at, updated_at)
+VALUES
+  -- pre_boarding
+  ('61000000-0000-0000-0000-000000000501', '60000000-0000-0000-0000-000000000005',
+   'Prepare desk and workspace',
+   'Set up the assigned desk with computer, monitor, keyboard, mouse, phone, and basic office supplies before the new hire arrives.',
+   'pre_boarding', 'equipment', 'manager', NULL, 0, -3, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000502', '60000000-0000-0000-0000-000000000005',
+   'Set up building access card and parking assignment',
+   'Program building access card for office areas and assign a parking space. Prepare welcome packet with access instructions.',
+   'pre_boarding', 'equipment', 'hr_contact', NULL, 1, -2, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- day_one
+  ('61000000-0000-0000-0000-000000000503', '60000000-0000-0000-0000-000000000005',
+   'Issue building access and parking credentials',
+   'Hand over building access card, parking pass, and office keys. Walk through access procedures and after-hours protocols.',
+   'day_one', 'equipment', 'hr_contact', NULL, 2, 0, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000504', '60000000-0000-0000-0000-000000000005',
+   'Office supplies and stationery setup',
+   'Collect required office supplies from the supply room. Set up desk organizer, filing system, and any specialty supplies needed.',
+   'day_one', 'equipment', 'buddy', NULL, 3, 0, false, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- first_week
+  ('61000000-0000-0000-0000-000000000505', '60000000-0000-0000-0000-000000000005',
+   'Phone system training',
+   'Learn the office phone system including voicemail setup, call transfer, conference calling, and directory lookup.',
+   'first_week', 'training', 'buddy', NULL, 4, 2, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000506', '60000000-0000-0000-0000-000000000005',
+   'Printer and scanner setup',
+   'Configure network printers, scanner access, and learn print management system including color printing authorization.',
+   'first_week', 'system_access', 'buddy', NULL, 5, 3, false, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000507', '60000000-0000-0000-0000-000000000005',
+   'Meeting room booking system training',
+   'Learn how to use the meeting room reservation system including booking, modifying, and cancelling room reservations.',
+   'first_week', 'training', 'buddy', NULL, 6, 3, false, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000508', '60000000-0000-0000-0000-000000000005',
+   'Review office policies and procedures',
+   'Review office policies including kitchen etiquette, clean desk policy, visitor management, mail handling, and dress code.',
+   'first_week', 'compliance', 'employee', NULL, 7, 5, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- first_month
+  ('61000000-0000-0000-0000-000000000509', '60000000-0000-0000-0000-000000000005',
+   'Administrative systems training',
+   'Complete training on administrative systems including document management, expense reporting, and purchase request workflows.',
+   'first_month', 'training', 'manager', NULL, 8, 14, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('61000000-0000-0000-0000-000000000510', '60000000-0000-0000-0000-000000000005',
+   'Office emergency procedures and first aid overview',
+   'Review office-specific emergency procedures, locate first aid supplies, and learn the office warden and floor marshal assignments.',
+   'first_month', 'compliance', 'employee', NULL, 9, 21, true, false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW());

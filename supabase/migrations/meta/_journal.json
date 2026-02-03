@@ -15,6 +15,13 @@
       "when": 1770159472264,
       "tag": "0001_fresh_microbe",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1770161027298,
+      "tag": "0002_typical_starfox",
+      "breakpoints": true
     }
   ]
 }

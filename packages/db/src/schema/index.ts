@@ -21,3 +21,7 @@ export * from "./time-off-approval-history";
 export * from "./public-holidays";
 export * from "./time-off-calendar";
 export * from "./notifications";
+
+// Stage 4: Onboarding
+export * from "./onboarding-templates";
+export * from "./onboarding-sessions";
