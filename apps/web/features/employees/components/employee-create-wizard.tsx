@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,6 +14,7 @@ import {
   DollarSign,
   Phone,
   ClipboardCheck,
+  SlidersHorizontal,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,10 @@ import {
   createEmployeeSchema,
   type CreateEmployeeInput,
 } from "../schemas/employee";
+import { getCustomFieldValues } from "@/features/custom-fields/actions/get-custom-field-values";
+import { saveCustomFieldValues } from "@/features/custom-fields/actions/save-custom-field-values";
+import { CustomFieldRenderer } from "@/features/custom-fields/components/custom-field-renderer";
+import type { CustomFieldWithValue } from "@/features/custom-fields/actions/get-custom-field-values";
 import type { ReferenceData } from "../types";
 import {
   TextFormField,
@@ -46,6 +51,7 @@ const STEPS = [
   { id: "job", label: "Job Info", icon: Briefcase },
   { id: "compensation", label: "Compensation", icon: DollarSign },
   { id: "emergency", label: "Emergency Contact", icon: Phone },
+  { id: "custom-fields", label: "Custom Fields", icon: SlidersHorizontal },
   { id: "review", label: "Review & Submit", icon: ClipboardCheck },
 ] as const;
 
@@ -91,6 +97,7 @@ const STEP_FIELDS: Record<StepId, (keyof CreateEmployeeInput)[]> = {
     "emergencyContactRelationship",
     "emergencyContactPhone",
   ],
+  "custom-fields": [],
   review: [],
 };
 
@@ -112,6 +119,13 @@ export function EmployeeCreateWizard({
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
+  // Custom fields state
+  const [customFieldDefs, setCustomFieldDefs] = useState<CustomFieldWithValue[]>([]);
+  const [customFieldValues, setCustomFieldValues] = useState<
+    Record<string, string | number | boolean | null>
+  >({});
+  const [customFieldsLoaded, setCustomFieldsLoaded] = useState(false);
+
   const form = useForm<CreateEmployeeInput>({
     resolver: zodResolver(createEmployeeSchema),
     defaultValues: {
@@ -127,6 +141,23 @@ export function EmployeeCreateWizard({
   });
 
   const stepId = STEPS[currentStep].id;
+
+  // Load custom field definitions when reaching the custom fields step
+  useEffect(() => {
+    if (stepId === "custom-fields" && !customFieldsLoaded) {
+      // Use a dummy entity ID — we just need the definitions, not values
+      const dummyId = "00000000-0000-0000-0000-000000000000";
+      getCustomFieldValues({
+        entityType: "employees",
+        entityId: dummyId,
+      }).then((result) => {
+        if (result.success && result.data) {
+          setCustomFieldDefs(result.data);
+        }
+        setCustomFieldsLoaded(true);
+      });
+    }
+  }, [stepId, customFieldsLoaded]);
 
   async function goNext() {
     // Validate only the current step's fields
@@ -173,6 +204,18 @@ export function EmployeeCreateWizard({
           }
         }
         return;
+      }
+
+      // Save custom field values if the employee was created and there are values
+      const hasCustomValues = Object.values(customFieldValues).some(
+        (v) => v !== null && v !== undefined && v !== "",
+      );
+      if (result.data?.id && hasCustomValues) {
+        await saveCustomFieldValues({
+          entityType: "employees",
+          entityId: result.data.id,
+          values: customFieldValues,
+        });
       }
 
       router.push("/employees");
@@ -243,6 +286,16 @@ export function EmployeeCreateWizard({
           )}
           {stepId === "emergency" && (
             <EmergencyStep control={form.control} />
+          )}
+          {stepId === "custom-fields" && (
+            <CustomFieldsStep
+              fields={customFieldDefs}
+              values={customFieldValues}
+              onChange={(defId, val) =>
+                setCustomFieldValues((prev) => ({ ...prev, [defId]: val }))
+              }
+              loaded={customFieldsLoaded}
+            />
           )}
           {stepId === "review" && (
             <ReviewStep values={form.getValues()} referenceData={referenceData} />
@@ -511,7 +564,67 @@ function EmergencyStep({
 }
 
 // ---------------------------------------------------------------------------
-// Step 5: Review & Submit
+// Step 5: Custom Fields
+// ---------------------------------------------------------------------------
+
+function CustomFieldsStep({
+  fields,
+  values,
+  onChange,
+  loaded,
+}: {
+  fields: CustomFieldWithValue[];
+  values: Record<string, string | number | boolean | null>;
+  onChange: (definitionId: string, value: string | number | boolean | null) => void;
+  loaded: boolean;
+}) {
+  if (!loaded) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (fields.length === 0) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h3 className="text-lg font-semibold">Custom Fields</h3>
+          <p className="text-sm text-muted-foreground">
+            No custom fields have been defined. You can create them in Settings
+            &rarr; Custom Fields.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="text-lg font-semibold">Custom Fields</h3>
+        <p className="text-sm text-muted-foreground">
+          Fill in any additional custom fields defined by your organization.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {fields.map((field) => (
+          <CustomFieldRenderer
+            key={field.definitionId}
+            field={field}
+            value={values[field.definitionId] ?? null}
+            onChange={(val) => onChange(field.definitionId, val)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Step 6: Review & Submit
 // ---------------------------------------------------------------------------
 
 function ReviewStep({

@@ -15,6 +15,7 @@ import {
   Settings,
   BarChart3,
   Bird,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   Sidebar,
@@ -100,6 +101,17 @@ export default function AdminLayout({
                 <Link href="/settings">
                   <Settings className="h-4 w-4" />
                   <span>Settings</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/settings/custom-fields"}
+              >
+                <Link href="/settings/custom-fields">
+                  <SlidersHorizontal className="h-4 w-4" />
+                  <span>Custom Fields</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
