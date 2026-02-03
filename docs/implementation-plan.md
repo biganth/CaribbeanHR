@@ -293,7 +293,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 2.2 | Define Drizzle schema: `employees` (full 40+ field spec) | 3h | All Barbados-specific fields, proper constraints |
 | 2.3 | Define Drizzle schema: `employment_history`, `custom_field_definitions`, `custom_field_values` | 2h | **DONE** — Issue #74. `hr_employment_history` with change_type enum, UUID FKs to job_titles/departments/locations, org_id multi-tenancy. `hr_custom_field_definitions` + `hr_custom_field_values` with org_id, typed value columns, polymorphic entity references. |
 | 2.4 | Generate + apply migration 002 | 1h | Verify FK ordering |
-| 2.5 | Seed data: sample divisions, departments, locations | 1h | Realistic Barbados data |
+| 2.5 | Seed data: sample divisions, departments, locations | 1h | **DONE** — Issue #75. Chickmont Foods Ltd org, 5 divisions (Operations, Sales, QA, Corporate, Feed Mill), 5 locations across parishes, 20 departments (15 top-level + 5 sub), 21 job titles with BBD salary ranges. |
 | 2.6 | Seed data: 20–30 sample employees with varied statuses | 2h | Test data across departments |
 | 2.7 | Build Server Actions: employee CRUD | 4h | **DONE** — Issue #22. Feature-based: `apps/web/features/employees/actions/`. 5 actions (create, get, update, delete, list) + Zod schemas. `withAuth` extended with `orgId`. |
 | 2.8 | Build Server Actions: department CRUD | 2h | **DONE** — Issue #23. 6 actions (create, get, update, delete, list, getDepartmentTree) with hierarchy support (recursive CTE), soft delete with child/employee checks. 24 tests. |
