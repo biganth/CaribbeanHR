@@ -78,10 +78,13 @@ jobs:
         if: steps.resolve_pr.outputs.should_skip != 'true'
         run: |
           # Double-check the resolved PR is actually open (race condition guard)
+          # Fail-open: if the API errors, proceed with review anyway (better to review than skip)
           PR_STATE=$(gh pr view "${{ steps.resolve_pr.outputs.pr_number }}" --json state --jq '.state' 2>/dev/null || echo "UNKNOWN")
-          if [ "$PR_STATE" != "OPEN" ]; then
-            echo "::warning::Resolved PR #${{ steps.resolve_pr.outputs.pr_number }} is $PR_STATE, not OPEN — skipping review"
+          if [ "$PR_STATE" = "CLOSED" ] || [ "$PR_STATE" = "MERGED" ]; then
+            echo "::warning::Resolved PR #${{ steps.resolve_pr.outputs.pr_number }} is $PR_STATE — skipping review"
             echo "SKIP_REVIEW=true" >> "$GITHUB_ENV"
+          elif [ "$PR_STATE" = "UNKNOWN" ]; then
+            echo "::warning::Could not verify PR state (API error) — proceeding with review anyway"
           fi
 
       - name: Check ANTHROPIC_API_KEY
