@@ -1,9 +1,14 @@
 import { describe, it, expect, vi } from "vitest";
 
-// Mock drizzle-orm — provide eq/and as identity functions for testing
+// Mock drizzle-orm — provide eq/and/sql as identity functions for testing
 vi.mock("drizzle-orm", () => ({
   eq: (a: unknown, b: unknown) => ({ op: "eq", a, b }),
   and: (...args: unknown[]) => ({ op: "and", args }),
+  sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({
+    op: "sql",
+    strings: [...strings],
+    values,
+  }),
 }));
 
 // Mock @poultry-pro/db schema tables — provide table references
