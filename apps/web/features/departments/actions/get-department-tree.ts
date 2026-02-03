@@ -13,8 +13,10 @@ export interface DepartmentTreeNode {
   description: string | null;
   parentId: string | null;
   departmentHeadId: string | null;
+  headName: string | null;
   costCenter: string | null;
   isActive: boolean;
+  employeeCount: number;
   depth: number;
   children: DepartmentTreeNode[];
 }
@@ -27,8 +29,10 @@ interface DepartmentCTERow {
   description: string | null;
   parent_id: string | null;
   department_head_id: string | null;
+  head_name: string | null;
   cost_center: string | null;
   is_active: boolean;
+  employee_count: number;
   depth: number;
 }
 
@@ -48,8 +52,10 @@ function buildTree(rows: DepartmentCTERow[]): DepartmentTreeNode[] {
       description: row.description,
       parentId: row.parent_id,
       departmentHeadId: row.department_head_id,
+      headName: row.head_name,
       costCenter: row.cost_center,
       isActive: row.is_active,
+      employeeCount: row.employee_count,
       depth: row.depth,
       children: [],
     };
@@ -107,8 +113,13 @@ export const getDepartmentTree = createAction(
         WHERE c.org_id = ${ctx.orgId}
           AND c.deleted_at IS NULL
       )
-      SELECT * FROM dept_tree
-      ORDER BY depth, name
+      SELECT
+        dt.*,
+        CASE WHEN e.id IS NOT NULL THEN e.first_name || ' ' || e.last_name ELSE NULL END AS head_name,
+        (SELECT count(*)::int FROM hr_employees emp WHERE emp.department_id = dt.id AND emp.org_id = ${ctx.orgId} AND emp.deleted_at IS NULL) AS employee_count
+      FROM dept_tree dt
+      LEFT JOIN hr_employees e ON dt.department_head_id = e.id
+      ORDER BY dt.depth, dt.name
     `);
 
     return buildTree(rows as DepartmentCTERow[]);

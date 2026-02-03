@@ -130,9 +130,20 @@ vi.mock("@poultry-pro/db", () => ({
     id: "id",
     orgId: "org_id",
     departmentId: "department_id",
+    firstName: "first_name",
+    lastName: "last_name",
     deletedAt: "deleted_at",
     employmentStatus: "employment_status",
   },
+}));
+
+vi.mock("drizzle-orm/pg-core", () => ({
+  alias: vi.fn((_table: unknown, _name: string) => ({
+    id: "alias_id",
+    name: "alias_name",
+    firstName: "alias_first_name",
+    lastName: "alias_last_name",
+  })),
 }));
 
 vi.mock("drizzle-orm", () => ({
@@ -454,19 +465,55 @@ describe("listDepartments", () => {
   });
 
   it("returns flat list with pagination", async () => {
-    const depts = [
-      { id: "1", name: "HR", code: "HR" },
-      { id: "2", name: "Engineering", code: "ENG" },
+    // Mock data matching the enhanced SELECT shape (with joins)
+    const rawRows = [
+      {
+        id: "1",
+        name: "HR",
+        code: "HR",
+        description: null,
+        parentId: null,
+        parentName: null,
+        departmentHeadId: null,
+        headFirstName: null,
+        headLastName: null,
+        costCenter: null,
+        isActive: true,
+        employeeCount: 5,
+        createdAt: new Date("2026-01-01"),
+        updatedAt: new Date("2026-01-01"),
+      },
+      {
+        id: "2",
+        name: "Engineering",
+        code: "ENG",
+        description: "Engineering dept",
+        parentId: null,
+        parentName: null,
+        departmentHeadId: "emp-1",
+        headFirstName: "John",
+        headLastName: "Doe",
+        costCenter: "CC-200",
+        isActive: true,
+        employeeCount: 10,
+        createdAt: new Date("2026-01-01"),
+        updatedAt: new Date("2026-01-01"),
+      },
     ];
 
     // Promise.all calls db.select() twice (data + count)
-    mockSelectSequence(depts, [{ count: 2 }]);
+    mockSelectSequence(rawRows, [{ count: 2 }]);
 
     const result = await listDepartments({ limit: 50, offset: 0 });
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.data).toEqual(depts);
+      expect(result.data.data).toHaveLength(2);
+      expect(result.data.data[0].name).toBe("HR");
+      expect(result.data.data[0].headName).toBeNull();
+      expect(result.data.data[1].name).toBe("Engineering");
+      expect(result.data.data[1].headName).toBe("John Doe");
+      expect(result.data.data[1].employeeCount).toBe(10);
       expect(result.data.pagination.total).toBe(2);
       expect(result.data.pagination.hasMore).toBe(false);
     }
@@ -492,8 +539,10 @@ describe("getDepartmentTree", () => {
         description: null,
         parent_id: null,
         department_head_id: null,
+        head_name: null,
         cost_center: null,
         is_active: true,
+        employee_count: 0,
         depth: 0,
       },
       {
@@ -503,8 +552,10 @@ describe("getDepartmentTree", () => {
         description: null,
         parent_id: "dept-root",
         department_head_id: null,
+        head_name: null,
         cost_center: null,
         is_active: true,
+        employee_count: 3,
         depth: 1,
       },
       {
@@ -513,9 +564,11 @@ describe("getDepartmentTree", () => {
         code: "ENG",
         description: null,
         parent_id: "dept-root",
-        department_head_id: null,
+        department_head_id: "emp-1",
+        head_name: "Jane Smith",
         cost_center: null,
         is_active: true,
+        employee_count: 5,
         depth: 1,
       },
       {
@@ -525,8 +578,10 @@ describe("getDepartmentTree", () => {
         description: null,
         parent_id: "dept-eng",
         department_head_id: null,
+        head_name: null,
         cost_center: null,
         is_active: true,
+        employee_count: 2,
         depth: 2,
       },
     ];

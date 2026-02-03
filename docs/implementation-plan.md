@@ -302,7 +302,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 2.11 | Employee detail page — tabbed view (personal, job, compensation, history) | 5h | **DONE** — Issue #28. Server component at `(admin)/employees/[id]/page.tsx`. `getEmployee` extended with LEFT JOINs for department/division/location/job title/manager names. Tabbed read-only view (Personal, Employment, Compensation, Barbados Info, Emergency). Compensation tab permission-gated via `canViewSalary`. |
 | 2.12 | Employee create form — multi-step wizard | 5h | **DONE** — Issue #77. 5-step wizard (Personal → Job → Compensation → Emergency → Review). React state navigation, per-step validation, shared form field helpers extracted from edit form. Route at `/employees/new`. |
 | 2.13 | Employee edit — inline editing or edit mode on detail page | 4h | **DONE** — Issue #28. Edit button toggles to react-hook-form + Zod form. Submits via `updateEmployee` action. Reference data dropdowns for departments/divisions/locations/job titles/managers. Field-level error display. |
-| 2.14 | Department management page (CRUD + hierarchy tree) | 4h | Tree view, assign department heads |
+| 2.14 | Department management page (CRUD + hierarchy tree) | 4h | **DONE** — Issue #29. List view with data table (name, code, parent, head, employee count, status) + collapsible tree view. Create/edit via dialog, delete with employee count warning. Toggle between list/tree views. Enhanced `listDepartments` and `getDepartmentTree` actions with JOINs for head name, parent name, employee counts. |
 | 2.15 | Division management page (CRUD) | 2h | Simple list |
 | 2.16 | Location management page (CRUD) | 2h | Map optional, list sufficient |
 | 2.17 | Org chart visualization | 5h | D3.js or react-d3-tree; driven by `reports_to` hierarchy |
