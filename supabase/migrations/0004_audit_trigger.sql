@@ -67,15 +67,15 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- Attach audit triggers to sensitive HR tables
-CREATE TRIGGER audit_employees
-  AFTER INSERT OR UPDATE OR DELETE ON public.employees
+-- Attach audit triggers to HR tables
+CREATE TRIGGER audit_hr_employees
+  AFTER INSERT OR UPDATE OR DELETE ON public.hr_employees
   FOR EACH ROW EXECUTE FUNCTION public.audit_table_changes();
 
-CREATE TRIGGER audit_departments
-  AFTER INSERT OR UPDATE OR DELETE ON public.departments
+CREATE TRIGGER audit_hr_departments
+  AFTER INSERT OR UPDATE OR DELETE ON public.hr_departments
   FOR EACH ROW EXECUTE FUNCTION public.audit_table_changes();
 
-CREATE TRIGGER audit_job_titles
-  AFTER INSERT OR UPDATE OR DELETE ON public.job_titles
+CREATE TRIGGER audit_hr_job_titles
+  AFTER INSERT OR UPDATE OR DELETE ON public.hr_job_titles
   FOR EACH ROW EXECUTE FUNCTION public.audit_table_changes();
