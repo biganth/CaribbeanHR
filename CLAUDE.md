@@ -44,6 +44,43 @@ pnpm turbo build --filter=web # Build web app only
 pnpm turbo test               # Run all tests
 ```
 
+## shadcn/ui Setup
+
+This project is based on [satnaing/shadcn-admin](https://github.com/satnaing/shadcn-admin). The shadcn-admin template includes customized components (RTL support, modified scroll-area/sonner/separator, etc.) that we want to preserve.
+
+### Configuration
+
+- **Style**: `default`
+- **Base Color**: `neutral`
+- **CSS Variables**: HSL format in `apps/web/app/globals.css`
+- **Config**: `apps/web/components.json`
+- **Icon Library**: `lucide`
+
+### Component Locations
+
+| Path | Purpose |
+|------|---------|
+| `apps/web/components.json` | shadcn CLI configuration (single source of truth) |
+| `apps/web/components/ui/` | shadcn primitive components (49 installed) |
+| `apps/web/app/globals.css` | Global styles + CSS variables |
+| `apps/web/lib/utils.ts` | `cn()` utility function |
+| `packages/ui/` | Custom composite components only (NOT shadcn primitives) |
+
+### Adding New Components
+
+Always run from the `apps/web/` directory:
+
+```bash
+cd apps/web && pnpx shadcn@latest add <component-name>
+```
+
+### Rules
+
+1. **Never create a second `components.json`** — `apps/web/components.json` is the only shadcn config.
+2. **Never install shadcn primitives into `packages/ui/`** — this caused style duplication and theme conflicts in a prior project (helm). All shadcn primitives live in `apps/web/components/ui/`.
+3. **`packages/ui/` is for custom composite components only** — things like DataTable, FormField wrappers, PageHeader, etc. that build on top of shadcn primitives.
+4. **Verify `components.json` matches `globals.css`** — if the config drifts from the actual CSS variables, `shadcn add` will generate mismatched components.
+
 ## Key Directories
 
 - `apps/web/` — Next.js 16 app (flat structure, no src/)

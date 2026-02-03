@@ -7,7 +7,16 @@
     "build": "tsc",
     "dev": "tsc --watch"
   },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.4.0",
+    "@tanstack/react-table": "latest"
+  },
   "devDependencies": {
-    "typescript": "^5.0.0"
+    "@types/react": "^19.2.10",
+    "typescript": "^5.9.3"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19"
   }
 }

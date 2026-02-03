@@ -141,7 +141,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 0.1 | Initialize monorepo with `pnpm init` + `pnpm-workspace.yaml` | 1h | Define workspace packages |
 | 0.2 | Set up Turborepo (`turbo.json`) with build/dev/lint/test pipelines | 1h | Task dependencies, caching |
 | 0.3 | Create `apps/web` — Next.js 16 with App Router | 2h | ~~`create-next-app`~~ **DONE** — upgraded to Next.js 16 via PR #31 |
-| 0.4 | Create `packages/ui` — Tailwind CSS + shadcn/ui base | 3h | **OPEN** — issue #25. Currently a stub. |
+| 0.4 | Create `packages/ui` — Tailwind CSS + shadcn/ui base | 3h | **DONE** — issue #25. Custom composite components (DataTable, cn()), no shadcn duplication. |
 | 0.5 | Create `packages/db` — Drizzle ORM setup | 3h | ~~`packages/database`~~ renamed to `packages/db`. **DONE** via PR #35 |
 | 0.6 | Create `packages/auth` — Supabase client factories | 2h | **DONE** via PR #48 |
 | ~~0.7~~ | ~~Create `packages/services`~~ | — | **REMOVED** — business logic co-located with Server Actions |
