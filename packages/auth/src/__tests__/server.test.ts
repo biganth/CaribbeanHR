@@ -13,7 +13,7 @@ describe("createServerClient", () => {
   beforeEach(() => {
     process.env = { ...originalEnv };
     process.env.NEXT_PUBLIC_SUPABASE_URL = "http://localhost:54321";
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "test-anon-key";
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test-key";
   });
 
   afterEach(() => {
@@ -33,15 +33,15 @@ describe("createServerClient", () => {
     );
   });
 
-  it("throws when ANON_KEY is missing", () => {
-    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  it("throws when PUBLISHABLE_KEY is missing", () => {
+    delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     const cookieStore = {
       get: vi.fn(),
       set: vi.fn(),
       remove: vi.fn(),
     };
     expect(() => createServerClient(cookieStore)).toThrow(
-      "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY"
+      "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
     );
   });
 

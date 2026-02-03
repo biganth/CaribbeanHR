@@ -192,7 +192,7 @@ import { createClient } from '@supabase/supabase-js'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
 )
 
 // Sign in with Google (only option)
@@ -1990,8 +1990,8 @@ Run migrations in this order to handle foreign key dependencies:
 ```env
 # Supabase
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
+SUPABASE_SECRET_KEY=sb_secret_your-key
 
 # Google OAuth (for reference - actual values in Supabase Dashboard)
 # GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
@@ -2616,8 +2616,8 @@ Run migrations in this order to handle foreign key dependencies:
 ### Environment Variables
 
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
+SUPABASE_SECRET_KEY=sb_secret_your-key
 NEXT_PUBLIC_APP_URL=https://hr.yourcompany.com.bb
 ALLOWED_EMAIL_DOMAIN=yourcompany.com.bb
 

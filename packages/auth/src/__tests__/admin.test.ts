@@ -13,7 +13,7 @@ describe("createAdminClient", () => {
   beforeEach(() => {
     process.env = { ...originalEnv };
     process.env.NEXT_PUBLIC_SUPABASE_URL = "http://localhost:54321";
-    process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role-key";
+    process.env.SUPABASE_SECRET_KEY = "sb_secret_test-key";
   });
 
   afterEach(() => {
@@ -28,10 +28,10 @@ describe("createAdminClient", () => {
     );
   });
 
-  it("throws when SERVICE_ROLE_KEY is missing", () => {
-    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  it("throws when SUPABASE_SECRET_KEY is missing", () => {
+    delete process.env.SUPABASE_SECRET_KEY;
     expect(() => createAdminClient()).toThrow(
-      "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY"
+      "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY"
     );
   });
 

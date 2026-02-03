@@ -5,8 +5,8 @@ describe("envSchema", () => {
   const validEnv = {
     DATABASE_URL: "postgresql://postgres:postgres@localhost:54322/postgres",
     NEXT_PUBLIC_SUPABASE_URL: "http://localhost:54321",
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key",
-    SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test-key",
+    SUPABASE_SECRET_KEY: "sb_secret_test-key",
     NEXT_PUBLIC_APP_URL: "http://localhost:3000",
     GOOGLE_CLIENT_ID: "test-client-id",
     GOOGLE_CLIENT_SECRET: "test-client-secret",
@@ -28,8 +28,8 @@ describe("envSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects empty NEXT_PUBLIC_SUPABASE_ANON_KEY", () => {
-    const result = envSchema.safeParse({ ...validEnv, NEXT_PUBLIC_SUPABASE_ANON_KEY: "" });
+  it("rejects empty NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", () => {
+    const result = envSchema.safeParse({ ...validEnv, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "" });
     expect(result.success).toBe(false);
   });
 
