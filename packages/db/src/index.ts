@@ -1,0 +1,2 @@
+// @poultry-pro/db
+export {};
