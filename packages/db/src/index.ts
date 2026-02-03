@@ -1,2 +1,3 @@
 // @poultry-pro/db
-export {};
+export { db, type Database } from "./client";
+export * from "./schema";
