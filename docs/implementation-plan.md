@@ -1,0 +1,934 @@
+# Poultry Pro ERP — HR Module Implementation Plan
+
+**Version:** 1.0
+**Date:** February 2, 2026
+**Scope:** HR Module (first vertical of the broader Poultry ERP system)
+**Target Market:** Barbados / Caribbean companies
+
+---
+
+## Executive Summary
+
+This plan covers the full implementation of the HR module for Poultry Pro ERP, from architecture setup through production deployment. The HR module encompasses 5 sub-modules: Employee Database, Time Off/Leave Management, Onboarding, Employee Self-Service Portal, and Document Management — totaling **44 database tables, 65 indexes, and 9 database functions**.
+
+**Architecture Decision:** Drizzle ORM + server-side authorization (TypeScript) + Supabase as PostgreSQL host. RLS is used as a tenant-isolation safety net with basic policies, not as the primary authorization layer. Supabase Auth handles authentication (Google OAuth only, restricted to company domain).
+
+**Estimated Total Duration:** 16–20 weeks (solo developer) / 10–13 weeks (2-person team)
+
+---
+
+## Table of Contents
+
+- [Stage 0: Architecture & Setup](#stage-0-architecture--setup)
+- [Stage 1: Foundation](#stage-1-foundation)
+- [Stage 2: Employee Database](#stage-2-employee-database)
+- [Stage 3: Time Off / Leave Management](#stage-3-time-off--leave-management)
+- [Stage 4: Onboarding](#stage-4-onboarding)
+- [Stage 5: Self-Service Portal](#stage-5-self-service-portal)
+- [Stage 6: Document Management](#stage-6-document-management)
+- [Stage 7: Reports & Polish](#stage-7-reports--polish)
+- [Stage 8: Testing & Deployment](#stage-8-testing--deployment)
+- [Appendix: Database Table Inventory](#appendix-database-table-inventory)
+
+---
+
+## Stage 0: Architecture & Setup
+
+**Duration:** 1–1.5 weeks
+**Dependencies:** None (greenfield)
+
+### Objectives
+
+- Establish monorepo structure and tooling
+- Make and lock in the framework decision (Next.js vs Vite + React)
+- Configure Supabase project (local + cloud)
+- Set up Drizzle ORM with migration pipeline
+- Establish CI/CD baseline
+
+### Framework Decision: Next.js 15 (Recommended)
+
+**Recommendation: Stick with Next.js 15 / React 19.** Here's why:
+
+| Factor | Next.js 15 | Vite + React + TanStack Router |
+|--------|-----------|-------------------------------|
+| Server-side auth | Built-in Server Components, Server Actions, middleware | Requires separate API layer or tRPC |
+| Auth integration | `@supabase/ssr` + middleware is mature | Must wire up manually with server middleware |
+| Data fetching | Server Components fetch on server, no waterfall | Client-side fetching or needs SSR framework (Vinxi) |
+| Protected routes | Next.js middleware intercepts before render | TanStack Router loaders, but no true middleware |
+| Enterprise patterns | Mature, battle-tested at scale | Newer, less proven for enterprise |
+| Existing codebase | Already Next.js 15 — no migration cost | Full migration effort (~1 week) |
+| Deployment | Vercel, self-host, Docker | Needs separate server for SSR, or pure SPA |
+
+The Drizzle ORM + server-side auth architecture maps perfectly onto Next.js Server Actions and Route Handlers. Moving to Vite would require building the server layer separately — an unnecessary cost when Next.js already provides it.
+
+**If you strongly prefer Vite later**, the monorepo structure below supports adding a Vite app alongside or replacing the Next.js app, since business logic lives in shared packages.
+
+### Monorepo Structure
+
+```
+poultry-pro/
+├── apps/
+│   └── web/                          # Next.js 15 app
+│       ├── src/
+│       │   ├── app/                  # App Router pages & layouts
+│       │   │   ├── (auth)/           # Auth routes (login, callback)
+│       │   │   ├── (portal)/         # Employee self-service portal
+│       │   │   ├── (admin)/          # HR admin / management routes
+│       │   │   └── api/              # API route handlers (if needed)
+│       │   ├── components/           # App-specific components
+│       │   ├── hooks/                # App-specific hooks
+│       │   ├── lib/                  # App-specific utilities
+│       │   └── middleware.ts         # Auth + RBAC route protection
+│       ├── next.config.ts
+│       ├── tailwind.config.ts
+│       └── tsconfig.json
+├── packages/
+│   ├── database/                     # Drizzle schema + migrations
+│   │   ├── src/
+│   │   │   ├── schema/              # Drizzle table definitions
+│   │   │   │   ├── employees.ts
+│   │   │   │   ├── departments.ts
+│   │   │   │   ├── time-off.ts
+│   │   │   │   ├── onboarding.ts
+│   │   │   │   ├── documents.ts
+│   │   │   │   ├── auth.ts          # profiles, permissions, etc.
+│   │   │   │   └── index.ts
+│   │   │   ├── client.ts            # Drizzle client setup
+│   │   │   ├── seed.ts              # Seed data
+│   │   │   └── index.ts
+│   │   ├── drizzle/                  # Generated migrations
+│   │   ├── supabase/migrations/      # Symlinked or copied for Supabase CLI
+│   │   ├── drizzle.config.ts
+│   │   └── package.json
+│   ├── auth/                         # Auth utilities + RBAC logic
+│   │   ├── src/
+│   │   │   ├── supabase/            # Supabase client factories
+│   │   │   │   ├── server.ts        # Server-side client (cookies)
+│   │   │   │   ├── client.ts        # Browser client
+│   │   │   │   └── admin.ts         # Service role client
+│   │   │   ├── rbac.ts             # Role/permission checking functions
+│   │   │   ├── middleware.ts        # Auth middleware helpers
+│   │   │   └── types.ts
+│   │   └── package.json
+│   ├── services/                     # Business logic / data access layer
+│   │   ├── src/
+│   │   │   ├── employees.ts
+│   │   │   ├── time-off.ts
+│   │   │   ├── onboarding.ts
+│   │   │   ├── documents.ts
+│   │   │   └── index.ts
+│   │   └── package.json
+│   └── ui/                           # Shared UI components
+│       ├── src/
+│       │   ├── components/           # shadcn/ui + custom components
+│       │   ├── lib/                  # UI utilities (cn, etc.)
+│       │   └── index.ts
+│       └── package.json
+├── tooling/
+│   ├── eslint/                       # Shared ESLint config
+│   ├── typescript/                   # Shared tsconfig base
+│   └── tailwind/                     # Shared Tailwind preset
+├── .env.local                        # Local environment variables
+├── .env.example
+├── pnpm-workspace.yaml
+├── package.json
+├── turbo.json                        # Turborepo config
+└── README.md
+```
+
+### Tasks
+
+| # | Task | Effort | Notes |
+|---|------|--------|-------|
+| 0.1 | Initialize monorepo with `pnpm init` + `pnpm-workspace.yaml` | 1h | Define workspace packages |
+| 0.2 | Set up Turborepo (`turbo.json`) with build/dev/lint/test pipelines | 1h | Task dependencies, caching |
+| 0.3 | Create `apps/web` — Next.js 15 with App Router | 2h | `create-next-app` or manual setup |
+| 0.4 | Create `packages/ui` — Tailwind CSS + shadcn/ui base | 3h | Install shadcn components: Button, Input, Select, Dialog, Table, Sheet, Card, Badge, Tabs, Calendar, Form, Toast |
+| 0.5 | Create `packages/database` — Drizzle ORM setup | 3h | `drizzle-orm`, `postgres`, `drizzle-kit` |
+| 0.6 | Create `packages/auth` — Supabase client factories | 2h | `@supabase/ssr`, `@supabase/supabase-js` |
+| 0.7 | Create `packages/services` — scaffold with barrel exports | 1h | Empty service files |
+| 0.8 | Shared `tooling/` configs (ESLint, TypeScript, Tailwind) | 2h | Base configs extended by each package |
+| 0.9 | Set up Supabase project (local) | 2h | `supabase init`, `supabase start`, configure `.env.local` |
+| 0.10 | Set up Supabase project (cloud) — staging | 1h | Create project on supabase.com, note credentials |
+| 0.11 | Configure Drizzle → Supabase migration pipeline | 2h | `drizzle-kit generate` → `supabase/migrations/` |
+| 0.12 | Set up GitHub Actions CI (lint + type-check + build) | 2h | Turborepo caching in CI |
+| 0.13 | Docker Compose for local development (optional) | 2h | Supabase local already provides Postgres; this is for parity |
+| 0.14 | Create `.env.example` with all required variables | 0.5h | Document each variable |
+
+**Total: ~22 hours (≈ 3 days)**
+
+### Key Technical Decisions
+
+1. **Drizzle connection**: Use `postgres` (postgres.js) driver with `prepare: false` when connecting through Supabase's connection pooler (Transaction mode). Direct connection for migrations.
+
+2. **Migration pipeline**: Drizzle Kit generates SQL → files placed in `supabase/migrations/` → applied via `supabase db push` (local) or `supabase db remote commit` (cloud). This keeps Supabase CLI as the single migration runner.
+
+3. **Turborepo vs Nx**: Use Turborepo — simpler, sufficient for this scale, great with pnpm workspaces.
+
+4. **Package internal structure**: Each package uses `tsup` for building, exports via `package.json` `exports` field with explicit subpath exports.
+
+### Risks & Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Drizzle Kit + Supabase migration conflicts | High | Always generate migrations via Drizzle Kit, never edit Supabase migrations directly. Test pipeline early. |
+| Monorepo complexity slows development | Medium | Start simple — only add packages when shared. Keep `services` thin initially. |
+| Next.js 15 App Router instability | Low | Stick to stable patterns (Server Components, Server Actions). Avoid experimental features. |
+
+---
+
+## Stage 1: Foundation
+
+**Duration:** 1.5–2 weeks
+**Dependencies:** Stage 0 complete
+
+### Objectives
+
+- Implement Google OAuth authentication flow
+- Create profiles system with auto-linking to employees
+- Build RBAC (Role-Based Access Control) with permission checking
+- Establish base layout, navigation, and routing patterns
+- Set up the authorization middleware layer
+
+### Database Tables (Migration 001)
+
+| Table | Purpose |
+|-------|---------|
+| `profiles` | Extends `auth.users` with role, employee link, avatar |
+| `allowed_domains` | Whitelist of allowed email domains |
+| `permissions` | Permission definitions (module × action) |
+| `role_permissions` | Maps roles to permissions |
+| `login_history` | Login audit trail |
+| `system_settings` | Application settings (key-value) |
+| `company_info` | Company profile and branding |
+| `audit_log` | Generic audit trail for all entities |
+
+### Database Functions & Triggers
+
+| Function | Purpose |
+|----------|---------|
+| `validate_email_domain()` | BEFORE INSERT on `auth.users` — rejects unauthorized domains |
+| `handle_new_user()` | AFTER INSERT on `auth.users` — creates profile, links to employee |
+| `log_user_login()` | RPC — logs login events, updates profile |
+| `audit_trigger_function()` | Generic audit trigger for sensitive tables |
+| `update_updated_at_column()` | Auto-update `updated_at` on row modification |
+
+### Tasks
+
+| # | Task | Effort | Notes |
+|---|------|--------|-------|
+| 1.1 | Define Drizzle schema: `profiles`, `allowed_domains`, `permissions`, `role_permissions` | 3h | TypeScript schema matching spec |
+| 1.2 | Define Drizzle schema: `login_history`, `audit_log`, `system_settings`, `company_info` | 2h | |
+| 1.3 | Write raw SQL migration for triggers/functions (domain validation, handle_new_user, audit) | 3h | Drizzle custom migration for PL/pgSQL |
+| 1.4 | Generate + apply first migration | 1h | Verify with `supabase db reset` |
+| 1.5 | Seed data: default permissions, role_permissions, allowed_domains, company_info | 2h | `packages/database/src/seed.ts` |
+| 1.6 | Configure Google OAuth in Supabase Dashboard | 1h | Internal app, redirect URIs |
+| 1.7 | Implement Supabase client factories (server/client/admin) in `packages/auth` | 2h | Cookie-based session with `@supabase/ssr` |
+| 1.8 | Build auth flow: login page → Google OAuth → callback → redirect | 3h | `app/(auth)/login/page.tsx`, `app/(auth)/callback/route.ts` |
+| 1.9 | Implement Next.js middleware for route protection | 3h | Check session, check role, redirect unauthorized |
+| 1.10 | Build RBAC utility functions in `packages/auth/src/rbac.ts` | 3h | `hasPermission()`, `hasRole()`, `canAccess()` — TypeScript, testable |
+| 1.11 | Build `RoleGate` component for client-side conditional rendering | 1h | Wraps children with role check |
+| 1.12 | Build authorization middleware for Server Actions | 3h | `withAuth()` / `withPermission()` HOFs for server actions |
+| 1.13 | Build base layout: sidebar navigation, header, user menu | 4h | Responsive, role-aware nav items |
+| 1.14 | Build admin layout (`(admin)`) and portal layout (`(portal)`) | 2h | Separate nav structures |
+| 1.15 | Implement profile fetching hook (`useProfile`) and server-side `getProfile()` | 2h | Cache with React `cache()` on server |
+| 1.16 | Build login/logout, session refresh, auth state management | 2h | Handle token refresh, expired sessions |
+| 1.17 | Write RLS safety-net policies for profiles table | 1h | Basic: users can read own profile, admins can read all |
+| 1.18 | Test auth flow end-to-end with real Google OAuth | 2h | Local Supabase + ngrok or Supabase cloud |
+
+**Total: ~38 hours (≈ 5 days)**
+
+### Key Technical Decisions
+
+1. **Authorization architecture (hybrid approach)**:
+   - **Primary**: TypeScript middleware/service layer checks permissions before any DB query. All Server Actions wrap with `withAuth(action, { requiredPermission: 'employees.read' })`.
+   - **Secondary**: Basic RLS policies on sensitive tables as a safety net. These use `(SELECT auth.uid())` optimization pattern from the Supabase book.
+   - **Why both**: Defense-in-depth. If a developer forgets the TypeScript check, RLS still blocks unauthorized access. But debugging and audit logging happen in TypeScript.
+
+2. **Session management**: Use `@supabase/ssr` cookie-based sessions. The Supabase client on the server reads the session from cookies, verifies the JWT, and the profile/role is fetched server-side. No client-side token management.
+
+3. **Permission granularity**: Module × Action matrix (e.g., `employees.read`, `time_off.approve`). Roles map to sets of permissions. The `hasPermission()` function checks the user's role against `role_permissions` — cached per request.
+
+4. **Custom claims consideration**: Per the Supabase book, storing permissions in `app_metadata` on the JWT avoids DB lookups for RLS. We'll implement this in a later optimization pass if RLS policies need to be more complex. For now, the TypeScript auth layer handles it.
+
+### Risks & Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Google OAuth "Internal" app misconfigured | High (anyone could log in) | Domain validation trigger on `auth.users` as backup; test with external account |
+| Session cookie issues in development | Medium | Use Supabase local for development; test cookie flow with `supabase start` |
+| Role/permission schema too rigid | Medium | Design permissions as module×action pairs, extensible via DB inserts (no code changes) |
+
+---
+
+## Stage 2: Employee Database
+
+**Duration:** 2–2.5 weeks
+**Dependencies:** Stage 1 complete (auth, profiles, RBAC, layouts)
+
+### Objectives
+
+- Build the core employee CRUD (Create, Read, Update) operations
+- Implement organizational structures (departments, divisions, locations)
+- Build employee listing with search, filter, sort, pagination
+- Implement employment history tracking
+- Build org chart visualization
+- Add custom fields support
+
+### Database Tables (Migration 002)
+
+| Table | Purpose |
+|-------|---------|
+| `divisions` | Top-level organizational grouping |
+| `departments` | Departments (hierarchical via `parent_department_id`) |
+| `locations` | Office/site locations (default: Barbados, `America/Barbados` TZ) |
+| `employees` | Core employee record — 40+ fields including Barbados-specific (NIS, tax ID, parish) |
+| `employment_history` | Tracks promotions, transfers, salary changes, terminations |
+| `custom_field_definitions` | User-defined field definitions |
+| `custom_field_values` | Custom field values for entities |
+
+### Tasks
+
+| # | Task | Effort | Notes |
+|---|------|--------|-------|
+| 2.1 | Define Drizzle schema: `divisions`, `departments`, `locations` | 2h | Include self-referential FK for department hierarchy |
+| 2.2 | Define Drizzle schema: `employees` (full 40+ field spec) | 3h | All Barbados-specific fields, proper constraints |
+| 2.3 | Define Drizzle schema: `employment_history`, `custom_field_definitions`, `custom_field_values` | 2h | |
+| 2.4 | Generate + apply migration 002 | 1h | Verify FK ordering |
+| 2.5 | Seed data: sample divisions, departments, locations | 1h | Realistic Barbados data |
+| 2.6 | Seed data: 20–30 sample employees with varied statuses | 2h | Test data across departments |
+| 2.7 | Build service layer: `packages/services/src/employees.ts` | 4h | `listEmployees()`, `getEmployee()`, `createEmployee()`, `updateEmployee()` with auth checks |
+| 2.8 | Build service layer: `packages/services/src/departments.ts` | 2h | CRUD + hierarchy |
+| 2.9 | Build service layer: `packages/services/src/divisions.ts`, `locations.ts` | 2h | Basic CRUD |
+| 2.10 | Employee list page — server component with search/filter/sort | 5h | Pagination, department/status/location filters, responsive table |
+| 2.11 | Employee detail page — tabbed view (personal, job, compensation, history) | 5h | Read-only for regular view |
+| 2.12 | Employee create form — multi-step wizard | 5h | Personal info → Job info → Compensation → Emergency contact → Review |
+| 2.13 | Employee edit — inline editing or edit mode on detail page | 4h | Field-level permissions (e.g., only HR can edit salary) |
+| 2.14 | Department management page (CRUD + hierarchy tree) | 4h | Tree view, assign department heads |
+| 2.15 | Division management page (CRUD) | 2h | Simple list |
+| 2.16 | Location management page (CRUD) | 2h | Map optional, list sufficient |
+| 2.17 | Org chart visualization | 5h | D3.js or react-d3-tree; driven by `reports_to` hierarchy |
+| 2.18 | Employment history — auto-create history record on employee changes | 3h | Trigger or service-layer logic when job/dept/salary changes |
+| 2.19 | Custom fields admin — define custom fields | 3h | CRUD for field definitions |
+| 2.20 | Custom fields — render dynamic fields on employee forms | 3h | Field type → component mapping |
+| 2.21 | Employee number auto-generation | 1h | Configurable format (e.g., `EMP-0001`) |
+| 2.22 | Audit trail — attach `audit_trigger_function` to employees table | 1h | |
+| 2.23 | Write RLS safety-net policies for employees, departments, etc. | 2h | Basic: own record + HR access |
+
+**Total: ~59 hours (≈ 8 days)**
+
+### Key Technical Decisions
+
+1. **Employee creation flow**: Multi-step wizard using React state (not URL-based steps). Each step validates independently. Final submit sends all data in a single Server Action. Employment history "hire" record created automatically.
+
+2. **Salary visibility**: Controlled at the service layer. `getEmployee()` accepts a `viewer` context and strips salary fields for unauthorized viewers. The `employees` table RLS policy does NOT handle column-level filtering — that's TypeScript's job. Consider a `salary_visible` permission separate from `employees.read`.
+
+3. **Org chart data**: A recursive CTE query fetches the full reporting tree. For rendering, use `react-d3-tree` or `@xyflow/react` (React Flow). Pre-compute the tree server-side and pass as JSON to the client component.
+
+4. **Employment history**: Created via service layer (not DB trigger) so we can capture the `created_by` user and `reason`. When `updateEmployee()` detects changes to job_title, department_id, salary_amount, or employment_status, it inserts into `employment_history` in the same transaction.
+
+5. **Search/filter performance**: Use Drizzle's query builder with conditional `where` clauses. For full-text search on employee names, add a `tsvector` column later if needed. Simple `ILIKE` is fine for <10,000 employees.
+
+### Risks & Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Employee form complexity (40+ fields) | Medium | Multi-step wizard, field grouping, only required fields mandatory |
+| Org chart performance with deep hierarchies | Low | Limit tree depth to 10 levels; lazy-load branches |
+| Custom fields add significant complexity | Medium | Ship basic custom fields first (text, number, date, select). Skip multi_select initially. |
+
+---
+
+## Stage 3: Time Off / Leave Management
+
+**Duration:** 2–2.5 weeks
+**Dependencies:** Stage 2 complete (employees, departments exist)
+
+### Objectives
+
+- Configure leave policies with Barbados labor law defaults
+- Implement balance tracking with accrual calculations
+- Build request/approval workflow
+- Create team calendar view (who's out)
+- Handle public holidays (Barbados)
+
+### Database Tables (Migration 003)
+
+| Table | Purpose |
+|-------|---------|
+| `time_off_policies` | Policy definitions (vacation, sick, etc.) with accrual rules |
+| `time_off_balances` | Per-employee, per-policy, per-year balances (computed `current_balance`) |
+| `time_off_balance_adjustments` | History of balance changes |
+| `time_off_requests` | Leave requests with status workflow |
+| `time_off_approval_history` | Audit trail of approval actions |
+| `public_holidays` | Barbados public holidays by year |
+| `time_off_calendar` | Denormalized calendar entries for "who's out" views |
+
+### Tasks
+
+| # | Task | Effort | Notes |
+|---|------|--------|-------|
+| 3.1 | Define Drizzle schema: all 7 time-off tables | 4h | Include computed `current_balance` column |
+| 3.2 | Generate + apply migration 003 | 1h | |
+| 3.3 | Seed: Barbados default policies (vacation 15d, sick 12d, personal 3d, maternity 12w, paternity 1w) | 2h | Based on Barbados Employment Rights Act |
+| 3.4 | Seed: Barbados public holidays for current + next year | 1h | Errol Barrow Day, Emancipation Day, Kadooment Day, Independence Day, etc. |
+| 3.5 | Build service: `time-off-policies.ts` — CRUD + policy assignment | 3h | |
+| 3.6 | Build service: `time-off-balances.ts` — balance queries, adjustments, accrual calculation | 5h | Port the `calculate_time_off_accrual` logic to TypeScript for primary use; keep PG function for batch jobs |
+| 3.7 | Build service: `time-off-requests.ts` — create, approve, deny, cancel, withdraw | 5h | Full status workflow with balance validation |
+| 3.8 | Time off policies admin page — configure policies | 4h | Form with accrual settings, limits, Barbados-specific statutory flags |
+| 3.9 | Employee time off summary — balances overview | 3h | Per-policy balance cards with used/remaining/pending |
+| 3.10 | Time off request form — date picker, policy selector, half-day support | 4h | Validate against balance, show conflicts |
+| 3.11 | Request approval inbox — manager/HR view | 4h | List pending requests, team context, approve/deny with notes |
+| 3.12 | Request status tracking — employee view of their requests | 2h | Timeline of request status changes |
+| 3.13 | Team calendar — "who's out" view | 5h | Monthly calendar grid, filter by department, show approved leave + holidays |
+| 3.14 | Public holidays management page | 2h | CRUD + observed date handling |
+| 3.15 | Balance adjustments — manual corrections by HR | 2h | With reason logging |
+| 3.16 | Approval notification — create notifications on request submit | 2h | Uses notifications table from Stage 5, or simple email via Supabase Edge Function |
+| 3.17 | Year-end carryover logic | 3h | Service function to calculate carryover, create new year balances |
+| 3.18 | Accrual batch job — monthly or per-pay-period accrual processing | 3h | Can be pg_cron or Edge Function triggered on schedule |
+| 3.19 | RLS safety-net policies for time_off tables | 1h | |
+
+**Total: ~56 hours (≈ 8 days)**
+
+### Key Technical Decisions
+
+1. **Accrual calculation**: Implemented in TypeScript service layer (not solely in PG function). This makes it testable and debuggable. The PG function from the spec is kept for potential batch processing via `pg_cron`, but the service layer is the primary interface.
+
+2. **Balance as computed column**: The `current_balance` is a `GENERATED ALWAYS AS` stored column in PostgreSQL — automatically computed from opening_balance + accrued + adjustment + carryover - used - pending - expired. This ensures consistency. Drizzle maps this as a read-only column.
+
+3. **Request workflow states**: `draft` → `pending` → `approved`/`denied`/`cancelled`/`withdrawn`. Only the employee can withdraw a pending request. Only the approver (manager or HR) can approve/deny. Only HR can cancel an approved request.
+
+4. **Half-day support**: The spec supports `start_half` and `end_half` (full, first_half, second_half). The `total_days` calculation accounts for this. Service layer validates that half-day + half-day on the same day doesn't exceed 1.0.
+
+5. **Calendar denormalization**: `time_off_calendar` stores one row per employee per date (expanded from request date ranges). This is populated by the service layer when a request is approved and cleaned up on cancellation. Enables fast calendar queries.
+
+### Barbados-Specific Considerations
+
+- **Vacation**: Statutory minimum of 3 weeks (15 working days) after 1 year of continuous employment
+- **Sick leave**: Typically 12 days per year (company-specific, not statutory)
+- **Maternity**: 12 weeks (Maternity Leave Act)
+- **Paternity**: Not statutory but commonly offered (1–2 weeks)
+- **Public holidays**: 11 gazetted holidays; if holiday falls on Sunday, observed on Monday
+
+### Risks & Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Accrual logic edge cases (mid-year hires, waiting periods, caps) | High | Comprehensive unit tests for accrual calculator; use property-based testing |
+| Calendar denormalization drift | Medium | Rebuild calendar entries nightly or on-demand; add consistency check |
+| Barbados labor law changes | Low | Policies are configurable, not hard-coded; statutory fields are informational |
+
+---
+
+## Stage 4: Onboarding
+
+**Duration:** 1.5–2 weeks
+**Dependencies:** Stage 2 (employees), partially Stage 6 (documents — can stub document references)
+
+### Objectives
+
+- Build onboarding template system (reusable blueprints per department/role)
+- Implement task assignment and tracking workflow
+- Build progress dashboard for HR and managers
+- Enable document collection during onboarding
+- Set up automated notifications for task assignments and reminders
+
+### Database Tables (Migration 004)
+
+| Table | Purpose |
+|-------|---------|
+| `onboarding_templates` | Blueprint definitions (per department, employment type) |
+| `onboarding_task_templates` | Tasks within a template (with phases, categories, assignment rules) |
+| `onboarding_sessions` | Active onboarding instance for a specific employee |
+| `onboarding_tasks` | Task instances (copied from templates, customizable) |
+| `onboarding_task_documents` | Documents collected during onboarding tasks |
+| `onboarding_checklist_items` | Quick checklist items (lightweight) |
+| `onboarding_notifications` | Onboarding-specific notifications |
+
+### Tasks
+
+| # | Task | Effort | Notes |
+|---|------|--------|-------|
+| 4.1 | Define Drizzle schema: all 7 onboarding tables | 3h | Include computed `progress_percentage` |
+| 4.2 | Generate + apply migration 004 | 1h | Depends on employees, departments |
+| 4.3 | Write trigger/service logic: initialize tasks from template on session create | 3h | Port `initialize_onboarding_tasks()` — either as PG trigger or service layer |
+| 4.4 | Write trigger/service logic: update session progress on task completion | 2h | Update `completed_tasks` count |
+| 4.5 | Build service: `onboarding-templates.ts` — template CRUD | 3h | |
+| 4.6 | Build service: `onboarding-sessions.ts` — session lifecycle, task management | 4h | Create session, complete task, skip task, reassign |
+| 4.7 | Template builder page — create/edit templates with tasks | 5h | Drag-and-drop task ordering, phase grouping, assignment rules |
+| 4.8 | Onboarding dashboard (HR view) — all active sessions with progress | 4h | Progress bars, overdue tasks, filterable |
+| 4.9 | Onboarding detail page — session view with all tasks | 4h | Task list by phase, status toggles, document upload slots |
+| 4.10 | "Start onboarding" action from employee detail page | 2h | Select template, set start date, assign buddy/HR contact |
+| 4.11 | Task assignment notification system | 2h | On session creation, notify all assigned users |
+| 4.12 | My onboarding tasks (assignee view) — tasks assigned to me | 3h | For managers, IT, buddies who have onboarding tasks |
+| 4.13 | New hire onboarding view — employee sees their own onboarding progress | 3h | Checklist UI, document upload, mark tasks complete |
+| 4.14 | Seed: sample onboarding templates (general, IT department, management) | 2h | |
+| 4.15 | RLS safety-net policies | 1h | |
+
+**Total: ~42 hours (≈ 6 days)**
+
+### Key Technical Decisions
+
+1. **Task initialization**: Use a **service-layer approach** (not PG trigger) for creating tasks from templates. Reason: we need to resolve dynamic assignments (manager, buddy) and the trigger approach from the spec complicates debugging. The service function runs in a transaction: create session → create tasks → update counts → send notifications.
+
+2. **Progress tracking**: `progress_percentage` is a `GENERATED ALWAYS AS` stored column based on `completed_tasks / total_tasks`. Updated via trigger when `onboarding_tasks` changes.
+
+3. **Phase-based display**: Tasks are grouped by phase (`pre_boarding`, `day_one`, `first_week`, `first_month`, `ongoing`). The UI renders collapsible sections per phase.
+
+4. **Document collection**: Tasks marked `requires_document_upload = true` show an upload zone. Uploaded files go to Supabase Storage (`documents` bucket) and link via `onboarding_task_documents`. Full document management (Stage 6) is not required — a simple upload with filename/type is sufficient for now.
+
+### Risks & Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Template builder UX complexity | Medium | Start with a simple list-based builder; add drag-and-drop in polish phase |
+| Task dependency chains create blocked tasks | Medium | Only support linear dependencies initially; skip DAG complexity |
+| Notification fatigue | Low | Batch notifications; respect notification preferences (Stage 5) |
+
+---
+
+## Stage 5: Self-Service Portal
+
+**Duration:** 1.5–2 weeks
+**Dependencies:** Stages 1-3 (auth, employees, time-off). Stage 4 partial (onboarding view)
+
+### Objectives
+
+- Build the employee-facing portal as a distinct UI experience
+- Profile viewing and edit requests
+- Notification center with preferences
+- Employee directory with privacy controls
+- Company announcements system
+- Company resources / quick links
+
+### Database Tables (Migration 005)
+
+| Table | Purpose |
+|-------|---------|
+| `self_service_actions` | Audit trail of employee self-service activities |
+| `profile_change_requests` | Pending changes needing HR approval |
+| `notifications` | In-app notification system |
+| `notification_preferences` | Per-user delivery preferences |
+| `announcements` | Company-wide or targeted announcements |
+| `announcement_acknowledgments` | Tracking who acknowledged |
+| `directory_privacy` | Employee privacy settings for directory |
+| `company_resources` | Quick links, forms, policies |
+
+### Tasks
+
+| # | Task | Effort | Notes |
+|---|------|--------|-------|
+| 5.1 | Define Drizzle schema: all 8 self-service tables | 3h | |
+| 5.2 | Generate + apply migration 005 | 1h | |
+| 5.3 | Build service: `notifications.ts` — create, mark read, preferences | 3h | |
+| 5.4 | Build service: `profile-changes.ts` — request, approve, deny | 2h | |
+| 5.5 | Build service: `directory.ts` — search with privacy filtering | 2h | Port `get_employee_directory()` to Drizzle query |
+| 5.6 | Build service: `announcements.ts` — CRUD, targeting, acknowledgment | 2h | |
+| 5.7 | Portal dashboard page — welcome, balances summary, upcoming events, announcements | 4h | Personalized for the logged-in employee |
+| 5.8 | My profile page — view own employee record | 3h | Tabbed: personal, job, compensation (if permitted), documents |
+| 5.9 | Edit profile — fields employee can edit + change request flow for restricted fields | 3h | Direct edits: phone, emergency contact, address. Change requests: name, bank info |
+| 5.10 | Notification center — bell icon + dropdown + full notification page | 4h | Unread count badge, mark read, archive |
+| 5.11 | Notification preferences page | 2h | Toggle in-app/email per notification type |
+| 5.12 | Employee directory — searchable, filterable list with cards | 4h | Respect `directory_privacy` settings |
+| 5.13 | Announcements feed — list with pinned, acknowledgment buttons | 3h | Filter by read/unread, priority |
+| 5.14 | Announcements admin — create, target, publish, track acknowledgments | 3h | Rich text editor (markdown or Tiptap) |
+| 5.15 | Company resources page — categorized links and documents | 2h | |
+| 5.16 | Resources admin — CRUD for company resources | 2h | |
+| 5.17 | Birthday/anniversary widgets on dashboard | 2h | Query employees by birth month/day, hire month/day |
+| 5.18 | Seed: sample announcements, resources | 1h | |
+| 5.19 | RLS safety-net policies for notifications, self-service tables | 1h | |
+
+**Total: ~46 hours (≈ 6 days)**
+
+### Key Technical Decisions
+
+1. **Portal vs Admin**: The `(portal)` route group has a distinct layout — simpler navigation, employee-focused. The `(admin)` route group has the full HR navigation. Both share the same auth system but different UI shells. Navigation items are driven by role.
+
+2. **Profile change requests**: Fields are categorized as:
+   - **Self-editable**: personal phone, emergency contact, address, personal email
+   - **Request-required**: name, bank details, marital status (need HR verification)
+   - **HR-only**: salary, job title, department, employment status (employees can't request these)
+
+3. **Notification delivery**: In-app notifications are primary. Email delivery can be added via Supabase Edge Functions triggered by database webhooks. Skip push notifications for v1.
+
+4. **Directory privacy**: Defaults to showing work info (email, phone, title). Employees can toggle visibility of personal email, personal phone, mobile, birthday, anniversary via `directory_privacy` settings.
+
+5. **Real-time notifications (optional enhancement)**: Use Supabase Realtime to subscribe to the `notifications` table for live updates. This is one place where the Supabase JS client is used alongside Drizzle — per the hybrid architecture recommendation.
+
+### Risks & Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Portal UX doesn't feel distinct from admin | Medium | Different layout, color scheme, simplified nav; user testing early |
+| Notification volume overwhelming | Low | Smart defaults, digest options, announcement targeting |
+| Privacy settings create complex queries | Low | Privacy is a LEFT JOIN with COALESCE defaults; not a performance concern |
+
+---
+
+## Stage 6: Document Management
+
+**Duration:** 1.5–2 weeks
+**Dependencies:** Stage 2 (employees, departments), Stage 1 (auth)
+
+### Objectives
+
+- Implement secure document storage using Supabase Storage
+- Build document categorization and access control
+- Create document templates with placeholder substitution
+- Implement e-signature requests and tracking
+- Build version control for documents
+- Add expiration alerts
+
+### Database Tables (Migration 006)
+
+| Table | Purpose |
+|-------|---------|
+| `document_categories` | Hierarchical folders with visibility settings |
+| `documents` | Core document records with metadata, versioning, status |
+| `document_templates` | Templates with placeholders for document generation |
+| `document_access` | Fine-grained access control per document |
+| `document_access_log` | Audit: who viewed/downloaded what |
+| `document_acknowledgments` | Employee acknowledgment of documents |
+| `signature_requests` | E-signature workflow |
+| `signature_request_recipients` | Individual signers with status |
+| `document_expiration_alerts` | Alert configuration for expiring documents |
+
+### Tasks
+
+| # | Task | Effort | Notes |
+|---|------|--------|-------|
+| 6.1 | Define Drizzle schema: all 9 document tables | 4h | Include GIN index on tags array |
+| 6.2 | Generate + apply migration 006 | 1h | |
+| 6.3 | Configure Supabase Storage buckets: `documents` (private), `profile-photos` (public), `signatures` (private) | 1h | Via Supabase Dashboard or SQL |
+| 6.4 | Build service: `documents.ts` — upload, download, list, version, archive | 5h | Supabase Storage for files + Drizzle for metadata |
+| 6.5 | Build service: `document-access.ts` — grant, revoke, check access | 3h | TypeScript access checking with multi-level fallback (document → category → role) |
+| 6.6 | Build service: `signatures.ts` — request, sign, track | 3h | |
+| 6.7 | Document library page (HR) — browse by category, search, filter | 4h | Tree view for categories, table for documents |
+| 6.8 | Document upload form — metadata, category, access control | 3h | Drag-and-drop upload, file type validation, size limits |
+| 6.9 | Document detail page — preview, metadata, version history, access log | 4h | PDF preview in-browser, download button |
+| 6.10 | Document categories admin — CRUD for category hierarchy | 2h | |
+| 6.11 | Document templates admin — create templates with placeholders | 4h | Rich text editor, placeholder insertion UI |
+| 6.12 | Generate document from template — fill placeholders, produce PDF | 4h | Use a library like `@react-pdf/renderer` or `puppeteer` for server-side PDF generation |
+| 6.13 | E-signature flow — request signature, sign with typed/drawn signature | 5h | Canvas-based signature capture, signature storage |
+| 6.14 | Employee document tab — documents associated with an employee | 2h | On employee detail page, filtered by `owner_employee_id` |
+| 6.15 | Document acknowledgment flow — employee acknowledges a document | 2h | List unacknowledged documents, confirm acknowledgment |
+| 6.16 | Expiration alerts — batch check for expiring documents, create notifications | 2h | Can run as pg_cron or scheduled Edge Function |
+| 6.17 | Write Supabase Storage RLS policies (safety-net) | 2h | Based on spec's storage policies |
+| 6.18 | Seed: sample categories, template examples | 1h | |
+
+**Total: ~52 hours (≈ 7 days)**
+
+### Key Technical Decisions
+
+1. **Storage architecture**: Files go to Supabase Storage (S3-compatible). Metadata (name, type, size, path, access control) lives in PostgreSQL via Drizzle. The `storage_path` column links the two. Upload flow: Server Action receives file → uploads to Storage → inserts metadata record in a transaction.
+
+2. **Access control**: Three-tier fallback:
+   - **Document-level**: `document_access` table grants/denies per employee, department, or role
+   - **Category-level**: `document_categories.visibility` (all_employees, managers, hr_only, admin_only)
+   - **Default**: HR can access all documents; employees access only their own documents
+   
+   Checked in the TypeScript service layer, NOT in RLS (too complex for SQL policies).
+
+3. **E-signatures**: Simple implementation — not legally binding e-signatures (that would require DocuSign/HelloSign integration). Sufficient for internal HR processes (acknowledgments, policy acceptance). Signature data stored as base64 PNG.
+
+4. **PDF generation**: Use `@react-pdf/renderer` for template-based generation or `puppeteer`/`playwright` for HTML→PDF conversion. Start with HTML→PDF via a Supabase Edge Function to avoid adding puppeteer to the Next.js app.
+
+5. **Version control**: New version = new `documents` row with `parent_document_id` pointing to previous version, `is_latest_version = true` on new, `false` on old. Not git-style — simple linear versioning.
+
+### Risks & Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Supabase Storage file size limits | Medium | Supabase allows up to 5GB per file; set app-level limits (50MB for documents) |
+| PDF generation complexity | Medium | Start with simple HTML→PDF; defer complex templates to later |
+| E-signature legal validity | Low | Clearly label as "internal acknowledgment," not legal e-signature |
+
+---
+
+## Stage 7: Reports & Polish
+
+**Duration:** 1.5–2 weeks
+**Dependencies:** Stages 2–6 complete
+
+### Objectives
+
+- Build core HR reports and dashboards
+- Implement data export (CSV, PDF)
+- Polish UI/UX across all modules
+- Performance optimization
+- Audit trail review interface
+- Dashboard analytics
+
+### Tasks
+
+| # | Task | Effort | Notes |
+|---|------|--------|-------|
+| 7.1 | HR Dashboard — headcount summary, department breakdown, status distribution | 4h | Charts with recharts or chart.js |
+| 7.2 | Headcount report — filterable by department, location, status, date range | 3h | |
+| 7.3 | Time off report — usage by policy, department; trending | 3h | |
+| 7.4 | Onboarding report — completion rates, average time, bottleneck tasks | 2h | |
+| 7.5 | Birthday/anniversary report — upcoming celebrations | 1h | |
+| 7.6 | Employee turnover report — terminations, rehires, retention | 3h | |
+| 7.7 | Document compliance report — expiring docs, unsigned docs, missing docs | 2h | |
+| 7.8 | CSV export for all list views (employees, time-off, etc.) | 3h | Generic export utility |
+| 7.9 | PDF export for individual reports | 3h | Server-side PDF generation |
+| 7.10 | Audit log viewer — filterable, searchable audit trail | 3h | For super_admin only |
+| 7.11 | UI polish pass — consistent spacing, loading states, empty states, error boundaries | 5h | Across all modules |
+| 7.12 | Mobile responsiveness pass | 4h | Especially portal views |
+| 7.13 | Performance audit — identify and fix slow queries | 3h | Drizzle query analysis, add indexes |
+| 7.14 | Pagination optimization — cursor-based for large lists | 2h | Replace offset pagination where needed |
+| 7.15 | Image optimization — employee photos, avatars | 1h | Supabase Storage image transforms |
+| 7.16 | Accessibility audit (WCAG 2.1 AA) | 3h | Keyboard nav, screen reader, contrast |
+| 7.17 | Error handling — global error boundary, form validation messages | 2h | |
+| 7.18 | Loading states — skeleton screens for all async data | 2h | |
+
+**Total: ~49 hours (≈ 7 days)**
+
+### Key Technical Decisions
+
+1. **Charting library**: Use `recharts` — React-native, composable, good TypeScript support. Charts: bar charts for headcount, line charts for trends, pie charts for distributions.
+
+2. **Report architecture**: Reports are Server Components that fetch data and render. Export buttons trigger Server Actions that generate CSV/PDF and return download URLs.
+
+3. **Performance targets**:
+   - Employee list load: <500ms for 1000 employees
+   - Dashboard: <1s initial load
+   - Time off calendar: <500ms per month
+   - Document search: <300ms
+
+4. **Caching strategy**: Use Next.js `unstable_cache` or React `cache()` for frequently-read, rarely-changed data (departments, locations, policies). Time-sensitive data (balances, requests) always fetched fresh.
+
+---
+
+## Stage 8: Testing & Deployment
+
+**Duration:** 2–2.5 weeks
+**Dependencies:** All previous stages substantially complete
+
+### Objectives
+
+- Comprehensive test coverage across critical paths
+- Staging environment validation
+- Production deployment and monitoring setup
+- Documentation for end users and developers
+
+### Testing Strategy
+
+```
+Testing Pyramid:
+─────────────────────────────
+       E2E Tests (Playwright)
+      ──────────────────────
+     Integration Tests (Vitest)
+    ────────────────────────────
+   Unit Tests (Vitest) — Services, RBAC, Accruals
+  ──────────────────────────────────────────────────
+```
+
+### Tasks
+
+| # | Task | Effort | Notes |
+|---|------|--------|-------|
+| **Testing** | | | |
+| 8.1 | Set up Vitest in monorepo (shared config, per-package test scripts) | 2h | |
+| 8.2 | Unit tests: RBAC permission checking (`packages/auth`) | 3h | All role×permission combinations |
+| 8.3 | Unit tests: Time-off accrual calculator | 4h | Edge cases: mid-year hire, caps, carryover, waiting periods |
+| 8.4 | Unit tests: Time-off request validation (balance check, overlap, half-days) | 3h | |
+| 8.5 | Integration tests: Employee CRUD service (with test DB) | 4h | Use Supabase local + test seed |
+| 8.6 | Integration tests: Time-off request → approval → balance update flow | 4h | |
+| 8.7 | Integration tests: Onboarding session creation → task generation | 3h | |
+| 8.8 | Integration tests: Document upload + access control | 3h | |
+| 8.9 | Set up Playwright for E2E tests | 2h | |
+| 8.10 | E2E: Auth flow (login → redirect → profile loaded) | 2h | May need test Google account |
+| 8.11 | E2E: Employee creation wizard → employee appears in list | 3h | |
+| 8.12 | E2E: Time-off request → manager approval → balance updated | 3h | |
+| 8.13 | E2E: Portal access — employee sees own data, not others' | 2h | |
+| **Deployment** | | | |
+| 8.14 | Set up staging environment on Vercel (or similar) | 2h | Connected to staging Supabase project |
+| 8.15 | Configure staging Supabase: run all migrations, seed test data | 2h | |
+| 8.16 | Set up production Supabase project | 1h | Separate from staging |
+| 8.17 | Configure production Google OAuth (Internal app) | 1h | Production redirect URIs |
+| 8.18 | Set up production deployment pipeline (Vercel or Docker) | 2h | Auto-deploy from `main` branch |
+| 8.19 | Database migration pipeline: staging → production promotion | 2h | `supabase db push` with review |
+| 8.20 | Set up monitoring: Vercel Analytics + Supabase Dashboard | 1h | |
+| 8.21 | Set up error tracking (Sentry) | 2h | |
+| 8.22 | Set up database backups verification | 1h | Supabase does daily backups; verify restore process |
+| **Documentation** | | | |
+| 8.23 | Developer README — setup, architecture, conventions | 3h | |
+| 8.24 | Admin user guide — HR features walkthrough | 3h | |
+| 8.25 | Employee user guide — portal features | 2h | |
+| 8.26 | API/service layer documentation (TSDoc) | 2h | |
+
+**Total: ~60 hours (≈ 8 days)**
+
+### Key Technical Decisions
+
+1. **Test database**: Use Supabase local (`supabase start`) for integration tests. Each test suite resets the database via `supabase db reset` before running. Alternatively, use transactions with rollback for isolation.
+
+2. **E2E auth**: Google OAuth complicates E2E testing. Options:
+   - Use a test Google Workspace account
+   - Mock the auth callback in test environment (set a test cookie)
+   - Use Supabase's `supabase.auth.admin.createUser()` to create test users
+   
+   **Recommended**: Service-role user creation for E2E, bypassing OAuth.
+
+3. **Deployment target**: Vercel for Next.js (simplest). Docker/self-host is an option for on-premise Caribbean deployments. The monorepo structure supports both.
+
+4. **Environment promotion**: Staging validates migrations and seed data. Production deployment is manual promotion (merge to `main` triggers deploy, but migrations are applied separately with review).
+
+### Risks & Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| E2E tests flaky with real OAuth | High | Use service-role auth bypass for testing; real OAuth only in manual QA |
+| Migration failures in production | High | Always test migrations on staging first; keep rollback SQL ready |
+| Supabase regional availability | Medium | Choose closest region (US East covers Caribbean latency reasonably); monitor latency |
+
+---
+
+## Timeline Summary
+
+| Stage | Description | Duration (Solo) | Duration (2-Person) | Cumulative |
+|-------|-------------|----------------|---------------------|------------|
+| 0 | Architecture & Setup | 1 week | 0.5 week | Week 1 |
+| 1 | Foundation (Auth, RBAC, Layouts) | 1.5 weeks | 1 week | Week 2.5 |
+| 2 | Employee Database | 2 weeks | 1.5 weeks | Week 4.5 |
+| 3 | Time Off / Leave Management | 2 weeks | 1.5 weeks | Week 6.5 |
+| 4 | Onboarding | 1.5 weeks | 1 week | Week 8 |
+| 5 | Self-Service Portal | 1.5 weeks | 1 week | Week 9.5 |
+| 6 | Document Management | 2 weeks | 1.5 weeks | Week 11.5 |
+| 7 | Reports & Polish | 1.5 weeks | 1 week | Week 13 |
+| 8 | Testing & Deployment | 2 weeks | 1.5 weeks | Week 15 |
+| | **Buffer (15%)** | **2 weeks** | **1.5 weeks** | |
+| | **Total** | **~17 weeks** | **~12 weeks** | |
+
+### Parallelization Opportunities (2-Person Team)
+
+- **Person A** handles backend (Drizzle schemas, services, migrations, business logic)
+- **Person B** handles frontend (UI components, pages, forms, UX)
+- Stages 4, 5, and 6 can partially overlap since they're relatively independent
+- Stage 7 (reports/polish) can start for completed modules while others are in progress
+
+---
+
+## Architecture Decisions Register
+
+| # | Decision | Rationale | Alternative Considered |
+|---|----------|-----------|----------------------|
+| ADR-001 | Next.js 15 (not Vite + React) | Server Components/Actions align with hybrid auth architecture; existing codebase | Vite + TanStack Router — would require separate API server |
+| ADR-002 | Drizzle ORM (not Prisma, not Supabase JS client) | SQL transparency, lightweight, first-class Supabase/RLS support, TypeScript schema | Prisma (heavier, weaker RLS compat), Supabase client (no server-side auth control) |
+| ADR-003 | TypeScript auth as primary, RLS as safety net | Enterprise HR auth is too complex for SQL policies; needs to be testable/debuggable | Pure RLS (book approach) — insufficient for hierarchical RBAC; Pure app-level (no safety net) |
+| ADR-004 | Monorepo with pnpm + Turborepo | Shared code (schema, auth, UI), independent deployability, fast builds | Single app — doesn't scale; separate repos — too much overhead |
+| ADR-005 | Supabase Storage for documents (not S3 direct) | Integrated with Supabase auth, Storage RLS, simpler setup | Direct S3 — more control but more setup; separate file server — unnecessary |
+| ADR-006 | PG computed columns for balances | Ensures consistency; no stale cached values | Application-computed — risk of drift; Materialized views — overkill |
+| ADR-007 | Service-layer employment history (not DB trigger) | Needs user context (created_by), reason field, more debuggable | DB trigger — can't easily capture application context |
+| ADR-008 | Supabase Realtime for live notifications | Only use case for Supabase JS client; native integration | Polling — laggy; WebSocket server — unnecessary complexity |
+
+---
+
+## Appendix: Database Table Inventory
+
+### Migration 001 (Stage 1: Foundation)
+1. `profiles`
+2. `allowed_domains`
+3. `permissions`
+4. `role_permissions`
+5. `login_history`
+6. `system_settings`
+7. `company_info`
+8. `audit_log`
+
+### Migration 002 (Stage 2: Employee Database)
+9. `divisions`
+10. `departments`
+11. `locations`
+12. `employees`
+13. `employment_history`
+14. `custom_field_definitions`
+15. `custom_field_values`
+
+### Migration 003 (Stage 3: Time Off)
+16. `time_off_policies`
+17. `time_off_balances`
+18. `time_off_balance_adjustments`
+19. `time_off_requests`
+20. `time_off_approval_history`
+21. `public_holidays`
+22. `time_off_calendar`
+
+### Migration 004 (Stage 4: Onboarding)
+23. `onboarding_templates`
+24. `onboarding_task_templates`
+25. `onboarding_sessions`
+26. `onboarding_tasks`
+27. `onboarding_task_documents`
+28. `onboarding_checklist_items`
+29. `onboarding_notifications`
+
+### Migration 005 (Stage 5: Self-Service)
+30. `self_service_actions`
+31. `profile_change_requests`
+32. `notifications`
+33. `notification_preferences`
+34. `announcements`
+35. `announcement_acknowledgments`
+36. `directory_privacy`
+37. `company_resources`
+
+### Migration 006 (Stage 6: Documents)
+38. `document_categories`
+39. `document_templates`
+40. `documents`
+41. `document_access`
+42. `document_access_log`
+43. `document_acknowledgments`
+44. `signature_requests`
+45. `signature_request_recipients`
+46. `document_expiration_alerts`
+
+**Total: 46 tables** (44 from spec + `audit_log` + `company_info` added in foundation)
+
+---
+
+## Appendix: Key Dependencies (npm packages)
+
+### Core
+- `next` 15.x, `react` 19.x, `react-dom` 19.x
+- `drizzle-orm`, `drizzle-kit`, `postgres` (postgres.js driver)
+- `@supabase/supabase-js`, `@supabase/ssr`
+- `typescript` 5.x
+
+### UI
+- `tailwindcss` 4.x, `@tailwindcss/typography`
+- `shadcn/ui` components (radix primitives)
+- `recharts` (charts/dashboards)
+- `react-d3-tree` or `@xyflow/react` (org chart)
+- `date-fns` (date manipulation, Barbados-friendly formatting)
+- `zod` (validation — `drizzle-zod` for schema-derived validators)
+- `react-hook-form` (form management)
+- `@tiptap/react` (rich text for announcements/templates)
+
+### Testing
+- `vitest` (unit + integration tests)
+- `@playwright/test` (E2E)
+- `@testing-library/react`
+
+### Tooling
+- `turbo` (monorepo orchestration)
+- `tsup` (package bundling)
+- `@sentry/nextjs` (error tracking)
+
+---
+
+## Appendix: Future Considerations (Post-HR Module)
+
+The monorepo structure and service-layer architecture are designed to support additional ERP modules:
+
+- **Payroll** — integrates with employees (compensation) and time-off (balances/deductions)
+- **Inventory Management** — poultry-specific: feed, medication, equipment
+- **Production Tracking** — egg production, growth metrics, batch management
+- **Sales & Distribution** — orders, invoicing, delivery routes
+- **Financial Management** — GL, AP, AR, budgeting
+- **Compliance & Reporting** — Barbados regulatory requirements
+
+Each module would follow the same pattern: Drizzle schema in `packages/database`, service layer in `packages/services`, pages in `apps/web`. The RBAC system supports new modules via `permissions.module` values.
