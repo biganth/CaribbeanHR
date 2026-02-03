@@ -922,3 +922,180 @@ INSERT INTO hr_employment_history (
   (gen_random_uuid(), '50000000-0000-0000-0000-000000000020', '2026-01-10', 'status_change',
    'active', 'on_leave',
    'Medical leave', 'Approved medical leave — expected return March 2026', '00000000-0000-0000-0000-000000000001');
+
+-- ============================================================
+-- Time Off Policies (Barbados defaults)
+-- ============================================================
+INSERT INTO hr_time_off_policies (
+  id, org_id, name, code, description, policy_type,
+  accrual_type, accrual_amount, accrual_unit, accrual_start_date,
+  max_balance, max_carryover, carryover_expiry_months, min_increment,
+  waiting_period_days, requires_approval, requires_documentation, min_notice_days, max_consecutive_days,
+  is_paid, pay_percentage, is_statutory, statutory_minimum,
+  color_hex, display_order, is_active
+) VALUES
+  -- Vacation: 15 working days (3 weeks) — Barbados Employment Rights Act
+  ('70000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001',
+   'Annual Vacation', 'VACATION', 'Statutory annual vacation leave per Barbados Employment Rights Act',
+   'vacation', 'annual', 15.0000, 'days', 'hire_date',
+   30.00, 5.00, 12, 0.5,
+   365, true, false, 7, 15,
+   true, 100.00, true, 15.00,
+   '#3B82F6', 1, true),
+
+  -- Sick Leave: 12 days per year (company policy, not statutory)
+  ('70000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001',
+   'Sick Leave', 'SICK', 'Paid sick leave — company policy',
+   'sick', 'annual', 12.0000, 'days', 'calendar_year',
+   12.00, 0.00, NULL, 0.5,
+   0, true, true, 0, NULL,
+   true, 100.00, false, NULL,
+   '#EF4444', 2, true),
+
+  -- Personal Days: 3 days per year
+  ('70000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001',
+   'Personal Days', 'PERSONAL', 'Paid personal leave for appointments and personal matters',
+   'personal', 'annual', 3.0000, 'days', 'calendar_year',
+   3.00, 0.00, NULL, 0.5,
+   90, true, false, 1, 3,
+   true, 100.00, false, NULL,
+   '#8B5CF6', 3, true),
+
+  -- Maternity Leave: 12 weeks (Barbados Maternity Leave Act)
+  ('70000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000001',
+   'Maternity Leave', 'MATERNITY', 'Statutory maternity leave per Barbados Maternity Leave Act',
+   'maternity', 'none', 0.0000, 'days', NULL,
+   60.00, 0.00, NULL, 1.0,
+   365, true, true, 14, 60,
+   true, 100.00, true, 60.00,
+   '#EC4899', 4, true),
+
+  -- Paternity Leave: 1 week (company policy)
+  ('70000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000001',
+   'Paternity Leave', 'PATERNITY', 'Paid paternity leave — company policy',
+   'paternity', 'none', 0.0000, 'days', NULL,
+   5.00, 0.00, NULL, 1.0,
+   180, true, true, 7, 5,
+   true, 100.00, false, NULL,
+   '#06B6D4', 5, true),
+
+  -- Bereavement Leave: 3 days
+  ('70000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000000001',
+   'Bereavement Leave', 'BEREAVEMENT', 'Paid leave for the death of an immediate family member',
+   'bereavement', 'none', 0.0000, 'days', NULL,
+   3.00, 0.00, NULL, 1.0,
+   0, true, true, 0, 5,
+   true, 100.00, false, NULL,
+   '#6B7280', 6, true),
+
+  -- Unpaid Leave
+  ('70000000-0000-0000-0000-000000000007', '00000000-0000-0000-0000-000000000001',
+   'Unpaid Leave', 'UNPAID', 'Unpaid leave of absence',
+   'unpaid', 'none', 0.0000, 'days', NULL,
+   NULL, 0.00, NULL, 1.0,
+   90, true, false, 14, NULL,
+   false, 0.00, false, NULL,
+   '#9CA3AF', 7, true)
+ON CONFLICT ON CONSTRAINT hr_time_off_policies_org_id_code_unique DO NOTHING;
+
+-- ============================================================
+-- Public Holidays — Barbados 2025, 2026, 2027
+-- ============================================================
+INSERT INTO hr_public_holidays (id, org_id, name, date, year, is_observed, observed_date, country, is_mandatory) VALUES
+  -- 2025
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'New Year''s Day', '2025-01-01', 2025, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Errol Barrow Day', '2025-01-21', 2025, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Good Friday', '2025-04-18', 2025, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Easter Monday', '2025-04-21', 2025, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'National Heroes Day', '2025-04-28', 2025, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Labour Day', '2025-05-01', 2025, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Whit Monday', '2025-06-09', 2025, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Emancipation Day', '2025-08-01', 2025, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Kadooment Day', '2025-08-04', 2025, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Independence Day', '2025-11-30', 2025, true, '2025-12-01', 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Christmas Day', '2025-12-25', 2025, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Boxing Day', '2025-12-26', 2025, true, NULL, 'Barbados', true),
+
+  -- 2026
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'New Year''s Day', '2026-01-01', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Errol Barrow Day', '2026-01-21', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Good Friday', '2026-04-03', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Easter Monday', '2026-04-06', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'National Heroes Day', '2026-04-28', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Labour Day', '2026-05-01', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Whit Monday', '2026-05-25', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Emancipation Day', '2026-08-01', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Kadooment Day', '2026-08-03', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Independence Day', '2026-11-30', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Christmas Day', '2026-12-25', 2026, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Boxing Day', '2026-12-26', 2026, true, NULL, 'Barbados', true),
+
+  -- 2027
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'New Year''s Day', '2027-01-01', 2027, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Errol Barrow Day', '2027-01-21', 2027, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Good Friday', '2027-03-26', 2027, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Easter Monday', '2027-03-29', 2027, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'National Heroes Day', '2027-04-28', 2027, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Labour Day', '2027-05-01', 2027, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Whit Monday', '2027-05-17', 2027, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Emancipation Day', '2027-08-01', 2027, true, true, '2027-08-02', 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Kadooment Day', '2027-08-02', 2027, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Independence Day', '2027-11-30', 2027, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Christmas Day', '2027-12-25', 2027, true, NULL, 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Boxing Day', '2027-12-26', 2027, true, '2027-12-27', 'Barbados', true)
+ON CONFLICT ON CONSTRAINT hr_public_holidays_org_name_year_unique DO NOTHING;
+
+-- ============================================================
+-- Time Off Balances for 2026 (active employees)
+-- ============================================================
+-- Give all active employees vacation, sick, and personal balances for 2026
+INSERT INTO hr_time_off_balances (id, org_id, employee_id, policy_id, balance_year, opening_balance, accrued, used, pending, adjustment, carryover_from_previous, carryover_expired)
+SELECT
+  gen_random_uuid(),
+  '00000000-0000-0000-0000-000000000001',
+  e.id,
+  '70000000-0000-0000-0000-000000000001', -- Vacation
+  2026,
+  0, 15.00, -- Full annual accrual
+  CASE
+    WHEN e.employee_number IN ('CKM-0001','CKM-0002','CKM-0003') THEN 3.00  -- Managers took 3 days
+    WHEN e.employee_number IN ('CKM-0009','CKM-0012') THEN 1.00             -- Workers took 1 day
+    ELSE 0
+  END,
+  0, 0,
+  CASE WHEN e.hire_date < '2025-01-01' THEN 2.00 ELSE 0 END, -- Carryover from 2025
+  0
+FROM hr_employees e
+WHERE e.org_id = '00000000-0000-0000-0000-000000000001'
+  AND e.employment_status IN ('active', 'on_leave')
+  AND e.deleted_at IS NULL
+ON CONFLICT ON CONSTRAINT hr_time_off_balances_employee_policy_year_unique DO NOTHING;
+
+INSERT INTO hr_time_off_balances (id, org_id, employee_id, policy_id, balance_year, opening_balance, accrued, used, pending, adjustment, carryover_from_previous, carryover_expired)
+SELECT
+  gen_random_uuid(),
+  '00000000-0000-0000-0000-000000000001',
+  e.id,
+  '70000000-0000-0000-0000-000000000002', -- Sick
+  2026,
+  0, 12.00, 0, 0, 0, 0, 0
+FROM hr_employees e
+WHERE e.org_id = '00000000-0000-0000-0000-000000000001'
+  AND e.employment_status IN ('active', 'on_leave')
+  AND e.deleted_at IS NULL
+ON CONFLICT ON CONSTRAINT hr_time_off_balances_employee_policy_year_unique DO NOTHING;
+
+INSERT INTO hr_time_off_balances (id, org_id, employee_id, policy_id, balance_year, opening_balance, accrued, used, pending, adjustment, carryover_from_previous, carryover_expired)
+SELECT
+  gen_random_uuid(),
+  '00000000-0000-0000-0000-000000000001',
+  e.id,
+  '70000000-0000-0000-0000-000000000003', -- Personal
+  2026,
+  0, 3.00, 0, 0, 0, 0, 0
+FROM hr_employees e
+WHERE e.org_id = '00000000-0000-0000-0000-000000000001'
+  AND e.employment_status IN ('active', 'on_leave')
+  AND e.deleted_at IS NULL
+  AND (e.hire_date < '2025-10-01') -- 90-day waiting period
+ON CONFLICT ON CONSTRAINT hr_time_off_balances_employee_policy_year_unique DO NOTHING;

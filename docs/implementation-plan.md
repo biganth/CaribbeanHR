@@ -337,9 +337,9 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 
 ---
 
-## Stage 3: Time Off / Leave Management
+## Stage 3: Time Off / Leave Management ✅ COMPLETE
 
-**Duration:** 2–2.5 weeks
+**Duration:** 2–2.5 weeks | **Status:** Completed
 **Dependencies:** Stage 2 complete (employees, departments exist)
 
 ### Objectives

@@ -11,3 +11,13 @@ export * from "./custom-fields";
 export * from "./auth";
 export * from "./user-roles";
 export * from "./audit";
+
+// Stage 3: Time Off / Leave Management
+export * from "./time-off-policies";
+export * from "./time-off-balances";
+export * from "./time-off-balance-adjustments";
+export * from "./time-off-requests";
+export * from "./time-off-approval-history";
+export * from "./public-holidays";
+export * from "./time-off-calendar";
+export * from "./notifications";
