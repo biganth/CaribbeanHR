@@ -1,4 +1,4 @@
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import type { Database } from "@poultry-pro/db";
 import {
   userRoles,
@@ -17,7 +17,10 @@ export async function hasRole(
   const rows = await db
     .select({ role: userRoles.role })
     .from(userRoles)
-    .where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)))
+    .where(and(
+      eq(userRoles.userId, userId),
+      sql`${userRoles.role} = ${role}`,
+    ))
     .limit(1);
 
   return rows.length > 0;
@@ -41,9 +44,8 @@ export async function getUserPermissions(
     .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
     .where(eq(userRoles.userId, userId));
 
-  // Deduplicate — a user with multiple roles may share permissions
-  const unique = new Set(rows.map((r) => `${r.module}.${r.action}`));
-  return [...unique];
+  const perms: string[] = rows.map((r) => `${r.module}.${r.action}`);
+  return [...new Set(perms)];
 }
 
 /**
@@ -54,8 +56,8 @@ export async function hasPermission(
   userId: string,
   permission: string,
 ): Promise<boolean> {
-  const [module, action] = permission.split(".");
-  if (!module || !action) return false;
+  const [mod, action] = permission.split(".");
+  if (!mod || !action) return false;
 
   const rows = await db
     .select({ id: permissions.id })
@@ -65,8 +67,8 @@ export async function hasPermission(
     .where(
       and(
         eq(userRoles.userId, userId),
-        eq(permissions.module, module),
-        eq(permissions.action, action),
+        sql`${permissions.module} = ${mod}`,
+        sql`${permissions.action} = ${action}`,
       ),
     )
     .limit(1);

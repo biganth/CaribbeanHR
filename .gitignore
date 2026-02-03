@@ -4,11 +4,17 @@
 node_modules
 
 # next.js
-/.next/
+.next/
 /out/
 
 # production
 /build
+
+# turbo
+.turbo/
+
+# package build output
+dist/
 
 # debug
 npm-debug.log*
