@@ -17,7 +17,7 @@ export interface AuthContext {
  * Options for the withAuth wrapper.
  */
 export interface WithAuthOptions {
-  /** Permission string to check, e.g. "employees.read" */
+  /** Permission string to check, e.g. "hr_employees.read" */
   permission?: string;
 }
 

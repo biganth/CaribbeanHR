@@ -65,13 +65,13 @@ describe("hasRole", () => {
 describe("hasPermission", () => {
   it("returns true when user has the permission", async () => {
     const db = createMockDb([{ id: "perm-1" }]);
-    const result = await hasPermission(db, "user-1", "employees.read");
+    const result = await hasPermission(db, "user-1", "hr_employees.read");
     expect(result).toBe(true);
   });
 
   it("returns false when user lacks the permission", async () => {
     const db = createMockDb([]);
-    const result = await hasPermission(db, "user-1", "employees.delete");
+    const result = await hasPermission(db, "user-1", "hr_employees.delete");
     expect(result).toBe(false);
   });
 
@@ -91,7 +91,7 @@ describe("hasPermission", () => {
 describe("canAccess", () => {
   it("delegates to hasPermission with module.action format", async () => {
     const db = createMockDb([{ id: "perm-1" }]);
-    const result = await canAccess(db, "user-1", "employees", "read");
+    const result = await canAccess(db, "user-1", "hr_employees", "read");
     expect(result).toBe(true);
   });
 
@@ -105,17 +105,17 @@ describe("canAccess", () => {
 describe("getUserPermissions", () => {
   it("returns deduplicated permission strings", async () => {
     const db = createMockDb([
-      { module: "employees", action: "read" },
-      { module: "employees", action: "read" }, // duplicate
-      { module: "employees", action: "update" },
-      { module: "departments", action: "read" },
+      { module: "hr_employees", action: "read" },
+      { module: "hr_employees", action: "read" }, // duplicate
+      { module: "hr_employees", action: "update" },
+      { module: "hr_departments", action: "read" },
     ]);
     const result = await getUserPermissions(db, "user-1");
     expect(result).toEqual(
       expect.arrayContaining([
-        "employees.read",
-        "employees.update",
-        "departments.read",
+        "hr_employees.read",
+        "hr_employees.update",
+        "hr_departments.read",
       ]),
     );
     expect(result).toHaveLength(3);

@@ -224,8 +224,8 @@ function AppSidebar({
 
   const hrMenuItems = [
     { id: "dashboard", title: "Dashboard", icon: BarChart3, level: 0 },
-    { id: "employees", title: "Employees", icon: Users, level: 0 },
-    { id: "departments", title: "Departments", icon: Building2, level: 0 },
+    { id: "hr_employees", title: "Employees", icon: Users, level: 0 },
+    { id: "hr_departments", title: "Departments", icon: Building2, level: 0 },
     { id: "job-titles", title: "Job Titles", icon: Briefcase, level: 0 },
     { id: "time-off", title: "Time Off", icon: Clock, level: 0 },
     { id: "onboarding", title: "Onboarding", icon: UserPlus, level: 0 },

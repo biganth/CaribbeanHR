@@ -47,7 +47,7 @@ export async function getUserPermissions(
 }
 
 /**
- * Check if a user has a specific permission string (e.g. "employees.read").
+ * Check if a user has a specific permission string (e.g. "hr_employees.read").
  */
 export async function hasPermission(
   db: Database,

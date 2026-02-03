@@ -5,20 +5,20 @@
 -- Default permissions: module × action matrix
 -- ============================================================
 INSERT INTO permissions (id, name, description, module, action) VALUES
-  -- employees
-  (gen_random_uuid(), 'employees.create', 'Create employees', 'employees', 'create'),
-  (gen_random_uuid(), 'employees.read', 'View employees', 'employees', 'read'),
-  (gen_random_uuid(), 'employees.update', 'Update employees', 'employees', 'update'),
-  (gen_random_uuid(), 'employees.delete', 'Delete employees', 'employees', 'delete'),
-  (gen_random_uuid(), 'employees.approve', 'Approve employee actions', 'employees', 'approve'),
-  (gen_random_uuid(), 'employees.export', 'Export employee data', 'employees', 'export'),
-  -- departments
-  (gen_random_uuid(), 'departments.create', 'Create departments', 'departments', 'create'),
-  (gen_random_uuid(), 'departments.read', 'View departments', 'departments', 'read'),
-  (gen_random_uuid(), 'departments.update', 'Update departments', 'departments', 'update'),
-  (gen_random_uuid(), 'departments.delete', 'Delete departments', 'departments', 'delete'),
-  (gen_random_uuid(), 'departments.approve', 'Approve department actions', 'departments', 'approve'),
-  (gen_random_uuid(), 'departments.export', 'Export department data', 'departments', 'export'),
+  -- hr_employees
+  (gen_random_uuid(), 'hr_employees.create', 'Create employees', 'hr_employees', 'create'),
+  (gen_random_uuid(), 'hr_employees.read', 'View employees', 'hr_employees', 'read'),
+  (gen_random_uuid(), 'hr_employees.update', 'Update employees', 'hr_employees', 'update'),
+  (gen_random_uuid(), 'hr_employees.delete', 'Delete employees', 'hr_employees', 'delete'),
+  (gen_random_uuid(), 'hr_employees.approve', 'Approve employee actions', 'hr_employees', 'approve'),
+  (gen_random_uuid(), 'hr_employees.export', 'Export employee data', 'hr_employees', 'export'),
+  -- hr_departments
+  (gen_random_uuid(), 'hr_departments.create', 'Create departments', 'hr_departments', 'create'),
+  (gen_random_uuid(), 'hr_departments.read', 'View departments', 'hr_departments', 'read'),
+  (gen_random_uuid(), 'hr_departments.update', 'Update departments', 'hr_departments', 'update'),
+  (gen_random_uuid(), 'hr_departments.delete', 'Delete departments', 'hr_departments', 'delete'),
+  (gen_random_uuid(), 'hr_departments.approve', 'Approve department actions', 'hr_departments', 'approve'),
+  (gen_random_uuid(), 'hr_departments.export', 'Export department data', 'hr_departments', 'export'),
   -- time_off
   (gen_random_uuid(), 'time_off.create', 'Create time-off requests', 'time_off', 'create'),
   (gen_random_uuid(), 'time_off.read', 'View time-off requests', 'time_off', 'read'),
@@ -73,20 +73,20 @@ FROM permissions
 WHERE name != 'settings.delete'
 ON CONFLICT DO NOTHING;
 
--- hr_manager: employees, departments, time_off, onboarding, documents (all actions) + reports.read, reports.export
+-- hr_manager: hr_employees, hr_departments, time_off, onboarding, documents (all actions) + reports.read, reports.export
 INSERT INTO role_permissions (role, permission_id, created_at)
 SELECT 'hr_manager', id, now()
 FROM permissions
-WHERE module IN ('employees', 'departments', 'time_off', 'onboarding', 'documents')
+WHERE module IN ('hr_employees', 'hr_departments', 'time_off', 'onboarding', 'documents')
    OR (module = 'reports' AND action IN ('read', 'create', 'export'))
 ON CONFLICT DO NOTHING;
 
--- manager: read most modules, approve/export time_off, read employees/departments/documents/reports
+-- manager: read most modules, approve/export time_off, read hr_employees/hr_departments/documents/reports
 INSERT INTO role_permissions (role, permission_id, created_at)
 SELECT 'manager', id, now()
 FROM permissions
-WHERE (module = 'employees' AND action IN ('read', 'update'))
-   OR (module = 'departments' AND action = 'read')
+WHERE (module = 'hr_employees' AND action IN ('read', 'update'))
+   OR (module = 'hr_departments' AND action = 'read')
    OR (module = 'time_off' AND action IN ('read', 'create', 'approve', 'export'))
    OR (module = 'onboarding' AND action IN ('read', 'update'))
    OR (module = 'documents' AND action IN ('read', 'create'))
@@ -97,8 +97,8 @@ ON CONFLICT DO NOTHING;
 INSERT INTO role_permissions (role, permission_id, created_at)
 SELECT 'employee', id, now()
 FROM permissions
-WHERE (module = 'employees' AND action = 'read')
-   OR (module = 'departments' AND action = 'read')
+WHERE (module = 'hr_employees' AND action = 'read')
+   OR (module = 'hr_departments' AND action = 'read')
    OR (module = 'time_off' AND action IN ('read', 'create'))
    OR (module = 'onboarding' AND action = 'read')
    OR (module = 'documents' AND action IN ('read', 'create'))

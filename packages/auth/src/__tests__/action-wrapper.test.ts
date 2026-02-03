@@ -102,7 +102,7 @@ describe("withAuth", () => {
     mockHasPermission.mockResolvedValue(false);
 
     const action = makeAction(async () => "nope");
-    const wrapped = withAuth(action, { permission: "employees.delete" });
+    const wrapped = withAuth(action, { permission: "hr_employees.delete" });
 
     const result = await wrapped("input");
 
@@ -116,7 +116,7 @@ describe("withAuth", () => {
     mockHasPermission.mockResolvedValue(true);
 
     const action = makeAction(async () => "allowed");
-    const wrapped = withAuth(action, { permission: "employees.read" });
+    const wrapped = withAuth(action, { permission: "hr_employees.read" });
 
     const result = await wrapped("input");
 
@@ -125,7 +125,7 @@ describe("withAuth", () => {
     expect(mockHasPermission).toHaveBeenCalledWith(
       expect.anything(),
       "user-123",
-      "employees.read",
+      "hr_employees.read",
     );
   });
 
