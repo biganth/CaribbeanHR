@@ -299,9 +299,9 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 2.8 | Build Server Actions: department CRUD | 2h | **DONE** — Issue #23. 6 actions (create, get, update, delete, list, getDepartmentTree) with hierarchy support (recursive CTE), soft delete with child/employee checks. 24 tests. |
 | 2.9 | Build Server Actions: org settings | 2h | **DONE** — Issue #24. 4 actions (getOrganization, updateOrganization, getSettings, updateSettings) in `apps/web/features/organization/actions/`. Split data model: discrete columns for profile, JSONB for settings. Caribbean defaults. 22 tests. |
 | 2.10 | Employee list page — server component with search/filter/sort | 5h | **DONE** — Issue #27. Server component at `(admin)/employees/page.tsx` with `(admin)` layout + sidebar. Server-side pagination via URL search params, department/status/type filters, debounced search. `listEmployees` action extended with department/job title joins. |
-| 2.11 | Employee detail page — tabbed view (personal, job, compensation, history) | 5h | Read-only for regular view |
+| 2.11 | Employee detail page — tabbed view (personal, job, compensation, history) | 5h | **DONE** — Issue #28. Server component at `(admin)/employees/[id]/page.tsx`. `getEmployee` extended with LEFT JOINs for department/division/location/job title/manager names. Tabbed read-only view (Personal, Employment, Compensation, Barbados Info, Emergency). Compensation tab permission-gated via `canViewSalary`. |
 | 2.12 | Employee create form — multi-step wizard | 5h | Personal info → Job info → Compensation → Emergency contact → Review |
-| 2.13 | Employee edit — inline editing or edit mode on detail page | 4h | Field-level permissions (e.g., only HR can edit salary) |
+| 2.13 | Employee edit — inline editing or edit mode on detail page | 4h | **DONE** — Issue #28. Edit button toggles to react-hook-form + Zod form. Submits via `updateEmployee` action. Reference data dropdowns for departments/divisions/locations/job titles/managers. Field-level error display. |
 | 2.14 | Department management page (CRUD + hierarchy tree) | 4h | Tree view, assign department heads |
 | 2.15 | Division management page (CRUD) | 2h | Simple list |
 | 2.16 | Location management page (CRUD) | 2h | Map optional, list sufficient |
