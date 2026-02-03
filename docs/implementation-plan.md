@@ -1,9 +1,16 @@
 # Poultry Pro ERP — HR Module Implementation Plan
 
-**Version:** 1.0
-**Date:** February 2, 2026
+**Version:** 1.1
+**Date:** February 3, 2026
 **Scope:** HR Module (first vertical of the broader Poultry ERP system)
 **Target Market:** Barbados / Caribbean companies
+
+> **Revision Notes (v1.1):** Updated to reflect actual implementation state —
+> Next.js 16 (not 15), `proxy.ts` (not `middleware.ts`), `packages/db` (not
+> `packages/database`), flat app structure (no `src/`), `hr_` table prefix
+> convention, removal of `packages/services` in favor of feature-based
+> Server Actions, removal of `tooling/` directory. Stage numbering aligned
+> with architecture-overview.md.
 
 ---
 
@@ -45,59 +52,42 @@ This plan covers the full implementation of the HR module for Poultry Pro ERP, f
 - Set up Drizzle ORM with migration pipeline
 - Establish CI/CD baseline
 
-### Framework Decision: Next.js 15 (Recommended)
+### Framework: Next.js 16
 
-**Recommendation: Stick with Next.js 15 / React 19.** Here's why:
+**Implemented: Next.js 16.1.6 / React 19.** Upgraded from 15 via PR #31.
 
-| Factor | Next.js 15 | Vite + React + TanStack Router |
-|--------|-----------|-------------------------------|
-| Server-side auth | Built-in Server Components, Server Actions, middleware | Requires separate API layer or tRPC |
-| Auth integration | `@supabase/ssr` + middleware is mature | Must wire up manually with server middleware |
-| Data fetching | Server Components fetch on server, no waterfall | Client-side fetching or needs SSR framework (Vinxi) |
-| Protected routes | Next.js middleware intercepts before render | TanStack Router loaders, but no true middleware |
-| Enterprise patterns | Mature, battle-tested at scale | Newer, less proven for enterprise |
-| Existing codebase | Already Next.js 15 — no migration cost | Full migration effort (~1 week) |
-| Deployment | Vercel, self-host, Docker | Needs separate server for SSR, or pure SPA |
+Next.js 16 replaces `middleware.ts` with `proxy.ts` for request interception. The Drizzle ORM + server-side auth architecture maps onto Next.js Server Actions and Route Handlers. Business logic lives in shared packages, so switching frameworks remains possible if needed.
 
-The Drizzle ORM + server-side auth architecture maps perfectly onto Next.js Server Actions and Route Handlers. Moving to Vite would require building the server layer separately — an unnecessary cost when Next.js already provides it.
-
-**If you strongly prefer Vite later**, the monorepo structure below supports adding a Vite app alongside or replacing the Next.js app, since business logic lives in shared packages.
-
-### Monorepo Structure
+### Monorepo Structure (Actual)
 
 ```
 poultry-pro/
 ├── apps/
-│   └── web/                          # Next.js 15 app
-│       ├── src/
-│       │   ├── app/                  # App Router pages & layouts
-│       │   │   ├── (auth)/           # Auth routes (login, callback)
-│       │   │   ├── (portal)/         # Employee self-service portal
-│       │   │   ├── (admin)/          # HR admin / management routes
-│       │   │   └── api/              # API route handlers (if needed)
-│       │   ├── components/           # App-specific components
-│       │   ├── hooks/                # App-specific hooks
-│       │   ├── lib/                  # App-specific utilities
-│       │   └── middleware.ts         # Auth + RBAC route protection
+│   └── web/                          # Next.js 16 app (no src/ directory)
+│       ├── app/                      # App Router pages & layouts
+│       │   ├── auth/callback/        # OAuth callback route
+│       │   ├── dashboard/            # Dashboard page
+│       │   └── login/                # Login page
+│       ├── components/               # App-specific components
+│       ├── hooks/                    # App-specific hooks
+│       ├── lib/                      # App-specific utilities
+│       ├── proxy.ts                  # Auth + route protection (Next.js 16)
 │       ├── next.config.ts
 │       ├── tailwind.config.ts
 │       └── tsconfig.json
 ├── packages/
-│   ├── database/                     # Drizzle schema + migrations
+│   ├── db/                           # Drizzle schema + migrations
 │   │   ├── src/
 │   │   │   ├── schema/              # Drizzle table definitions
-│   │   │   │   ├── employees.ts
-│   │   │   │   ├── departments.ts
-│   │   │   │   ├── time-off.ts
-│   │   │   │   ├── onboarding.ts
-│   │   │   │   ├── documents.ts
-│   │   │   │   ├── auth.ts          # profiles, permissions, etc.
+│   │   │   │   ├── employees.ts     # hr_employees table
+│   │   │   │   ├── departments.ts   # hr_departments table
+│   │   │   │   ├── job-titles.ts    # hr_job_titles table
+│   │   │   │   ├── employee-addresses.ts  # hr_employee_addresses table
+│   │   │   │   ├── auth.ts          # profiles, permissions, roles, etc.
 │   │   │   │   └── index.ts
 │   │   │   ├── client.ts            # Drizzle client setup
-│   │   │   ├── seed.ts              # Seed data
 │   │   │   └── index.ts
 │   │   ├── drizzle/                  # Generated migrations
-│   │   ├── supabase/migrations/      # Symlinked or copied for Supabase CLI
 │   │   ├── drizzle.config.ts
 │   │   └── package.json
 │   ├── auth/                         # Auth utilities + RBAC logic
@@ -107,34 +97,42 @@ poultry-pro/
 │   │   │   │   ├── client.ts        # Browser client
 │   │   │   │   └── admin.ts         # Service role client
 │   │   │   ├── rbac.ts             # Role/permission checking functions
-│   │   │   ├── middleware.ts        # Auth middleware helpers
+│   │   │   ├── action-wrapper.ts    # withAuth HOF for Server Actions
 │   │   │   └── types.ts
 │   │   └── package.json
-│   ├── services/                     # Business logic / data access layer
-│   │   ├── src/
-│   │   │   ├── employees.ts
-│   │   │   ├── time-off.ts
-│   │   │   ├── onboarding.ts
-│   │   │   ├── documents.ts
-│   │   │   └── index.ts
+│   ├── ui/                           # Shared UI components (stub — issue #25)
 │   │   └── package.json
-│   └── ui/                           # Shared UI components
-│       ├── src/
-│       │   ├── components/           # shadcn/ui + custom components
-│       │   ├── lib/                  # UI utilities (cn, etc.)
-│       │   └── index.ts
+│   └── types/                        # Shared TypeScript types
 │       └── package.json
-├── tooling/
-│   ├── eslint/                       # Shared ESLint config
-│   ├── typescript/                   # Shared tsconfig base
-│   └── tailwind/                     # Shared Tailwind preset
-├── .env.local                        # Local environment variables
+├── supabase/                         # Supabase CLI config + migrations
+│   ├── migrations/                   # SQL migrations (RLS, triggers)
+│   ├── seed.sql                      # Seed data
+│   └── config.toml
+├── docs/                             # Project documentation
 ├── .env.example
 ├── pnpm-workspace.yaml
 ├── package.json
 ├── turbo.json                        # Turborepo config
-└── README.md
+└── vercel.json                       # Vercel deployment config
 ```
+
+> **Note:** The original plan included `packages/services/` for business logic
+> and `tooling/` for shared configs. These were intentionally omitted —
+> business logic will be co-located with Server Actions in feature directories
+> within `apps/web/` (e.g., `apps/web/features/employees/actions.ts`).
+> Shared tooling configs are deferred until needed.
+
+### Table Naming Convention
+
+All HR-module tables use the `hr_` prefix for module namespacing:
+- `hr_employees`, `hr_departments`, `hr_job_titles`, `hr_employee_addresses`
+
+Core/shared tables remain unprefixed: `organizations`, `profiles`, `permissions`,
+`role_permissions`, `user_roles`, `audit_log`.
+
+This convention was adopted based on the schema architecture research
+(`docs/schema-architecture-research.md`) to support the multi-module ERP
+design (HR, Feed Mill, Hatchery, Breeder, etc.).
 
 ### Tasks
 
@@ -142,12 +140,12 @@ poultry-pro/
 |---|------|--------|-------|
 | 0.1 | Initialize monorepo with `pnpm init` + `pnpm-workspace.yaml` | 1h | Define workspace packages |
 | 0.2 | Set up Turborepo (`turbo.json`) with build/dev/lint/test pipelines | 1h | Task dependencies, caching |
-| 0.3 | Create `apps/web` — Next.js 15 with App Router | 2h | `create-next-app` or manual setup |
-| 0.4 | Create `packages/ui` — Tailwind CSS + shadcn/ui base | 3h | Install shadcn components: Button, Input, Select, Dialog, Table, Sheet, Card, Badge, Tabs, Calendar, Form, Toast |
-| 0.5 | Create `packages/database` — Drizzle ORM setup | 3h | `drizzle-orm`, `postgres`, `drizzle-kit` |
-| 0.6 | Create `packages/auth` — Supabase client factories | 2h | `@supabase/ssr`, `@supabase/supabase-js` |
-| 0.7 | Create `packages/services` — scaffold with barrel exports | 1h | Empty service files |
-| 0.8 | Shared `tooling/` configs (ESLint, TypeScript, Tailwind) | 2h | Base configs extended by each package |
+| 0.3 | Create `apps/web` — Next.js 16 with App Router | 2h | ~~`create-next-app`~~ **DONE** — upgraded to Next.js 16 via PR #31 |
+| 0.4 | Create `packages/ui` — Tailwind CSS + shadcn/ui base | 3h | **OPEN** — issue #25. Currently a stub. |
+| 0.5 | Create `packages/db` — Drizzle ORM setup | 3h | ~~`packages/database`~~ renamed to `packages/db`. **DONE** via PR #35 |
+| 0.6 | Create `packages/auth` — Supabase client factories | 2h | **DONE** via PR #48 |
+| ~~0.7~~ | ~~Create `packages/services`~~ | — | **REMOVED** — business logic co-located with Server Actions |
+| ~~0.8~~ | ~~Shared `tooling/` configs~~ | — | **DEFERRED** — each package has own tsconfig |
 | 0.9 | Set up Supabase project (local) | 2h | `supabase init`, `supabase start`, configure `.env.local` |
 | 0.10 | Set up Supabase project (cloud) — staging | 1h | Create project on supabase.com, note credentials |
 | 0.11 | Configure Drizzle → Supabase migration pipeline | 2h | `drizzle-kit generate` → `supabase/migrations/` |
@@ -225,7 +223,7 @@ poultry-pro/
 | 1.6 | Configure Google OAuth in Supabase Dashboard | 1h | Internal app, redirect URIs |
 | 1.7 | Implement Supabase client factories (server/client/admin) in `packages/auth` | 2h | Cookie-based session with `@supabase/ssr` |
 | 1.8 | Build auth flow: login page → Google OAuth → callback → redirect | 3h | `app/(auth)/login/page.tsx`, `app/(auth)/callback/route.ts` |
-| 1.9 | Implement Next.js middleware for route protection | 3h | Check session, check role, redirect unauthorized |
+| 1.9 | Implement `proxy.ts` for route protection (Next.js 16) | 3h | **DONE** via PR #52. Replaces middleware.ts. |
 | 1.10 | Build RBAC utility functions in `packages/auth/src/rbac.ts` | 3h | `hasPermission()`, `hasRole()`, `canAccess()` — TypeScript, testable |
 | 1.11 | Build `RoleGate` component for client-side conditional rendering | 1h | Wraps children with role check |
 | 1.12 | Build authorization middleware for Server Actions | 3h | `withAuth()` / `withPermission()` HOFs for server actions |
@@ -297,9 +295,9 @@ poultry-pro/
 | 2.4 | Generate + apply migration 002 | 1h | Verify FK ordering |
 | 2.5 | Seed data: sample divisions, departments, locations | 1h | Realistic Barbados data |
 | 2.6 | Seed data: 20–30 sample employees with varied statuses | 2h | Test data across departments |
-| 2.7 | Build service layer: `packages/services/src/employees.ts` | 4h | `listEmployees()`, `getEmployee()`, `createEmployee()`, `updateEmployee()` with auth checks |
-| 2.8 | Build service layer: `packages/services/src/departments.ts` | 2h | CRUD + hierarchy |
-| 2.9 | Build service layer: `packages/services/src/divisions.ts`, `locations.ts` | 2h | Basic CRUD |
+| 2.7 | Build Server Actions: employee CRUD | 4h | Feature-based: `apps/web/features/employees/actions.ts`. Issues #21 (wrapper), #22 (employee CRUD) |
+| 2.8 | Build Server Actions: department CRUD | 2h | `apps/web/features/departments/actions.ts`. Issue #23 |
+| 2.9 | Build Server Actions: org settings | 2h | Issue #24 |
 | 2.10 | Employee list page — server component with search/filter/sort | 5h | Pagination, department/status/location filters, responsive table |
 | 2.11 | Employee detail page — tabbed view (personal, job, compensation, history) | 5h | Read-only for regular view |
 | 2.12 | Employee create form — multi-step wizard | 5h | Personal info → Job info → Compensation → Emergency contact → Review |
@@ -815,7 +813,7 @@ Testing Pyramid:
 
 | # | Decision | Rationale | Alternative Considered |
 |---|----------|-----------|----------------------|
-| ADR-001 | Next.js 15 (not Vite + React) | Server Components/Actions align with hybrid auth architecture; existing codebase | Vite + TanStack Router — would require separate API server |
+| ADR-001 | Next.js 16 (upgraded from 15) | Server Components/Actions align with hybrid auth architecture; `proxy.ts` replaces middleware | Vite + TanStack Router — would require separate API server |
 | ADR-002 | Drizzle ORM (not Prisma, not Supabase JS client) | SQL transparency, lightweight, first-class Supabase/RLS support, TypeScript schema | Prisma (heavier, weaker RLS compat), Supabase client (no server-side auth control) |
 | ADR-003 | TypeScript auth as primary, RLS as safety net | Enterprise HR auth is too complex for SQL policies; needs to be testable/debuggable | Pure RLS (book approach) — insufficient for hierarchical RBAC; Pure app-level (no safety net) |
 | ADR-004 | Monorepo with pnpm + Turborepo | Shared code (schema, auth, UI), independent deployability, fast builds | Single app — doesn't scale; separate repos — too much overhead |
@@ -840,12 +838,16 @@ Testing Pyramid:
 
 ### Migration 002 (Stage 2: Employee Database)
 9. `divisions`
-10. `departments`
+10. `hr_departments`
 11. `locations`
-12. `employees`
+12. `hr_employees`
 13. `employment_history`
 14. `custom_field_definitions`
 15. `custom_field_values`
+
+> **Note:** HR-module tables use the `hr_` prefix. Tables already created:
+> `hr_employees`, `hr_departments`, `hr_job_titles`, `hr_employee_addresses`,
+> plus `organizations` (unprefixed, shared).
 
 ### Migration 003 (Stage 3: Time Off)
 16. `time_off_policies`
@@ -893,7 +895,7 @@ Testing Pyramid:
 ## Appendix: Key Dependencies (npm packages)
 
 ### Core
-- `next` 15.x, `react` 19.x, `react-dom` 19.x
+- `next` 16.x, `react` 19.x, `react-dom` 19.x
 - `drizzle-orm`, `drizzle-kit`, `postgres` (postgres.js driver)
 - `@supabase/supabase-js`, `@supabase/ssr`
 - `typescript` 5.x
@@ -931,4 +933,4 @@ The monorepo structure and service-layer architecture are designed to support ad
 - **Financial Management** — GL, AP, AR, budgeting
 - **Compliance & Reporting** — Barbados regulatory requirements
 
-Each module would follow the same pattern: Drizzle schema in `packages/database`, service layer in `packages/services`, pages in `apps/web`. The RBAC system supports new modules via `permissions.module` values.
+Each module would follow the same pattern: Drizzle schema in `packages/db`, Server Actions co-located in `apps/web/features/<module>/`, pages in `apps/web/app/`. The RBAC system supports new modules via `permissions.module` values.

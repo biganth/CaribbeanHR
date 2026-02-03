@@ -2,11 +2,11 @@
 
 ## Key Decisions (Based on Anthony's Direction)
 
-### 1. Framework: **Next.js 15 (keep it)**
+### 1. Framework: **Next.js 16 (keep it)**
 - Already have a working Next.js frontend — no need to rewrite
-- Enterprise app needs SSR, middleware auth guards, server actions
+- Enterprise app needs SSR, `proxy.ts` auth guards (Next.js 16), server actions
 - Server components work naturally with Drizzle for server-side data fetching
-- TanStack Router is great but adds complexity for no clear gain here
+- Upgraded from Next.js 15 to 16 (PR #31) — uses `proxy.ts` instead of `middleware.ts`
 
 ### 2. Backend: **Supabase + Next.js Server Actions (no separate Go backend)**
 - Supabase handles: PostgreSQL, Auth, Storage, Realtime, Edge Functions
@@ -29,7 +29,7 @@
 ```
 poultry-pro/
 ├── apps/
-│   └── web/                  # Next.js 15 app
+│   └── web/                  # Next.js 16 app
 ├── packages/
 │   ├── db/                   # Drizzle schema, migrations, queries
 │   ├── auth/                 # Auth utilities, RBAC logic
@@ -44,7 +44,7 @@ poultry-pro/
 ### 5. App Structure: **Single App, Module Switcher**
 - One app serves all users (employees, managers, HR, admin)
 - Module switcher in sidebar: HR → (future) Feed Mill, Hatchery, etc.
-- Role-based UI rendering — middleware + component-level gates
+- Role-based UI rendering — proxy.ts + component-level gates
 - No separate subdomains or apps per module
 
 ### 6. Auth Flow: **Google OAuth Only**
@@ -60,7 +60,7 @@ poultry-pro/
 
 | Layer | Choice | Why |
 |-------|--------|-----|
-| **Framework** | Next.js 15 + React 19 | SSR, server actions, middleware, already built |
+| **Framework** | Next.js 16 + React 19 | SSR, server actions, proxy.ts, already built |
 | **Styling** | Tailwind CSS + Shadcn/ui | Already in codebase, enterprise-ready components |
 | **ORM** | Drizzle | SQL-transparent, lightweight, great Supabase compat |
 | **Database** | Supabase PostgreSQL | Managed, includes auth/storage/realtime |
@@ -110,58 +110,63 @@ Data returns → Server Action filters/shapes → Client receives ONLY what they
 
 ## HR Module — Build Stages (High Level)
 
-### Stage 0: Foundation (Week 1-2)
+> Stages align with the detailed `implementation-plan.md` (Stages 0-8).
+
+### Stage 0: Architecture & Setup ✅
 - Monorepo setup (pnpm workspaces, Turborepo)
 - Supabase project creation + Google OAuth config
 - Drizzle schema setup in `packages/db`
+- Next.js 16 with `proxy.ts` (replaces middleware.ts)
+
+### Stage 1: Foundation ✅
 - Auth flow: login → profile creation → role detection → routing
 - **Server-side auth layer** in `packages/auth` — permission checks called from Server Actions
-- Base layout: sidebar, module switcher, layout-level auth checks in Server Components
-- **No Next.js edge "middleware" for auth** — all checks in Server Components + Server Actions where you have full Node.js access
+- Base layout: sidebar, module switcher, HR module in app shell
+- RBAC: roles, permissions, `withAuth` wrapper
+- RLS safety-net policies + audit triggers
+- `hr_` table prefix convention adopted for HR tables
 
-### Stage 1: Employee Database (Week 3-5)
-- Core tables: employees, departments, divisions, locations
-- Employee CRUD (create, view, edit, list with search/filter)
-- Org chart visualization
-- Employment history tracking
-- Custom fields system
-- **44 tables total across all modules — migrate incrementally**
+### Stage 2: Employee Database (Current)
+- Core tables: `hr_employees`, `hr_departments`, `hr_job_titles`, `hr_employee_addresses` ✅
+- Server Action wrapper with validation (issue #21)
+- Employee/Department/Org CRUD Server Actions (issues #22-24)
+- Employee list, detail, edit pages (issues #27-29)
+- Org chart visualization, employment history, custom fields
 
-### Stage 2: Time Off / Leave Management (Week 6-8)
+### Stage 3: Time Off / Leave Management
 - Leave policies (vacation, sick, Barbados statutory)
 - Balance tracking + accrual calculations
 - Request → Approval workflow
-- Manager approval queue
 - Calendar view (who's out)
 - Public holidays (Barbados)
 
-### Stage 3: Document Management (Week 9-10)
-- Supabase Storage integration
-- Document categories, upload, versioning
-- Access control (role + employee-level)
-- E-signature requests
-- Expiration tracking + alerts
-
-### Stage 4: Onboarding (Week 11-12)
+### Stage 4: Onboarding
 - Template builder (task checklists per role/dept)
 - Onboarding session tracking
 - Task assignment + progress
 - Document collection during onboarding
-- Notifications
 
-### Stage 5: Self-Service Portal (Week 13-14)
+### Stage 5: Self-Service Portal
 - Employee profile view/edit (with approval for sensitive changes)
-- Personal document access
-- Time off request submission
 - Employee directory with privacy controls
 - Notification center
 - Company announcements + resources
 
-### Stage 6: Polish & Launch (Week 15-16)
-- Audit trail across all modules
+### Stage 6: Document Management
+- Supabase Storage integration
+- Document categories, upload, versioning
+- Access control (role + employee-level)
+- E-signature requests
+
+### Stage 7: Reports & Polish
+- Audit trail viewer
 - Reports + dashboards
 - Performance optimization
-- Testing (unit + E2E)
+- UI/UX polish, accessibility
+
+### Stage 8: Testing & Deployment
+- Unit + integration tests (Vitest)
+- E2E tests (Playwright)
 - Staging → Production deployment
 
 ---
