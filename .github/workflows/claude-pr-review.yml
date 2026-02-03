@@ -41,20 +41,51 @@ jobs:
           # share the same head branch (e.g., old closed PR + new open PR).
           # Always look up the OPEN PR for this branch to get the correct number.
           BRANCH="${{ github.event.pull_request.head.ref }}"
+          EVENT_PR="${{ github.event.pull_request.number }}"
+          EVENT_STATE="${{ github.event.pull_request.state }}"
+
           OPEN_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' 2>/dev/null || echo "")
-          
+
           if [ -n "$OPEN_PR" ] && [ "$OPEN_PR" != "null" ]; then
-            echo "Resolved open PR #$OPEN_PR for branch $BRANCH (event had PR #${{ github.event.pull_request.number }})"
+            echo "Resolved open PR #$OPEN_PR for branch $BRANCH (event had PR #$EVENT_PR)"
             echo "pr_number=$OPEN_PR" >> "$GITHUB_OUTPUT"
+            echo "should_skip=false" >> "$GITHUB_OUTPUT"
           else
-            echo "No open PR found for branch $BRANCH, using event PR #${{ github.event.pull_request.number }}"
-            echo "pr_number=${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT"
+            # No open PR found. If the event PR is closed, skip entirely —
+            # reviewing a closed PR is always wrong.
+            if [ "$EVENT_STATE" = "closed" ]; then
+              echo "::warning::Event PR #$EVENT_PR is closed and no open PR found for branch $BRANCH — skipping review"
+              echo "should_skip=true" >> "$GITHUB_OUTPUT"
+              echo "pr_number=$EVENT_PR" >> "$GITHUB_OUTPUT"
+            else
+              echo "No other open PR found for branch $BRANCH, using event PR #$EVENT_PR (state: $EVENT_STATE)"
+              echo "pr_number=$EVENT_PR" >> "$GITHUB_OUTPUT"
+              echo "should_skip=false" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
+      - name: Skip if no valid PR
+        if: steps.resolve_pr.outputs.should_skip == 'true'
+        run: |
+          echo "::warning::Skipping review — no valid open PR to review"
+          echo "SKIP_REVIEW=true" >> "$GITHUB_ENV"
+
       - name: Override PR_NUMBER for all subsequent steps
+        if: steps.resolve_pr.outputs.should_skip != 'true'
         run: echo "PR_NUMBER=${{ steps.resolve_pr.outputs.pr_number }}" >> "$GITHUB_ENV"
 
+      - name: Verify resolved PR is still open
+        if: steps.resolve_pr.outputs.should_skip != 'true'
+        run: |
+          # Double-check the resolved PR is actually open (race condition guard)
+          PR_STATE=$(gh pr view "${{ steps.resolve_pr.outputs.pr_number }}" --json state --jq '.state' 2>/dev/null || echo "UNKNOWN")
+          if [ "$PR_STATE" != "OPEN" ]; then
+            echo "::warning::Resolved PR #${{ steps.resolve_pr.outputs.pr_number }} is $PR_STATE, not OPEN — skipping review"
+            echo "SKIP_REVIEW=true" >> "$GITHUB_ENV"
+          fi
+
       - name: Check ANTHROPIC_API_KEY
+        if: env.SKIP_REVIEW != 'true'
         run: |
           if [ -z "${{ secrets.ANTHROPIC_API_KEY }}" ]; then
             echo "::error::ANTHROPIC_API_KEY secret is not set. Add it to your repository secrets."
@@ -63,11 +94,13 @@ jobs:
           fi
 
       - name: Checkout PR
+        if: env.SKIP_REVIEW != 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Get PR diff and context
+        if: env.SKIP_REVIEW != 'true'
         id: context
         run: |
           # Get the diff
@@ -100,6 +133,7 @@ jobs:
           echo "prev_reviews=$PREV_REVIEWS" >> "$GITHUB_OUTPUT"
 
       - name: Build review prompt
+        if: env.SKIP_REVIEW != 'true'
         id: prompt
         env:
           PREV_REVIEWS: ${{ steps.context.outputs.prev_reviews }}
@@ -246,6 +280,7 @@ jobs:
           PYEOF
 
       - name: Call Claude API for review
+        if: env.SKIP_REVIEW != 'true'
         id: review
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -332,6 +367,7 @@ jobs:
           echo "decision=$DECISION" >> "$GITHUB_OUTPUT"
 
       - name: Post review to PR
+        if: env.SKIP_REVIEW != 'true'
         env:
           ISSUE_NUM: ${{ steps.context.outputs.issue_num }}
           DECISION: ${{ steps.review.outputs.decision }}
@@ -401,7 +437,7 @@ jobs:
           fi
 
       - name: Notify PR approved
-        if: steps.review.outputs.decision == 'APPROVE'
+        if: env.SKIP_REVIEW != 'true' && steps.review.outputs.decision == 'APPROVE'
         env:
           EXPO_PUSH_TOKEN: ${{ secrets.EXPO_PUSH_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -437,7 +473,7 @@ jobs:
           fi
 
       - name: Handle approval — auto-merge
-        if: steps.review.outputs.decision == 'APPROVE'
+        if: env.SKIP_REVIEW != 'true' && steps.review.outputs.decision == 'APPROVE'
         env:
           ISSUE_NUM: ${{ steps.context.outputs.issue_num }}
         run: |
@@ -462,7 +498,7 @@ jobs:
           gh pr edit "$PR_NUMBER" --remove-label "awaiting-review,in-progress,changes-requested,needs-review" 2>/dev/null || true
 
       - name: Handle changes requested — label PR
-        if: steps.review.outputs.decision == 'REQUEST_CHANGES'
+        if: env.SKIP_REVIEW != 'true' && steps.review.outputs.decision == 'REQUEST_CHANGES'
         env:
           ISSUE_NUM: ${{ steps.context.outputs.issue_num }}
         run: |
@@ -477,7 +513,7 @@ jobs:
           fi
 
       - name: Check escalation — notify human after 3 failures
-        if: steps.review.outputs.decision == 'REQUEST_CHANGES'
+        if: env.SKIP_REVIEW != 'true' && steps.review.outputs.decision == 'REQUEST_CHANGES'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
