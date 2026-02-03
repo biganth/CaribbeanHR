@@ -121,6 +121,8 @@ export type CreateEmployeeInput = z.infer<typeof createEmployeeSchema>;
 
 export const updateEmployeeSchema = createEmployeeSchema.partial().extend({
   id: uuidSchema,
+  /** Optional reason for the change (recorded in employment history). */
+  reason: z.string().max(500).nullish(),
 });
 
 export type UpdateEmployeeInput = z.infer<typeof updateEmployeeSchema>;

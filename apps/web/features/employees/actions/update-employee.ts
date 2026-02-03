@@ -1,24 +1,19 @@
 "use server";
 
 import { createAction } from "@/lib/actions";
-import { db, employees } from "@poultry-pro/db";
+import { db, employees, employmentHistory } from "@poultry-pro/db";
 import { eq, and, isNull } from "drizzle-orm";
 import { updateEmployeeSchema } from "../schemas/employee";
-
-/** Fields whose changes should be tracked in employment_history (future). */
-const TRACKED_FIELDS = [
-  "jobTitleId",
-  "departmentId",
-  "salaryAmount",
-  "employmentStatus",
-  "employmentType",
-  "reportsTo",
-] as const;
+import {
+  detectChanges,
+  determineChangeType,
+  buildHistoryRecord,
+} from "../lib/employment-history";
 
 export const updateEmployee = createAction(
   updateEmployeeSchema,
   async (input, ctx) => {
-    const { id, ...updates } = input;
+    const { id, reason, ...updates } = input;
 
     // Fetch current record to detect changes
     const [current] = await db
@@ -78,30 +73,43 @@ export const updateEmployee = createAction(
       }
     }
 
-    // Detect tracked field changes for future employment_history integration
-    const changes: Record<string, { from: unknown; to: unknown }> = {};
-    for (const field of TRACKED_FIELDS) {
-      if (field in updates && updates[field] !== current[field]) {
-        changes[field] = {
-          from: current[field],
-          to: updates[field],
-        };
+    // Detect tracked field changes for employment_history
+    const changes = detectChanges(current, updates);
+
+    // Use a transaction to update employee + insert history atomically
+    const result = await db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(employees)
+        .set({
+          ...updates,
+          updatedBy: ctx.userId,
+        })
+        .where(and(eq(employees.id, id), eq(employees.orgId, ctx.orgId)))
+        .returning();
+
+      // Insert employment history record if tracked fields changed
+      if (changes.length > 0) {
+        const changeType = determineChangeType(changes);
+        const today = new Date().toISOString().split("T")[0];
+
+        const historyRecord = buildHistoryRecord({
+          employeeId: id,
+          orgId: ctx.orgId,
+          userId: ctx.userId,
+          current,
+          changes,
+          changeType,
+          effectiveDate: today,
+          reason,
+        });
+
+        await tx.insert(employmentHistory).values(historyRecord);
       }
-    }
 
-    // TODO: When employment_history table exists, insert change records here
-    // within the same transaction. See implementation plan Stage 2, task 2.18.
+      return updated;
+    });
 
-    const [updated] = await db
-      .update(employees)
-      .set({
-        ...updates,
-        updatedBy: ctx.userId,
-      })
-      .where(and(eq(employees.id, id), eq(employees.orgId, ctx.orgId)))
-      .returning();
-
-    return { employee: updated, changes };
+    return { employee: result, changes };
   },
   { permission: "hr_employees.update" },
 );

@@ -73,6 +73,52 @@ export interface EmployeeDetailData {
   canViewSalary: boolean;
 }
 
+/** A single employment history record with joined display names */
+export interface EmploymentHistoryRecord {
+  id: string;
+  employeeId: string;
+  effectiveDate: string;
+  changeType:
+    | "hire"
+    | "promotion"
+    | "demotion"
+    | "transfer"
+    | "title_change"
+    | "department_change"
+    | "salary_change"
+    | "status_change"
+    | "termination"
+    | "rehire";
+
+  previousJobTitleId: string | null;
+  previousDepartmentId: string | null;
+  previousLocationId: string | null;
+  previousReportsTo: string | null;
+  previousSalary: string | null;
+  previousEmploymentStatus: string | null;
+
+  newJobTitleId: string | null;
+  newDepartmentId: string | null;
+  newLocationId: string | null;
+  newReportsTo: string | null;
+  newSalary: string | null;
+  newEmploymentStatus: string | null;
+
+  reason: string | null;
+  notes: string | null;
+  createdAt: Date | string;
+  createdBy: string | null;
+
+  // Joined display names
+  previousDepartmentName: string | null;
+  newDepartmentName: string | null;
+  previousLocationName: string | null;
+  newLocationName: string | null;
+  previousJobTitleName: string | null;
+  newJobTitleName: string | null;
+  changedByName: string | null;
+}
+
 /** Reference data for dropdowns in the employee form */
 export interface ReferenceData {
   departments: { id: string; name: string }[];

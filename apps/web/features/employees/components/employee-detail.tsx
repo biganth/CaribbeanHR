@@ -15,6 +15,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import { EmployeeForm } from "./employee-form";
+import { EmploymentHistoryTimeline } from "./employment-history-timeline";
 import type { EmployeeDetailData, ReferenceData } from "../types";
 
 interface EmployeeDetailProps {
@@ -106,6 +107,7 @@ export function EmployeeDetail({
           {employee.canViewSalary && (
             <TabsTrigger value="compensation">Compensation</TabsTrigger>
           )}
+          <TabsTrigger value="history">History</TabsTrigger>
           <TabsTrigger value="barbados">Barbados Info</TabsTrigger>
           <TabsTrigger value="emergency">Emergency</TabsTrigger>
         </TabsList>
@@ -224,6 +226,10 @@ export function EmployeeDetail({
             </div>
           </TabsContent>
         )}
+
+        <TabsContent value="history" className="mt-6">
+          <EmploymentHistoryTimeline employeeId={employee.id} />
+        </TabsContent>
 
         <TabsContent value="barbados" className="mt-6">
           <div className="rounded-lg border p-6">
