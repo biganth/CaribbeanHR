@@ -303,7 +303,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 2.12 | Employee create form — multi-step wizard | 5h | **DONE** — Issue #77. 5-step wizard (Personal → Job → Compensation → Emergency → Review). React state navigation, per-step validation, shared form field helpers extracted from edit form. Route at `/employees/new`. |
 | 2.13 | Employee edit — inline editing or edit mode on detail page | 4h | **DONE** — Issue #28. Edit button toggles to react-hook-form + Zod form. Submits via `updateEmployee` action. Reference data dropdowns for departments/divisions/locations/job titles/managers. Field-level error display. |
 | 2.14 | Department management page (CRUD + hierarchy tree) | 4h | **DONE** — Issue #29. List view with data table (name, code, parent, head, employee count, status) + collapsible tree view. Create/edit via dialog, delete with employee count warning. Toggle between list/tree views. Enhanced `listDepartments` and `getDepartmentTree` actions with JOINs for head name, parent name, employee counts. |
-| 2.15 | Division management page (CRUD) | 2h | Simple list |
+| 2.15 | Division management page (CRUD) | 2h | **DONE** — Issue #78. List view with data table (name, code, head, employee count, status), search, pagination. Create/edit via dialog, delete with employee count warning. Server actions for CRUD with permission checks. Nav item added with Layers icon. |
 | 2.16 | Location management page (CRUD) | 2h | Map optional, list sufficient |
 | 2.17 | Org chart visualization | 5h | D3.js or react-d3-tree; driven by `reports_to` hierarchy |
 | 2.18 | Employment history — auto-create history record on employee changes | 3h | Trigger or service-layer logic when job/dept/salary changes |

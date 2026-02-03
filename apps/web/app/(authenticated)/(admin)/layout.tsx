@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Users,
   Building2,
+  Layers,
   Briefcase,
   Clock,
   UserPlus,
@@ -34,6 +35,7 @@ const hrMenuItems = [
   { href: "/dashboard", title: "Dashboard", icon: BarChart3 },
   { href: "/employees", title: "Employees", icon: Users },
   { href: "/departments", title: "Departments", icon: Building2 },
+  { href: "/divisions", title: "Divisions", icon: Layers },
   { href: "/job-titles", title: "Job Titles", icon: Briefcase },
   { href: "/time-off", title: "Time Off", icon: Clock },
   { href: "/onboarding", title: "Onboarding", icon: UserPlus },
