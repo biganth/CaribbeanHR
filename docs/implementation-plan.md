@@ -297,7 +297,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 2.6 | Seed data: 20–30 sample employees with varied statuses | 2h | Test data across departments |
 | 2.7 | Build Server Actions: employee CRUD | 4h | **DONE** — Issue #22. Feature-based: `apps/web/features/employees/actions/`. 5 actions (create, get, update, delete, list) + Zod schemas. `withAuth` extended with `orgId`. |
 | 2.8 | Build Server Actions: department CRUD | 2h | **DONE** — Issue #23. 6 actions (create, get, update, delete, list, getDepartmentTree) with hierarchy support (recursive CTE), soft delete with child/employee checks. 24 tests. |
-| 2.9 | Build Server Actions: org settings | 2h | Issue #24 |
+| 2.9 | Build Server Actions: org settings | 2h | **DONE** — Issue #24. 4 actions (getOrganization, updateOrganization, getSettings, updateSettings) in `apps/web/features/organization/actions/`. Split data model: discrete columns for profile, JSONB for settings. Caribbean defaults. 22 tests. |
 | 2.10 | Employee list page — server component with search/filter/sort | 5h | Pagination, department/status/location filters, responsive table |
 | 2.11 | Employee detail page — tabbed view (personal, job, compensation, history) | 5h | Read-only for regular view |
 | 2.12 | Employee create form — multi-step wizard | 5h | Personal info → Job info → Compensation → Emergency contact → Review |
