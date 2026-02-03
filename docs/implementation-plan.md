@@ -291,7 +291,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 |---|------|--------|-------|
 | 2.1 | Define Drizzle schema: `divisions`, `departments`, `locations` | 2h | **DONE** — Issue #73. `hr_divisions` + `hr_locations` tables with org_id multi-tenancy, Barbados defaults. Employee `location` varchar replaced with `locationId`/`divisionId` FKs. `hr_departments` already existed. |
 | 2.2 | Define Drizzle schema: `employees` (full 40+ field spec) | 3h | All Barbados-specific fields, proper constraints |
-| 2.3 | Define Drizzle schema: `employment_history`, `custom_field_definitions`, `custom_field_values` | 2h | |
+| 2.3 | Define Drizzle schema: `employment_history`, `custom_field_definitions`, `custom_field_values` | 2h | **DONE** — Issue #74. `hr_employment_history` with change_type enum, UUID FKs to job_titles/departments/locations, org_id multi-tenancy. `hr_custom_field_definitions` + `hr_custom_field_values` with org_id, typed value columns, polymorphic entity references. |
 | 2.4 | Generate + apply migration 002 | 1h | Verify FK ordering |
 | 2.5 | Seed data: sample divisions, departments, locations | 1h | Realistic Barbados data |
 | 2.6 | Seed data: 20–30 sample employees with varied statuses | 2h | Test data across departments |
