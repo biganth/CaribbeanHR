@@ -1,7 +1,7 @@
 "use server";
 
 import { createAction } from "@/lib/actions";
-import { db, employees } from "@poultry-pro/db";
+import { db, employees, departments, jobTitles } from "@poultry-pro/db";
 import { eq, and, or, ilike, isNull, asc, desc, sql } from "drizzle-orm";
 import { listEmployeesSchema } from "../schemas/employee";
 
@@ -54,11 +54,28 @@ export const listEmployees = createAction(
     const sortColumn = employees[sortBy] ?? employees.lastName;
     const orderFn = sortOrder === "desc" ? desc : asc;
 
-    // Fetch data + total count in parallel
+    // Fetch data with joined department/job title names + total count in parallel
     const [data, [countResult]] = await Promise.all([
       db
-        .select()
+        .select({
+          id: employees.id,
+          firstName: employees.firstName,
+          lastName: employees.lastName,
+          preferredName: employees.preferredName,
+          workEmail: employees.workEmail,
+          employeeNumber: employees.employeeNumber,
+          hireDate: employees.hireDate,
+          employmentStatus: employees.employmentStatus,
+          employmentType: employees.employmentType,
+          profilePhotoUrl: employees.profilePhotoUrl,
+          departmentId: employees.departmentId,
+          jobTitleId: employees.jobTitleId,
+          departmentName: departments.name,
+          jobTitleName: jobTitles.title,
+        })
         .from(employees)
+        .leftJoin(departments, eq(employees.departmentId, departments.id))
+        .leftJoin(jobTitles, eq(employees.jobTitleId, jobTitles.id))
         .where(where)
         .orderBy(orderFn(sortColumn))
         .limit(limit)

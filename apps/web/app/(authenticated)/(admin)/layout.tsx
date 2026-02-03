@@ -1,0 +1,115 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Users,
+  Building2,
+  Briefcase,
+  Clock,
+  UserPlus,
+  FolderOpen,
+  FileText,
+  Settings,
+  BarChart3,
+  Bird,
+} from "lucide-react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarInset,
+  SidebarTrigger,
+  SidebarFooter,
+} from "@/components/ui/sidebar";
+
+const hrMenuItems = [
+  { href: "/dashboard", title: "Dashboard", icon: BarChart3 },
+  { href: "/employees", title: "Employees", icon: Users },
+  { href: "/departments", title: "Departments", icon: Building2 },
+  { href: "/job-titles", title: "Job Titles", icon: Briefcase },
+  { href: "/time-off", title: "Time Off", icon: Clock },
+  { href: "/onboarding", title: "Onboarding", icon: UserPlus },
+  { href: "/documents", title: "Documents", icon: FolderOpen },
+  { href: "/reports", title: "Reports", icon: FileText },
+];
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2 px-4 py-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Bird className="h-4 w-4" />
+            </div>
+            <div className="grid flex-1 text-left text-sm leading-tight">
+              <span className="truncate font-semibold">Poultry Pro</span>
+              <span className="truncate text-xs text-muted-foreground">
+                Human Resources
+              </span>
+            </div>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>HR Module</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {hrMenuItems.map((item) => (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={pathname === item.href}
+                    >
+                      <Link href={item.href}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/settings"}
+              >
+                <Link href="/settings">
+                  <Settings className="h-4 w-4" />
+                  <span>Settings</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset className="flex flex-col min-w-0">
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
+          <SidebarTrigger className="-ml-1" />
+        </header>
+        <main className="flex-1 p-4 md:p-6 lg:p-8 min-w-0 overflow-x-auto">
+          {children}
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}

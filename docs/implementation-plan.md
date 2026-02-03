@@ -298,7 +298,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 2.7 | Build Server Actions: employee CRUD | 4h | **DONE** — Issue #22. Feature-based: `apps/web/features/employees/actions/`. 5 actions (create, get, update, delete, list) + Zod schemas. `withAuth` extended with `orgId`. |
 | 2.8 | Build Server Actions: department CRUD | 2h | **DONE** — Issue #23. 6 actions (create, get, update, delete, list, getDepartmentTree) with hierarchy support (recursive CTE), soft delete with child/employee checks. 24 tests. |
 | 2.9 | Build Server Actions: org settings | 2h | **DONE** — Issue #24. 4 actions (getOrganization, updateOrganization, getSettings, updateSettings) in `apps/web/features/organization/actions/`. Split data model: discrete columns for profile, JSONB for settings. Caribbean defaults. 22 tests. |
-| 2.10 | Employee list page — server component with search/filter/sort | 5h | Pagination, department/status/location filters, responsive table |
+| 2.10 | Employee list page — server component with search/filter/sort | 5h | **DONE** — Issue #27. Server component at `(admin)/employees/page.tsx` with `(admin)` layout + sidebar. Server-side pagination via URL search params, department/status/type filters, debounced search. `listEmployees` action extended with department/job title joins. |
 | 2.11 | Employee detail page — tabbed view (personal, job, compensation, history) | 5h | Read-only for regular view |
 | 2.12 | Employee create form — multi-step wizard | 5h | Personal info → Job info → Compensation → Emergency contact → Review |
 | 2.13 | Employee edit — inline editing or edit mode on detail page | 4h | Field-level permissions (e.g., only HR can edit salary) |
