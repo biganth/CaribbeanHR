@@ -2,3 +2,4 @@
 export * from "./organizations";
 export * from "./departments";
 export * from "./job-titles";
+export * from "./employee-addresses";
