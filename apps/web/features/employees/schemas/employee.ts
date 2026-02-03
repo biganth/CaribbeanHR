@@ -87,8 +87,9 @@ export const createEmployeeSchema = z.object({
   // Optional job
   jobTitleId: optionalUuid,
   departmentId: optionalUuid,
+  divisionId: optionalUuid,
+  locationId: optionalUuid,
   reportsTo: optionalUuid,
-  location: z.string().max(255).nullish(),
 
   // Optional compensation
   salaryAmount: z.string().regex(/^\d+(\.\d{1,2})?$/).nullish(),
@@ -158,6 +159,8 @@ export const listEmployeesSchema = z.object({
 
   // Filters
   departmentId: optionalUuid,
+  divisionId: optionalUuid,
+  locationId: optionalUuid,
   employmentStatus: z.enum(employmentStatusValues).nullish(),
   employmentType: z.enum(employmentTypeValues).nullish(),
 

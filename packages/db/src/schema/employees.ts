@@ -13,6 +13,8 @@ import {
 import { relations } from "drizzle-orm";
 import { organizations } from "./organizations";
 import { departments } from "./departments";
+import { divisions } from "./divisions";
+import { locations } from "./locations";
 import { jobTitles } from "./job-titles";
 
 // Enums
@@ -102,8 +104,9 @@ export const employees = pgTable(
     // Job
     jobTitleId: uuid("job_title_id").references(() => jobTitles.id),
     departmentId: uuid("department_id").references(() => departments.id),
+    divisionId: uuid("division_id").references(() => divisions.id),
+    locationId: uuid("location_id").references(() => locations.id),
     reportsTo: uuid("reports_to"),
-    location: varchar("location", { length: 255 }),
 
     // Compensation
     salaryAmount: decimal("salary_amount", { precision: 12, scale: 2 }),
@@ -146,6 +149,8 @@ export const employees = pgTable(
   (table) => [
     index("hr_employees_org_id_idx").on(table.orgId),
     index("hr_employees_department_id_idx").on(table.departmentId),
+    index("hr_employees_division_id_idx").on(table.divisionId),
+    index("hr_employees_location_id_idx").on(table.locationId),
     index("hr_employees_reports_to_idx").on(table.reportsTo),
     index("hr_employees_employment_status_idx").on(table.employmentStatus),
     index("hr_employees_employee_number_idx").on(table.employeeNumber),
@@ -170,6 +175,14 @@ export const employeesRelations = relations(employees, ({ one, many }) => ({
   department: one(departments, {
     fields: [employees.departmentId],
     references: [departments.id],
+  }),
+  division: one(divisions, {
+    fields: [employees.divisionId],
+    references: [divisions.id],
+  }),
+  location: one(locations, {
+    fields: [employees.locationId],
+    references: [locations.id],
   }),
   jobTitle: one(jobTitles, {
     fields: [employees.jobTitleId],

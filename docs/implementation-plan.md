@@ -289,7 +289,7 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 
 | # | Task | Effort | Notes |
 |---|------|--------|-------|
-| 2.1 | Define Drizzle schema: `divisions`, `departments`, `locations` | 2h | Include self-referential FK for department hierarchy |
+| 2.1 | Define Drizzle schema: `divisions`, `departments`, `locations` | 2h | **DONE** — Issue #73. `hr_divisions` + `hr_locations` tables with org_id multi-tenancy, Barbados defaults. Employee `location` varchar replaced with `locationId`/`divisionId` FKs. `hr_departments` already existed. |
 | 2.2 | Define Drizzle schema: `employees` (full 40+ field spec) | 3h | All Barbados-specific fields, proper constraints |
 | 2.3 | Define Drizzle schema: `employment_history`, `custom_field_definitions`, `custom_field_values` | 2h | |
 | 2.4 | Generate + apply migration 002 | 1h | Verify FK ordering |
