@@ -210,6 +210,9 @@ importers:
       '@poultry-pro/db':
         specifier: workspace:*
         version: link:../db
+      '@poultry-pro/types':
+        specifier: workspace:*
+        version: link:../types
       '@supabase/ssr':
         specifier: ^0.5.0
         version: 0.5.2(@supabase/supabase-js@2.94.0)
