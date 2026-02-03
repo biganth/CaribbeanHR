@@ -1,4 +1,2 @@
-// Schema barrel export
-// Individual table schemas will be added here as they are created
-// e.g., export * from "./organizations";
-// e.g., export * from "./employees";
+// Schema barrel export — all table definitions and relations
+export * from "./departments";
