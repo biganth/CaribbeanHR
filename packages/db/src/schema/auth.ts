@@ -24,8 +24,8 @@ export const roleEnum = pgEnum("role", [
 ]);
 
 export const permissionModuleEnum = pgEnum("permission_module", [
-  "employees",
-  "departments",
+  "hr_employees",
+  "hr_departments",
   "time_off",
   "onboarding",
   "documents",

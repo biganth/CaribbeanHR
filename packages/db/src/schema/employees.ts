@@ -66,7 +66,7 @@ export const payTypeEnum = pgEnum("pay_type", [
 
 // Employees table
 export const employees = pgTable(
-  "employees",
+  "hr_employees",
   {
     id: uuid("id").defaultRandom().primaryKey(),
 
@@ -144,16 +144,16 @@ export const employees = pgTable(
     updatedBy: uuid("updated_by"),
   },
   (table) => [
-    index("employees_org_id_idx").on(table.orgId),
-    index("employees_department_id_idx").on(table.departmentId),
-    index("employees_reports_to_idx").on(table.reportsTo),
-    index("employees_employment_status_idx").on(table.employmentStatus),
-    index("employees_employee_number_idx").on(table.employeeNumber),
-    unique("employees_org_id_work_email_unique").on(
+    index("hr_employees_org_id_idx").on(table.orgId),
+    index("hr_employees_department_id_idx").on(table.departmentId),
+    index("hr_employees_reports_to_idx").on(table.reportsTo),
+    index("hr_employees_employment_status_idx").on(table.employmentStatus),
+    index("hr_employees_employee_number_idx").on(table.employeeNumber),
+    unique("hr_employees_org_id_work_email_unique").on(
       table.orgId,
       table.workEmail,
     ),
-    unique("employees_org_id_employee_number_unique").on(
+    unique("hr_employees_org_id_employee_number_unique").on(
       table.orgId,
       table.employeeNumber,
     ),

@@ -18,7 +18,7 @@ export const addressTypeEnum = pgEnum("address_type", [
 ]);
 
 export const employeeAddresses = pgTable(
-  "employee_addresses",
+  "hr_employee_addresses",
   {
     id: uuid("id").defaultRandom().primaryKey(),
     orgId: uuid("org_id")
@@ -45,7 +45,7 @@ export const employeeAddresses = pgTable(
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (table) => [
-    index("employee_addresses_org_id_idx").on(table.orgId),
-    index("employee_addresses_employee_id_idx").on(table.employeeId),
+    index("hr_employee_addresses_org_id_idx").on(table.orgId),
+    index("hr_employee_addresses_employee_id_idx").on(table.employeeId),
   ],
 );

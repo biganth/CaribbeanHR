@@ -11,7 +11,7 @@ import {
 import { relations } from "drizzle-orm";
 
 export const departments = pgTable(
-  "departments",
+  "hr_departments",
   {
     id: uuid("id").defaultRandom().primaryKey(),
     // FK to organizations table — constraint will be added when organizations schema is created
@@ -34,9 +34,9 @@ export const departments = pgTable(
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (table) => [
-    index("departments_org_id_idx").on(table.orgId),
-    index("departments_parent_id_idx").on(table.parentId),
-    unique("departments_org_id_code_unique").on(table.orgId, table.code),
+    index("hr_departments_org_id_idx").on(table.orgId),
+    index("hr_departments_parent_id_idx").on(table.parentId),
+    unique("hr_departments_org_id_code_unique").on(table.orgId, table.code),
   ],
 );
 

@@ -13,7 +13,7 @@ import { organizations } from "./organizations";
 import { departments } from "./departments";
 
 export const jobTitles = pgTable(
-  "job_titles",
+  "hr_job_titles",
   {
     id: uuid("id").defaultRandom().primaryKey(),
     orgId: uuid("org_id")
@@ -37,8 +37,8 @@ export const jobTitles = pgTable(
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (table) => [
-    index("job_titles_org_id_idx").on(table.orgId),
-    index("job_titles_department_id_idx").on(table.departmentId),
+    index("hr_job_titles_org_id_idx").on(table.orgId),
+    index("hr_job_titles_department_id_idx").on(table.departmentId),
   ],
 );
 
