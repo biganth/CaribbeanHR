@@ -1,24 +1,13 @@
 "use server";
 
-import { withAuth } from "@poultry-pro/auth";
+import { createAction } from "@/lib/actions";
 import { db, employees } from "@poultry-pro/db";
 import { eq, and, or, ilike, isNull, asc, desc, sql } from "drizzle-orm";
-import {
+import { listEmployeesSchema } from "../schemas/employee";
+
+export const listEmployees = createAction(
   listEmployeesSchema,
-  type ListEmployeesInput,
-} from "../schemas/employee";
-
-export const listEmployees = withAuth(
-  async (input: ListEmployeesInput, ctx) => {
-    const parsed = listEmployeesSchema.safeParse(input);
-    if (!parsed.success) {
-      const fieldErrors = parsed.error.flatten().fieldErrors;
-      const err = new Error("Validation failed");
-      (err as Error & { fieldErrors: Record<string, string[]> }).fieldErrors =
-        fieldErrors as Record<string, string[]>;
-      throw err;
-    }
-
+  async (input, ctx) => {
     const {
       limit,
       offset,
@@ -28,7 +17,7 @@ export const listEmployees = withAuth(
       employmentType,
       sortBy,
       sortOrder,
-    } = parsed.data;
+    } = input;
 
     // Build WHERE conditions
     const conditions = [

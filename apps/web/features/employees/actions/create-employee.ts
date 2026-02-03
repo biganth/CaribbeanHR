@@ -1,27 +1,13 @@
 "use server";
 
-import { withAuth } from "@poultry-pro/auth";
+import { createAction } from "@/lib/actions";
 import { db, employees } from "@poultry-pro/db";
 import { eq, and } from "drizzle-orm";
-import {
+import { createEmployeeSchema } from "../schemas/employee";
+
+export const createEmployee = createAction(
   createEmployeeSchema,
-  type CreateEmployeeInput,
-} from "../schemas/employee";
-
-export const createEmployee = withAuth(
-  async (input: CreateEmployeeInput, ctx) => {
-    const parsed = createEmployeeSchema.safeParse(input);
-    if (!parsed.success) {
-      // Throw with a structured message the wrapper will catch
-      const fieldErrors = parsed.error.flatten().fieldErrors;
-      const err = new Error("Validation failed");
-      (err as Error & { fieldErrors: Record<string, string[]> }).fieldErrors =
-        fieldErrors as Record<string, string[]>;
-      throw err;
-    }
-
-    const data = parsed.data;
-
+  async (input, ctx) => {
     // Check for duplicate work email within the org
     const [existing] = await db
       .select({ id: employees.id })
@@ -29,7 +15,7 @@ export const createEmployee = withAuth(
       .where(
         and(
           eq(employees.orgId, ctx.orgId),
-          eq(employees.workEmail, data.workEmail),
+          eq(employees.workEmail, input.workEmail),
         ),
       )
       .limit(1);
@@ -45,7 +31,7 @@ export const createEmployee = withAuth(
       .where(
         and(
           eq(employees.orgId, ctx.orgId),
-          eq(employees.employeeNumber, data.employeeNumber),
+          eq(employees.employeeNumber, input.employeeNumber),
         ),
       )
       .limit(1);
@@ -57,7 +43,7 @@ export const createEmployee = withAuth(
     const [employee] = await db
       .insert(employees)
       .values({
-        ...data,
+        ...input,
         orgId: ctx.orgId,
         createdBy: ctx.userId,
         updatedBy: ctx.userId,

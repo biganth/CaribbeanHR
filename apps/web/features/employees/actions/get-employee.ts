@@ -1,26 +1,22 @@
 "use server";
 
-import { withAuth } from "@poultry-pro/auth";
-import { db, employees, profiles, userRoles } from "@poultry-pro/db";
+import { createAction } from "@/lib/actions";
+import { db, employees, userRoles } from "@poultry-pro/db";
 import { eq, and, isNull } from "drizzle-orm";
-import { getEmployeeSchema, type GetEmployeeInput } from "../schemas/employee";
+import { getEmployeeSchema } from "../schemas/employee";
 
 /** Roles that can view salary information */
 const SALARY_VISIBLE_ROLES = ["super_admin", "admin", "hr_manager"] as const;
 
-export const getEmployee = withAuth(
-  async (input: GetEmployeeInput, ctx) => {
-    const parsed = getEmployeeSchema.safeParse(input);
-    if (!parsed.success) {
-      throw new Error("Invalid employee ID");
-    }
-
+export const getEmployee = createAction(
+  getEmployeeSchema,
+  async (input, ctx) => {
     const [employee] = await db
       .select()
       .from(employees)
       .where(
         and(
-          eq(employees.id, parsed.data.id),
+          eq(employees.id, input.id),
           eq(employees.orgId, ctx.orgId),
           isNull(employees.deletedAt),
         ),

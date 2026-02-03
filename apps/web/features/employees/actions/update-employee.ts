@@ -1,12 +1,9 @@
 "use server";
 
-import { withAuth } from "@poultry-pro/auth";
+import { createAction } from "@/lib/actions";
 import { db, employees } from "@poultry-pro/db";
 import { eq, and, isNull } from "drizzle-orm";
-import {
-  updateEmployeeSchema,
-  type UpdateEmployeeInput,
-} from "../schemas/employee";
+import { updateEmployeeSchema } from "../schemas/employee";
 
 /** Fields whose changes should be tracked in employment_history (future). */
 const TRACKED_FIELDS = [
@@ -18,18 +15,10 @@ const TRACKED_FIELDS = [
   "reportsTo",
 ] as const;
 
-export const updateEmployee = withAuth(
-  async (input: UpdateEmployeeInput, ctx) => {
-    const parsed = updateEmployeeSchema.safeParse(input);
-    if (!parsed.success) {
-      const fieldErrors = parsed.error.flatten().fieldErrors;
-      const err = new Error("Validation failed");
-      (err as Error & { fieldErrors: Record<string, string[]> }).fieldErrors =
-        fieldErrors as Record<string, string[]>;
-      throw err;
-    }
-
-    const { id, ...updates } = parsed.data;
+export const updateEmployee = createAction(
+  updateEmployeeSchema,
+  async (input, ctx) => {
+    const { id, ...updates } = input;
 
     // Fetch current record to detect changes
     const [current] = await db
