@@ -517,8 +517,8 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 
 | # | Task | Effort | Notes |
 |---|------|--------|-------|
-| 5.1 | Define Drizzle schema: all 8 self-service tables | 3h | |
-| 5.2 | Generate + apply migration 005 | 1h | |
+| 5.1 | Define Drizzle schema: all 8 self-service tables | 3h | **DONE** — Issue #90. 6 new schema files + expanded notifications.ts. Tables: `hr_self_service_actions`, `hr_profile_change_requests`, `hr_notification_preferences`, `hr_announcements`, `hr_announcement_acknowledgments`, `hr_directory_privacy`, `hr_company_resources`. Expanded `hr_notifications` with priority, archive, delivery tracking, 9 new notification types. |
+| 5.2 | Generate + apply migration 005 | 1h | **DONE** — Issue #90. Migration `0003_tranquil_lady_deathstrike.sql`: 9 enums, 7 tables, ALTER notifications. |
 | 5.3 | Build service: `notifications.ts` — create, mark read, preferences | 3h | |
 | 5.4 | Build service: `profile-changes.ts` — request, approve, deny | 2h | |
 | 5.5 | Build service: `directory.ts` — search with privacy filtering | 2h | Port `get_employee_directory()` to Drizzle query |

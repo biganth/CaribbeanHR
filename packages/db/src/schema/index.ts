@@ -25,3 +25,11 @@ export * from "./notifications";
 // Stage 4: Onboarding
 export * from "./onboarding-templates";
 export * from "./onboarding-sessions";
+
+// Stage 5: Self-Service Portal
+export * from "./self-service-actions";
+export * from "./profile-change-requests";
+export * from "./notification-preferences";
+export * from "./announcements";
+export * from "./directory-privacy";
+export * from "./company-resources";
