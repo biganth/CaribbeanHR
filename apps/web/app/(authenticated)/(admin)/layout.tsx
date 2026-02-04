@@ -140,6 +140,17 @@ export default function AdminLayout({
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/settings/document-categories"}
+              >
+                <Link href="/settings/document-categories">
+                  <FolderOpen className="h-4 w-4" />
+                  <span>Doc Categories</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
