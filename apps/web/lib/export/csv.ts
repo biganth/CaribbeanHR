@@ -11,7 +11,7 @@ interface CsvColumn<T> {
   accessor: (row: T) => string | number | null | undefined;
 }
 
-function escapeCsvField(value: string): string {
+export function escapeCsvField(value: string): string {
   if (value.includes(",") || value.includes('"') || value.includes("\n")) {
     return `"${value.replace(/"/g, '""')}"`;
   }
