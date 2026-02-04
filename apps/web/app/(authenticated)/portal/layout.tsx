@@ -9,7 +9,7 @@ import {
   Users,
   Megaphone,
   BookOpen,
-  Settings,
+  Shield,
   Bird,
 } from "lucide-react";
 
@@ -89,19 +89,35 @@ export default function PortalLayout({
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith("/portal/settings")}
-              >
-                <Link href="/portal/settings/notifications">
-                  <Settings className="h-4 w-4" />
-                  <span>Settings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+          <SidebarGroup>
+            <SidebarGroupLabel>Settings</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === "/portal/settings/notifications"}
+                  >
+                    <Link href="/portal/settings/notifications">
+                      <Bell className="h-4 w-4" />
+                      <span>Notifications</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === "/portal/settings/privacy"}
+                  >
+                    <Link href="/portal/settings/privacy">
+                      <Shield className="h-4 w-4" />
+                      <span>Privacy</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="flex flex-col min-w-0">
