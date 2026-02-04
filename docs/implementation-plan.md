@@ -486,9 +486,9 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 
 ---
 
-## Stage 5: Self-Service Portal
+## Stage 5: Self-Service Portal ✅ COMPLETE
 
-**Duration:** 1.5–2 weeks
+**Duration:** 1.5–2 weeks | **Status:** Completed
 **Dependencies:** Stages 1-3 (auth, employees, time-off). Stage 4 partial (onboarding view)
 
 ### Objectives
@@ -531,8 +531,8 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 5.12 | Employee directory — searchable, filterable list with cards | 4h | **DONE** — Issue #93. `EmployeeDirectory` client component at `/portal/directory` with card grid layout (responsive 1-4 columns), search by name/email/job title, department + location filter dropdowns, expandable cards (click to show location, manager, mobile, personal contact, birthday, anniversary — all privacy-controlled). Privacy settings page at `/portal/settings/privacy` with toggle switches. Portal sidebar updated with Settings group (Notifications + Privacy). |
 | 5.13 | Announcements feed — list with pinned, acknowledgment buttons | 3h | **DONE** — Issue #94. `AnnouncementsFeed` component at `/portal/announcements` with pinned items at top, priority badges (color-coded), acknowledge button for required announcements, read/unread filter, pagination. `LatestAnnouncementsWidget` dashboard component exported for #96. |
 | 5.14 | Announcements admin — create, target, publish, track acknowledgments | 3h | **DONE** — Issue #94. `AnnouncementsAdmin` table at `/announcements` with search, status filter, publish/archive/delete with confirmation dialogs. `AnnouncementForm` at `/announcements/new` and `/announcements/[id]/edit` with markdown textarea + preview, badge-based multi-select targeting (departments/locations/employees), priority/scheduling/acknowledgment settings. `AcknowledgmentStats` at `/announcements/[id]/stats` with summary cards, progress bar, detailed acknowledgment list. Admin sidebar updated with Megaphone icon. |
-| 5.15 | Company resources page — categorized links and documents | 2h | |
-| 5.16 | Resources admin — CRUD for company resources | 2h | |
+| 5.15 | Company resources page — categorized links and documents | 2h | **DONE** — Issue #95. `ResourcesGrid` component at `/portal/resources` with category filter, responsive grid (2-3 columns), featured resources with star badge, category-colored icons, external link buttons. 7 categories (policy, benefit, form, training, tool, contact, other) with color coding. Visibility filtering respects department/role settings. |
+| 5.16 | Resources admin — CRUD for company resources | 2h | **DONE** — Issue #95. `ResourcesAdmin` table at `/resources` with search, category/status filters, pagination (50/page). Create/edit forms at `/resources/new` and `/resources/[id]/edit` with two-column layout: details (title, description, URL, category, icon) + display/visibility settings (order, featured, active, department/role targeting). Delete with confirmation dialog. Admin sidebar updated with BookOpen icon. |
 | 5.17 | Birthday/anniversary widgets on dashboard | 2h | **DONE** — Issue #96. `getUpcomingCelebrations` action queries employees by `EXTRACT(MONTH FROM date_of_birth)` and `EXTRACT(MONTH FROM hire_date)`, LEFT JOINs `directory_privacy` for show_birthday/show_work_anniversary filtering. Anniversary widget shows years of service. Both sorted by day of month. |
 | 5.18 | Seed: sample announcements, resources | 1h | **DONE** — Issue #97. 5 announcements (welcome, leave policy, holidays, benefits enrollment, IT maintenance draft), 10 company resources (3 policies, 1 benefit, 2 forms, 2 tools, 1 training, 1 contact), directory privacy defaults for all 25 seed employees. |
 | 5.19 | RLS safety-net policies for notifications, self-service tables | 1h | **DONE** — Issue #97. Migration `0005_rls_stage5_self_service.sql`: tenant isolation on all 8 Stage 5 tables. Notifications + notification_preferences enforce own-record access via `auth.uid()`. Immutable tables (self_service_actions, announcement_acknowledgments) have no UPDATE/DELETE policies. Fine-grained role checks (HR vs employee) handled in TypeScript layer per ADR-003. |
