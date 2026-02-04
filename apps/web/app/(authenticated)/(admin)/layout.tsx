@@ -20,6 +20,7 @@ import {
   Network,
   Bell,
   Megaphone,
+  BookOpen,
 } from "lucide-react";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import {
@@ -49,6 +50,7 @@ const hrMenuItems = [
   { href: "/time-off", title: "Time Off", icon: Clock },
   { href: "/onboarding", title: "Onboarding", icon: UserPlus },
   { href: "/announcements", title: "Announcements", icon: Megaphone },
+  { href: "/resources", title: "Resources", icon: BookOpen },
   { href: "/change-requests", title: "Change Requests", icon: ClipboardCheck },
   { href: "/documents", title: "Documents", icon: FolderOpen },
   { href: "/reports", title: "Reports", icon: FileText },
