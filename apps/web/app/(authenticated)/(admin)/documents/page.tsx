@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Plus, FileText } from "lucide-react";
+import { Plus, FileText, PenTool } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -100,6 +100,12 @@ export default async function DocumentsPage({
           </p>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/documents/signatures">
+              <PenTool className="mr-2 h-4 w-4" />
+              E-Signatures
+            </Link>
+          </Button>
           <Button variant="outline" asChild>
             <Link href="/documents/templates">
               <FileText className="mr-2 h-4 w-4" />

@@ -21,6 +21,7 @@ import {
   Bell,
   Megaphone,
   BookOpen,
+  PenTool,
 } from "lucide-react";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import {
@@ -53,6 +54,7 @@ const hrMenuItems = [
   { href: "/resources", title: "Resources", icon: BookOpen },
   { href: "/change-requests", title: "Change Requests", icon: ClipboardCheck },
   { href: "/documents", title: "Documents", icon: FolderOpen },
+  { href: "/documents/signatures", title: "E-Signatures", icon: PenTool },
   { href: "/reports", title: "Reports", icon: FileText },
 ];
 
@@ -91,7 +93,10 @@ export default function AdminLayout({
                       isActive={
                         item.href === "/dashboard"
                           ? pathname === item.href
-                          : pathname.startsWith(item.href)
+                          : item.href === "/documents"
+                            ? pathname.startsWith("/documents") &&
+                              !pathname.startsWith("/documents/signatures")
+                            : pathname.startsWith(item.href)
                       }
                     >
                       <Link href={item.href}>

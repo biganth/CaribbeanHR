@@ -29,6 +29,10 @@ export const notificationTypeValues = [
   "system",
   "reminder",
   "general",
+  // Signatures (Stage 6.5)
+  "signature_requested",
+  "signature_completed",
+  "signature_declined",
 ] as const;
 
 export const notificationPriorityValues = [
