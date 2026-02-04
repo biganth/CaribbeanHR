@@ -6,11 +6,13 @@ import { createAdminClient } from "@poultry-pro/auth";
 import {
   db,
   documents,
+  documentAccess,
   documentCategories,
   documentAccessLog,
   employees,
 } from "@poultry-pro/db";
 import { eq, and, desc, asc, sql, ilike, or } from "drizzle-orm";
+import { checkAccess } from "./document-access";
 import type { ActionState } from "@poultry-pro/types";
 import {
   uploadDocumentSchema,
@@ -152,6 +154,9 @@ export async function uploadDocument(
 export const listDocuments = createAction(
   listDocumentsSchema,
   async (input, ctx) => {
+    const BYPASS_ROLES = ["super_admin", "admin", "hr_manager"];
+    const isBypassRole = BYPASS_ROLES.includes(ctx.role);
+
     const conditions = [
       eq(documents.orgId, ctx.orgId),
       eq(documents.isLatestVersion, true),
@@ -187,6 +192,79 @@ export const listDocuments = createAction(
           sql`,`,
         )}]::text[]`,
       );
+    }
+
+    // Access control filtering for non-bypass roles
+    if (!isBypassRole) {
+      // Look up employee's department
+      let employeeDepartmentId: string | null = null;
+      if (ctx.employeeId) {
+        const [emp] = await db
+          .select({ departmentId: employees.departmentId })
+          .from(employees)
+          .where(
+            and(
+              eq(employees.id, ctx.employeeId),
+              eq(employees.orgId, ctx.orgId),
+            ),
+          )
+          .limit(1);
+        employeeDepartmentId = emp?.departmentId ?? null;
+      }
+
+      // Build access condition: user can see a document if:
+      // 1. They own it
+      // 2. They have a document-level grant (by employee, department, or role)
+      // 3. The category visibility allows it
+      const accessConditions: ReturnType<typeof sql>[] = [];
+
+      // Owner check
+      if (ctx.employeeId) {
+        accessConditions.push(
+          sql`${documents.ownerEmployeeId} = ${ctx.employeeId}`,
+        );
+      }
+
+      // Document-level grant exists (subquery)
+      const grantMatchParts: ReturnType<typeof sql>[] = [];
+      if (ctx.employeeId) {
+        grantMatchParts.push(
+          sql`(${documentAccess.granteeType} = 'employee' AND ${documentAccess.granteeEmployeeId} = ${ctx.employeeId})`,
+        );
+      }
+      if (employeeDepartmentId) {
+        grantMatchParts.push(
+          sql`(${documentAccess.granteeType} = 'department' AND ${documentAccess.granteeDepartmentId} = ${employeeDepartmentId})`,
+        );
+      }
+      grantMatchParts.push(
+        sql`(${documentAccess.granteeType} = 'role' AND ${documentAccess.granteeRole} = ${ctx.role})`,
+      );
+
+      accessConditions.push(
+        sql`EXISTS (
+          SELECT 1 FROM hr_document_access da
+          WHERE da.document_id = ${documents.id}
+            AND da.org_id = ${ctx.orgId}
+            AND (da.expires_at IS NULL OR da.expires_at > now())
+            AND (${sql.join(grantMatchParts, sql` OR `)})
+        )`,
+      );
+
+      // Category visibility fallback
+      if (ctx.employeeId) {
+        // all_employees: any employee
+        accessConditions.push(
+          sql`${documentCategories.visibility} = 'all_employees'`,
+        );
+      }
+      if (ctx.role === "manager") {
+        accessConditions.push(
+          sql`${documentCategories.visibility} = 'managers'`,
+        );
+      }
+
+      conditions.push(or(...accessConditions)!);
     }
 
     // Sort
@@ -231,6 +309,10 @@ export const listDocuments = createAction(
       db
         .select({ count: sql<number>`count(*)` })
         .from(documents)
+        .leftJoin(
+          documentCategories,
+          eq(documents.categoryId, documentCategories.id),
+        )
         .where(and(...conditions)),
     ]);
 
@@ -297,6 +379,12 @@ export const getDocument = createAction(
       throw new Error("Document not found");
     }
 
+    // Access control check
+    const hasAccess = await checkAccess(input.id, "view", ctx);
+    if (!hasAccess) {
+      throw new Error("You don't have access to this document");
+    }
+
     return document;
   },
   { permission: "hr_employees.read" },
@@ -321,6 +409,12 @@ export const updateDocument = createAction(
 
     if (!existing) {
       throw new Error("Document not found");
+    }
+
+    // Access control: require "edit" level
+    const hasAccess = await checkAccess(id, "edit", ctx);
+    if (!hasAccess) {
+      throw new Error("You don't have permission to edit this document");
     }
 
     const setValues: Record<string, unknown> = {
@@ -379,6 +473,12 @@ export const archiveDocument = createAction(
       throw new Error("Document is already archived");
     }
 
+    // Access control: require "manage" level to archive
+    const hasAccess = await checkAccess(input.id, "manage", ctx);
+    if (!hasAccess) {
+      throw new Error("You don't have permission to archive this document");
+    }
+
     const [updated] = await db
       .update(documents)
       .set({ status: "archived", updatedBy: ctx.userId })
@@ -416,6 +516,12 @@ export const restoreDocument = createAction(
       throw new Error("Only archived documents can be restored");
     }
 
+    // Access control: require "manage" level to restore
+    const hasAccess = await checkAccess(input.id, "manage", ctx);
+    if (!hasAccess) {
+      throw new Error("You don't have permission to restore this document");
+    }
+
     const [updated] = await db
       .update(documents)
       .set({ status: "active", updatedBy: ctx.userId })
@@ -451,6 +557,12 @@ export const deleteDocument = createAction(
 
     if (existing.status !== "draft") {
       throw new Error("Only draft documents can be deleted");
+    }
+
+    // Access control: require "manage" level to delete
+    const hasAccess = await checkAccess(input.id, "manage", ctx);
+    if (!hasAccess) {
+      throw new Error("You don't have permission to delete this document");
     }
 
     // Delete from storage
@@ -522,6 +634,12 @@ const createNewVersionInner = withAuth<FormData, Record<string, unknown>>(
 
     if (!parent) {
       throw new Error("Parent document not found or is not the latest version");
+    }
+
+    // Access control: require "edit" level to create a new version
+    const hasAccess = await checkAccess(input.parentDocumentId, "edit", ctx);
+    if (!hasAccess) {
+      throw new Error("You don't have permission to create a new version of this document");
     }
 
     const storagePath = buildStoragePath(ctx.orgId, input.fileName);
@@ -612,6 +730,12 @@ export const getDocumentDownloadUrl = createAction(
       throw new Error("Document not found");
     }
 
+    // Access control: require "download" level
+    const hasAccess = await checkAccess(input.id, "download", ctx);
+    if (!hasAccess) {
+      throw new Error("You don't have permission to download this document");
+    }
+
     const supabase = createAdminClient();
 
     const { data, error } = await supabase.storage
@@ -663,6 +787,12 @@ export const getDocumentVersions = createAction(
 
     if (!doc) {
       throw new Error("Document not found");
+    }
+
+    // Access control: require "view" level
+    const hasAccess = await checkAccess(input.documentId, "view", ctx);
+    if (!hasAccess) {
+      throw new Error("You don't have access to this document");
     }
 
     // Walk up to find the root document ID
@@ -747,6 +877,12 @@ export const logDocumentView = createAction(
 
     if (!doc) {
       throw new Error("Document not found");
+    }
+
+    // Access control: require "view" level
+    const hasAccess = await checkAccess(input.id, "view", ctx);
+    if (!hasAccess) {
+      throw new Error("You don't have access to this document");
     }
 
     await db.insert(documentAccessLog).values({
