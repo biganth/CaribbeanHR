@@ -19,6 +19,7 @@ import {
   SlidersHorizontal,
   Network,
   Bell,
+  Megaphone,
 } from "lucide-react";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import {
@@ -47,6 +48,7 @@ const hrMenuItems = [
   { href: "/job-titles", title: "Job Titles", icon: Briefcase },
   { href: "/time-off", title: "Time Off", icon: Clock },
   { href: "/onboarding", title: "Onboarding", icon: UserPlus },
+  { href: "/announcements", title: "Announcements", icon: Megaphone },
   { href: "/change-requests", title: "Change Requests", icon: ClipboardCheck },
   { href: "/documents", title: "Documents", icon: FolderOpen },
   { href: "/reports", title: "Reports", icon: FileText },
