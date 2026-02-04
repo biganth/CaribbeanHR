@@ -17,8 +17,9 @@ import {
   Bird,
   SlidersHorizontal,
   Network,
+  Bell,
 } from "lucide-react";
-import { NotificationBell } from "@/features/onboarding/components/notification-bell";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import {
   Sidebar,
   SidebarContent,
@@ -119,6 +120,17 @@ export default function AdminLayout({
                 <Link href="/settings/custom-fields">
                   <SlidersHorizontal className="h-4 w-4" />
                   <span>Custom Fields</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === "/settings/notifications"}
+              >
+                <Link href="/settings/notifications">
+                  <Bell className="h-4 w-4" />
+                  <span>Notifications</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
