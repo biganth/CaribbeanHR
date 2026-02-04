@@ -24,7 +24,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Users } from "lucide-react";
+import { Download, Users } from "lucide-react";
+import { exportToCsv } from "@/lib/export/csv";
 
 import { employeeColumns } from "./employee-table-columns";
 import type { EmployeeListRow } from "../types";
@@ -96,8 +97,32 @@ export function EmployeeTable({ data, pagination }: EmployeeTableProps) {
     );
   }
 
+  const handleExportCsv = () => {
+    exportToCsv(
+      data,
+      [
+        { header: "Employee #", accessor: (r) => r.employeeNumber },
+        { header: "First Name", accessor: (r) => r.firstName },
+        { header: "Last Name", accessor: (r) => r.lastName },
+        { header: "Email", accessor: (r) => r.workEmail },
+        { header: "Department", accessor: (r) => r.departmentName },
+        { header: "Job Title", accessor: (r) => r.jobTitleName },
+        { header: "Status", accessor: (r) => r.employmentStatus },
+        { header: "Type", accessor: (r) => r.employmentType },
+        { header: "Hire Date", accessor: (r) => r.hireDate },
+      ],
+      `employees-${new Date().toISOString().split("T")[0]}.csv`,
+    );
+  };
+
   return (
     <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button variant="outline" size="sm" onClick={handleExportCsv}>
+          <Download className="h-4 w-4 mr-2" />
+          Export CSV
+        </Button>
+      </div>
       <div className="rounded-md border">
         <Table>
           <TableHeader>

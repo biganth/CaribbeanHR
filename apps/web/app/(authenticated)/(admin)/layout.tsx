@@ -22,6 +22,7 @@ import {
   Megaphone,
   BookOpen,
   PenTool,
+  Shield,
 } from "lucide-react";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import {
@@ -56,6 +57,7 @@ const hrMenuItems = [
   { href: "/documents", title: "Documents", icon: FolderOpen },
   { href: "/documents/signatures", title: "E-Signatures", icon: PenTool },
   { href: "/reports", title: "Reports", icon: FileText },
+  { href: "/audit-log", title: "Audit Log", icon: Shield },
 ];
 
 export default function AdminLayout({
