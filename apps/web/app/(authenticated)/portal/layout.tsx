@@ -9,6 +9,7 @@ import {
   Users,
   Megaphone,
   BookOpen,
+  FileText,
   Shield,
   Bird,
 } from "lucide-react";
@@ -35,6 +36,7 @@ const portalMenuItems = [
   { href: "/portal/profile", title: "My Profile", icon: User },
   { href: "/portal/notifications", title: "Notifications", icon: Bell },
   { href: "/portal/directory", title: "Directory", icon: Users },
+  { href: "/portal/documents", title: "Documents", icon: FileText },
   { href: "/portal/announcements", title: "Announcements", icon: Megaphone },
   { href: "/portal/resources", title: "Resources", icon: BookOpen },
 ];

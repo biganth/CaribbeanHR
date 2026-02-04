@@ -17,6 +17,7 @@ import {
 import { EmployeeForm } from "./employee-form";
 import { EmploymentHistoryTimeline } from "./employment-history-timeline";
 import { EmployeeCustomFieldsTab } from "@/features/custom-fields/components/employee-custom-fields-tab";
+import { EmployeeDocumentsTab } from "@/features/documents/components/employee-documents-tab";
 import type { EmployeeDetailData, ReferenceData } from "../types";
 
 interface EmployeeDetailProps {
@@ -111,6 +112,7 @@ export function EmployeeDetail({
           <TabsTrigger value="history">History</TabsTrigger>
           <TabsTrigger value="barbados">Barbados Info</TabsTrigger>
           <TabsTrigger value="emergency">Emergency</TabsTrigger>
+          <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="custom-fields">Custom Fields</TabsTrigger>
         </TabsList>
 
@@ -272,6 +274,13 @@ export function EmployeeDetail({
               />
             </dl>
           </div>
+        </TabsContent>
+
+        <TabsContent value="documents" className="mt-6">
+          <EmployeeDocumentsTab
+            employeeId={employee.id}
+            employeeName={`${employee.firstName} ${employee.lastName}`}
+          />
         </TabsContent>
 
         <TabsContent value="custom-fields" className="mt-6">

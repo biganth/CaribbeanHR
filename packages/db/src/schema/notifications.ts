@@ -41,6 +41,10 @@ export const notificationTypeEnum = pgEnum("notification_type", [
   "signature_requested",
   "signature_completed",
   "signature_declined",
+  // Documents (Stage 6.6)
+  "document_acknowledgment_required",
+  "document_expiring_soon",
+  "document_expired",
 ]);
 
 export const notificationPriorityEnum = pgEnum("notification_priority", [

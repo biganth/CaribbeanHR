@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import {
@@ -15,11 +15,14 @@ import {
   Tag,
   Loader2,
   Calendar,
+  CheckCircle2,
+  Users,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import {
   Table,
   TableBody,
@@ -40,6 +43,7 @@ import {
   restoreDocument,
   deleteDocument,
 } from "../actions/documents";
+import { getAcknowledgmentStats, listDocumentAcknowledgments } from "../actions/acknowledgments";
 import { DOCUMENT_STATUS_LABELS } from "../schemas/document";
 
 const statusVariants: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
@@ -73,6 +77,34 @@ export function DocumentDetail({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+
+  // Acknowledgment stats
+  const [ackStats, setAckStats] = useState<{
+    totalGranted: number;
+    totalAcknowledged: number;
+    pending: number;
+    percentage: number;
+  } | null>(null);
+  const [ackRows, setAckRows] = useState<
+    { id: string; firstName: string; lastName: string; employeeNumber: string | null; acknowledgedAt: string | Date; notes: string | null }[]
+  >([]);
+
+  const fetchAckData = useCallback(async () => {
+    const [statsResult, rowsResult] = await Promise.all([
+      getAcknowledgmentStats({ documentId: doc.id }),
+      listDocumentAcknowledgments({ documentId: doc.id, limit: 50, offset: 0 }),
+    ]);
+    if (statsResult.success && statsResult.data) {
+      setAckStats(statsResult.data);
+    }
+    if (rowsResult.success && rowsResult.data) {
+      setAckRows(rowsResult.data.rows);
+    }
+  }, [doc.id]);
+
+  useEffect(() => {
+    fetchAckData();
+  }, [fetchAckData]);
 
   const isPdf = doc.mimeType === "application/pdf";
   const isImage = doc.mimeType?.startsWith("image/");
@@ -423,6 +455,53 @@ export function DocumentDetail({
               </div>
             </CardContent>
           </Card>
+
+          {/* Acknowledgment Stats */}
+          {ackStats && ackStats.totalGranted > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Acknowledgments
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">
+                    {ackStats.totalAcknowledged} of {ackStats.totalGranted}{" "}
+                    acknowledged
+                  </span>
+                  <span className="font-medium">{ackStats.percentage}%</span>
+                </div>
+                <Progress value={ackStats.percentage} className="h-2" />
+                {ackRows.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {ackRows.slice(0, 5).map((row) => (
+                      <div
+                        key={row.id}
+                        className="flex items-center justify-between text-xs"
+                      >
+                        <span>
+                          {row.firstName} {row.lastName}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {format(
+                            new Date(row.acknowledgedAt),
+                            "MMM d, yyyy",
+                          )}
+                        </span>
+                      </div>
+                    ))}
+                    {ackRows.length > 5 && (
+                      <p className="text-xs text-muted-foreground">
+                        +{ackRows.length - 5} more
+                      </p>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>

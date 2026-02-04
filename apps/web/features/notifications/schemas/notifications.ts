@@ -33,6 +33,10 @@ export const notificationTypeValues = [
   "signature_requested",
   "signature_completed",
   "signature_declined",
+  // Documents (Stage 6.6)
+  "document_acknowledgment_required",
+  "document_expiring_soon",
+  "document_expired",
 ] as const;
 
 export const notificationPriorityValues = [
@@ -81,12 +85,20 @@ export const NOTIFICATION_TYPE_CATEGORIES = {
       "profile_update_approved",
       "profile_update_denied",
       "announcement",
-      "document_shared",
     ],
   },
   people: {
     label: "People",
     types: ["birthday", "work_anniversary"],
+  },
+  documents: {
+    label: "Documents",
+    types: [
+      "document_shared",
+      "document_acknowledgment_required",
+      "document_expiring_soon",
+      "document_expired",
+    ],
   },
   general: {
     label: "General",
@@ -117,6 +129,12 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   system: "System",
   reminder: "Reminder",
   general: "Notification",
+  signature_requested: "Signature Requested",
+  signature_completed: "Signature Completed",
+  signature_declined: "Signature Declined",
+  document_acknowledgment_required: "Acknowledgment Required",
+  document_expiring_soon: "Document Expiring Soon",
+  document_expired: "Document Expired",
 };
 
 // ---------------------------------------------------------------------------
