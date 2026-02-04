@@ -69,3 +69,38 @@ export interface DocumentAccessLogRow {
   ipAddress: string | null;
   accessedAt: Date | string;
 }
+
+/** Row type returned by listTemplates */
+export interface TemplateListRow {
+  id: string;
+  name: string;
+  description: string | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  status: "draft" | "active" | "archived";
+  isActive: boolean;
+  placeholderCount: number;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+}
+
+/** Full template data returned by getTemplate */
+export interface TemplateDetailData {
+  id: string;
+  name: string;
+  description: string | null;
+  content: string;
+  placeholders: Array<{
+    key: string;
+    label: string;
+    type: "text" | "date" | "number" | "email";
+  }> | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  status: "draft" | "active" | "archived";
+  isActive: boolean;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+  createdBy: string | null;
+  updatedBy: string | null;
+}

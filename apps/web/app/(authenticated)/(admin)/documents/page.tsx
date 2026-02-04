@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, FileText } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -99,12 +99,20 @@ export default async function DocumentsPage({
             Manage your organization&apos;s documents and files
           </p>
         </div>
-        <Button asChild>
-          <Link href="/documents/upload">
-            <Plus className="mr-2 h-4 w-4" />
-            Upload Document
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/documents/templates">
+              <FileText className="mr-2 h-4 w-4" />
+              Templates
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href="/documents/upload">
+              <Plus className="mr-2 h-4 w-4" />
+              Upload Document
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <Suspense fallback={<FiltersSkeleton />}>
