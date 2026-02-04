@@ -1,103 +1,19 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import type { AuthContext } from "@poultry-pro/auth";
-import type { ActionState } from "@poultry-pro/types";
+import {
+  mockSelectSequence,
+  mockUpdateResult,
+  resetMockDb,
+  drizzleOperators,
+} from "../../../test-utils";
 
 // --- Hoisted mocks ---------------------------------------------------
 
-const { mockWithAuth, mockRevalidatePath, mockDb, authMode } = vi.hoisted(
-  () => {
-    const mockRevalidatePath = vi.fn();
-
-    const authMode = {
-      current: "success" as "success" | "unauthorized" | "forbidden",
-    };
-
-    const fakeCtx: AuthContext = {
-      userId: "user-123",
-      email: "test@example.com",
-      orgId: "org-456",
-      employeeId: "emp-789",
-      role: "employee",
-      userMetadata: { full_name: "Test User" },
-    };
-
-    const mockWithAuth = vi.fn(
-      <TIn, TOut>(
-        action: (input: TIn, ctx: AuthContext) => Promise<TOut>,
-        _options?: { permission?: string },
-      ) => {
-        return async (input: TIn): Promise<ActionState<TOut>> => {
-          const start = performance.now();
-
-          if (authMode.current === "unauthorized") {
-            return {
-              success: false,
-              error: "Unauthorized",
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          }
-          if (authMode.current === "forbidden") {
-            return {
-              success: false,
-              error: "Forbidden",
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          }
-
-          try {
-            const data = await action(input, fakeCtx);
-            return {
-              success: true,
-              data,
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          } catch (err) {
-            const message =
-              err instanceof Error
-                ? err.message
-                : "An unexpected error occurred";
-            return {
-              success: false,
-              error: message,
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          }
-        };
-      },
-    );
-
-    // Chainable mock db that returns empty arrays by default
-    function createChain(result: unknown[] = []) {
-      const chain: Record<string, any> = {};
-      for (const m of [
-        "from",
-        "where",
-        "orderBy",
-        "limit",
-        "offset",
-        "leftJoin",
-        "set",
-        "values",
-      ]) {
-        chain[m] = vi.fn(() => chain);
-      }
-      chain.returning = vi.fn(() => {
-        const ret: Record<string, any> = {};
-        ret.then = (resolve: (v: unknown) => void) => resolve(result);
-        return ret;
-      });
-      chain.then = (resolve: (v: unknown) => void) => resolve(result);
-      return chain;
-    }
-
-    const mockDb = {
-      select: vi.fn(() => createChain()),
-      insert: vi.fn(() => createChain()),
-      update: vi.fn(() => createChain()),
-      execute: vi.fn().mockResolvedValue([]),
-      _createChain: createChain,
-    };
-
+const { mockWithAuth, mockRevalidatePath, mockDb, authMode } = await vi.hoisted(
+  async () => {
+    const { createMockDb } = await import("../../../test-utils/mock-db");
+    const { createMockAuth } = await import("../../../test-utils/mock-auth");
+    const mockDb = createMockDb();
+    const { mockWithAuth, mockRevalidatePath, authMode } = createMockAuth();
     return { mockWithAuth, mockRevalidatePath, mockDb, authMode };
   },
 );
@@ -139,21 +55,7 @@ vi.mock("@poultry-pro/db", () => ({
   },
 }));
 
-vi.mock("drizzle-orm", () => ({
-  eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
-  and: vi.fn((...args: unknown[]) => ({ type: "and", args })),
-  isNull: vi.fn((col: unknown) => ({ type: "isNull", col })),
-  sql: Object.assign(
-    (strings: TemplateStringsArray, ...values: unknown[]) => ({
-      type: "sql",
-      strings,
-      values,
-    }),
-    {
-      raw: (s: string) => ({ type: "sql_raw", value: s }),
-    },
-  ),
-}));
+vi.mock("drizzle-orm", () => drizzleOperators);
 
 // --- Import after mocks ---------------------------------------------
 
@@ -164,26 +66,9 @@ import { updateSettings } from "../actions/update-settings";
 
 // --- Helpers ---------------------------------------------------------
 
-function mockSelectSequence(...results: unknown[][]) {
-  for (const result of results) {
-    mockDb.select.mockReturnValueOnce(mockDb._createChain(result));
-  }
-}
-
-function mockUpdateResult(result: unknown[]) {
-  mockDb.update.mockReturnValueOnce(mockDb._createChain(result));
-}
-
 function resetMocks() {
-  mockDb.select.mockClear();
-  mockDb.insert.mockClear();
-  mockDb.update.mockClear();
-  mockDb.execute.mockClear();
+  resetMockDb(mockDb);
   mockRevalidatePath.mockClear();
-  mockDb.select.mockImplementation(() => mockDb._createChain());
-  mockDb.insert.mockImplementation(() => mockDb._createChain());
-  mockDb.update.mockImplementation(() => mockDb._createChain());
-  mockDb.execute.mockResolvedValue([]);
   authMode.current = "success";
 }
 
@@ -234,14 +119,14 @@ describe("getOrganization", () => {
   });
 
   it("returns error when organization not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
     const result = await getOrganization({});
     expect(result.success).toBe(false);
     expect(result.error).toContain("not found");
   });
 
   it("returns organization successfully", async () => {
-    mockSelectSequence([sampleOrg]);
+    mockSelectSequence(mockDb, [sampleOrg]);
     const result = await getOrganization({});
     expect(result.success).toBe(true);
     if (result.success) {
@@ -282,7 +167,7 @@ describe("updateOrganization", () => {
   });
 
   it("returns error when organization not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
     const result = await updateOrganization({ name: "New Name" });
     expect(result.success).toBe(false);
     expect(result.error).toContain("not found");
@@ -290,8 +175,8 @@ describe("updateOrganization", () => {
 
   it("updates organization successfully", async () => {
     const updated = { ...sampleOrg, name: "New Poultry Co" };
-    mockSelectSequence([sampleOrg]);
-    mockUpdateResult([updated]);
+    mockSelectSequence(mockDb, [sampleOrg]);
+    mockUpdateResult(mockDb, [updated]);
 
     const result = await updateOrganization({ name: "New Poultry Co" });
     expect(result.success).toBe(true);
@@ -307,8 +192,8 @@ describe("updateOrganization", () => {
       timezone: "America/New_York",
       currency: "USD",
     };
-    mockSelectSequence([sampleOrg]);
-    mockUpdateResult([updated]);
+    mockSelectSequence(mockDb, [sampleOrg]);
+    mockUpdateResult(mockDb, [updated]);
 
     const result = await updateOrganization({
       name: "Updated Corp",
@@ -335,14 +220,14 @@ describe("getSettings", () => {
   });
 
   it("returns error when organization not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
     const result = await getSettings({});
     expect(result.success).toBe(false);
     expect(result.error).toContain("not found");
   });
 
   it("returns settings with defaults when settings column is empty", async () => {
-    mockSelectSequence([{ settings: {} }]);
+    mockSelectSequence(mockDb, [{ settings: {} }]);
     const result = await getSettings({});
     expect(result.success).toBe(true);
     if (result.success) {
@@ -357,7 +242,7 @@ describe("getSettings", () => {
   });
 
   it("returns settings with stored values", async () => {
-    mockSelectSequence([
+    mockSelectSequence(mockDb, [
       {
         settings: {
           date_format: "YYYY-MM-DD",
@@ -381,7 +266,7 @@ describe("getSettings", () => {
   });
 
   it("returns settings with defaults when settings column is null", async () => {
-    mockSelectSequence([{ settings: null }]);
+    mockSelectSequence(mockDb, [{ settings: null }]);
     const result = await getSettings({});
     expect(result.success).toBe(true);
     if (result.success) {
@@ -422,7 +307,7 @@ describe("updateSettings", () => {
   });
 
   it("returns error when organization not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
     const result = await updateSettings({ date_format: "YYYY-MM-DD" });
     expect(result.success).toBe(false);
     expect(result.error).toContain("not found");
@@ -445,8 +330,8 @@ describe("updateSettings", () => {
       time_format: "24h",
     };
 
-    mockSelectSequence([{ settings: existingSettings }]);
-    mockUpdateResult([{ settings: mergedSettings }]);
+    mockSelectSequence(mockDb, [{ settings: existingSettings }]);
+    mockUpdateResult(mockDb, [{ settings: mergedSettings }]);
 
     const result = await updateSettings({
       date_format: "YYYY-MM-DD",
@@ -474,8 +359,8 @@ describe("updateSettings", () => {
       employee_number_padding: 4,
     };
 
-    mockSelectSequence([{ settings: null }]);
-    mockUpdateResult([{ settings: mergedSettings }]);
+    mockSelectSequence(mockDb, [{ settings: null }]);
+    mockUpdateResult(mockDb, [{ settings: mergedSettings }]);
 
     const result = await updateSettings({ fiscal_year_start: 4 });
 

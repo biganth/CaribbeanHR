@@ -1,112 +1,25 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import type { AuthContext } from "@poultry-pro/auth";
+import {
+  createMockDb,
+  createMockAuth,
+  mockSelectSequence,
+  mockInsertResult,
+  mockUpdateResult,
+  resetMockDb,
+  drizzleOperators,
+} from "../../../test-utils";
 
 // ---------------------------------------------------------------------------
 // Hoisted mocks
 // ---------------------------------------------------------------------------
 
 const { mockDb, mockWithAuth, mockRevalidatePath, authMode, fakeCtx } =
-  vi.hoisted(() => {
-    const mockRevalidatePath = vi.fn();
-    const authMode = {
-      current: "success" as "success" | "unauthorized" | "forbidden",
-    };
-
-    const fakeCtx: AuthContext = {
-      userId: "user-123",
-      email: "test@example.com",
-      orgId: "org-456",
-      employeeId: "emp-789",
-      role: "employee",
-      userMetadata: { full_name: "Test User" },
-    };
-
-    const mockWithAuth = vi.fn(
-      <TIn, TOut>(
-        action: (input: TIn, ctx: AuthContext) => Promise<TOut>,
-        _options?: { permission?: string },
-      ) => {
-        return async (input: TIn) => {
-          const start = performance.now();
-          if (authMode.current === "unauthorized") {
-            return {
-              success: false,
-              error: "Unauthorized",
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          }
-          if (authMode.current === "forbidden") {
-            return {
-              success: false,
-              error: "Forbidden",
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          }
-          try {
-            const data = await action(input, fakeCtx);
-            return {
-              success: true,
-              data,
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          } catch (err) {
-            const message =
-              err instanceof Error
-                ? err.message
-                : "An unexpected error occurred";
-            return {
-              success: false,
-              error: message,
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          }
-        };
-      },
-    );
-
-    // Chainable mock db
-    function createChain(result: unknown[] = []) {
-      const chain: Record<string, any> = {};
-      for (const m of [
-        "from",
-        "where",
-        "orderBy",
-        "limit",
-        "offset",
-        "leftJoin",
-        "innerJoin",
-        "rightJoin",
-        "fullJoin",
-        "set",
-        "values",
-        "onConflictDoUpdate",
-        "onConflictDoNothing",
-        "groupBy",
-        "having",
-      ]) {
-        chain[m] = vi.fn(() => chain);
-      }
-      chain.returning = vi.fn(() => {
-        const ret: Record<string, any> = {};
-        ret.then = (resolve: (v: unknown) => void) => resolve(result);
-        return ret;
-      });
-      chain.then = (resolve: (v: unknown) => void) => resolve(result);
-      return chain;
-    }
-
-    const mockDb: Record<string, any> = {
-      select: vi.fn(() => createChain()),
-      insert: vi.fn(() => createChain()),
-      update: vi.fn(() => createChain()),
-      delete: vi.fn(() => createChain()),
-      execute: vi.fn().mockResolvedValue([]),
-      _createChain: createChain,
-      transaction: vi.fn(async (callback: (tx: any) => Promise<any>) => {
-        return callback(mockDb);
-      }),
-    };
-
+  await vi.hoisted(async () => {
+    const { createMockDb } = await import("../../../test-utils/mock-db");
+    const { createMockAuth } = await import("../../../test-utils/mock-auth");
+    const mockDb = createMockDb();
+    const { mockWithAuth, mockRevalidatePath, authMode, fakeCtx } =
+      createMockAuth();
     return { mockDb, mockWithAuth, mockRevalidatePath, authMode, fakeCtx };
   });
 
@@ -184,29 +97,7 @@ vi.mock("@poultry-pro/db", () => ({
   userRoles: { userId: "user_id", orgId: "org_id", role: "role" },
 }));
 
-vi.mock("drizzle-orm", () => ({
-  eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
-  and: vi.fn((...args: unknown[]) => ({ type: "and", args })),
-  or: vi.fn((...args: unknown[]) => ({ type: "or", args })),
-  isNull: vi.fn((col: unknown) => ({ type: "isNull", col })),
-  ilike: vi.fn((...args: unknown[]) => ({ type: "ilike", args })),
-  asc: vi.fn((col: unknown) => ({ type: "asc", col })),
-  desc: vi.fn((col: unknown) => ({ type: "desc", col })),
-  aliasedTable: vi.fn((_table: unknown, aliasName: string) =>
-    new Proxy(
-      {},
-      { get: (_t, prop) => `${aliasName}_${String(prop)}` },
-    ),
-  ),
-  sql: Object.assign(
-    (strings: TemplateStringsArray, ...values: unknown[]) => ({
-      type: "sql",
-      strings,
-      values,
-    }),
-    { raw: (s: string) => ({ type: "sql_raw", value: s }) },
-  ),
-}));
+vi.mock("drizzle-orm", () => drizzleOperators);
 
 // ---------------------------------------------------------------------------
 // Imports (after mocks)
@@ -224,37 +115,9 @@ import { getNextEmployeeNumber } from "../actions/get-next-employee-number";
 // Helpers
 // ---------------------------------------------------------------------------
 
-function mockSelectSequence(...results: unknown[][]) {
-  for (const result of results) {
-    mockDb.select.mockReturnValueOnce(mockDb._createChain(result));
-  }
-}
-
-function mockInsertResult(result: unknown[]) {
-  mockDb.insert.mockReturnValueOnce(mockDb._createChain(result));
-}
-
-function mockUpdateResult(result: unknown[]) {
-  mockDb.update.mockReturnValueOnce(mockDb._createChain(result));
-}
-
 function resetMocks() {
-  mockDb.select.mockReset();
-  mockDb.insert.mockReset();
-  mockDb.update.mockReset();
-  mockDb.delete.mockReset();
-  mockDb.execute.mockReset();
-  mockDb.transaction.mockReset();
-  mockRevalidatePath.mockReset();
-  // Re-establish defaults after full reset
-  mockDb.select.mockImplementation(() => mockDb._createChain());
-  mockDb.insert.mockImplementation(() => mockDb._createChain());
-  mockDb.update.mockImplementation(() => mockDb._createChain());
-  mockDb.delete.mockImplementation(() => mockDb._createChain());
-  mockDb.execute.mockResolvedValue([]);
-  mockDb.transaction.mockImplementation(
-    async (callback: (tx: any) => Promise<any>) => callback(mockDb),
-  );
+  resetMockDb(mockDb);
+  mockRevalidatePath.mockClear();
   authMode.current = "success";
 }
 
@@ -298,7 +161,7 @@ describe("createEmployee", () => {
   });
 
   it("rejects duplicate work email within org", async () => {
-    mockSelectSequence([{ id: "existing-emp" }]);
+    mockSelectSequence(mockDb, [{ id: "existing-emp" }]);
 
     const result = await createEmployee(validCreateInput);
 
@@ -313,16 +176,18 @@ describe("createEmployee", () => {
     // 2: org settings read
     // 3: duplicate number check → empty
     mockSelectSequence(
+      mockDb,
       [],
       [{ settings: { employee_number_prefix: "CKM", employee_number_next_seq: 26, employee_number_padding: 4 } }],
       [],
     );
 
     // Transaction: insert employee returns newEmp, then org settings read (inside tx), then org update
-    mockInsertResult([newEmp]);
+    mockInsertResult(mockDb, [newEmp]);
     // Inside transaction, tx.select for org settings and tx.update for incrementing seq
     // Since tx === mockDb, these use the default chain (returns [])
     mockSelectSequence(
+      mockDb,
       [{ settings: { employee_number_prefix: "CKM", employee_number_next_seq: 26, employee_number_padding: 4 } }],
     );
 
@@ -341,8 +206,8 @@ describe("createEmployee", () => {
     const newEmp = { id: "emp-new", employeeNumber: "MANUAL-001" };
 
     // 1: duplicate email → empty; 2: duplicate number → empty
-    mockSelectSequence([], []);
-    mockInsertResult([newEmp]);
+    mockSelectSequence(mockDb, [], []);
+    mockInsertResult(mockDb, [newEmp]);
 
     const result = await createEmployee(input);
 
@@ -356,7 +221,7 @@ describe("createEmployee", () => {
     const input = { ...validCreateInput, employeeNumber: "EMP-0001" };
 
     // 1: duplicate email → empty; 2: duplicate number → found
-    mockSelectSequence([], [{ id: "existing-emp" }]);
+    mockSelectSequence(mockDb, [], [{ id: "existing-emp" }]);
 
     const result = await createEmployee(input);
 
@@ -374,8 +239,8 @@ describe("createEmployee", () => {
       employmentStatus: "active" as const,
     };
 
-    mockSelectSequence([], []);
-    mockInsertResult([newEmp]);
+    mockSelectSequence(mockDb, [], []);
+    mockInsertResult(mockDb, [newEmp]);
 
     const result = await createEmployee(input);
 
@@ -386,7 +251,7 @@ describe("createEmployee", () => {
 
   it("throws when organization not found during auto-generation", async () => {
     // 1: duplicate email → empty; 2: org settings → empty (org not found)
-    mockSelectSequence([], []);
+    mockSelectSequence(mockDb, [], []);
 
     const result = await createEmployee(validCreateInput);
 
@@ -425,7 +290,7 @@ describe("updateEmployee", () => {
   });
 
   it("returns error when employee not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
 
     const result = await updateEmployee({ id: validUuid, firstName: "Bob" });
 
@@ -435,7 +300,7 @@ describe("updateEmployee", () => {
 
   it("rejects duplicate work email on update", async () => {
     // 1: current employee; 2: duplicate email check → found
-    mockSelectSequence([currentEmployee], [{ id: "other-emp" }]);
+    mockSelectSequence(mockDb, [currentEmployee], [{ id: "other-emp" }]);
 
     const result = await updateEmployee({
       id: validUuid,
@@ -448,7 +313,7 @@ describe("updateEmployee", () => {
 
   it("rejects duplicate employee number on update", async () => {
     // 1: current employee; 2: duplicate number check → found
-    mockSelectSequence([currentEmployee], [{ id: "other-emp" }]);
+    mockSelectSequence(mockDb, [currentEmployee], [{ id: "other-emp" }]);
 
     const result = await updateEmployee({
       id: validUuid,
@@ -461,8 +326,8 @@ describe("updateEmployee", () => {
 
   it("does not create history record when no tracked fields changed", async () => {
     const updated = { ...currentEmployee, firstName: "Janet" };
-    mockSelectSequence([currentEmployee]);
-    mockUpdateResult([updated]);
+    mockSelectSequence(mockDb, [currentEmployee]);
+    mockUpdateResult(mockDb, [updated]);
 
     const result = await updateEmployee({
       id: validUuid,
@@ -480,8 +345,8 @@ describe("updateEmployee", () => {
 
   it("creates history record when salary changes", async () => {
     const updated = { ...currentEmployee, salaryAmount: "55000.00" };
-    mockSelectSequence([currentEmployee]);
-    mockUpdateResult([updated]);
+    mockSelectSequence(mockDb, [currentEmployee]);
+    mockUpdateResult(mockDb, [updated]);
 
     const result = await updateEmployee({
       id: validUuid,
@@ -503,8 +368,8 @@ describe("updateEmployee", () => {
       departmentId: validUuid2,
       salaryAmount: "60000.00",
     };
-    mockSelectSequence([currentEmployee]);
-    mockUpdateResult([updated]);
+    mockSelectSequence(mockDb, [currentEmployee]);
+    mockUpdateResult(mockDb, [updated]);
 
     const result = await updateEmployee({
       id: validUuid,
@@ -521,8 +386,8 @@ describe("updateEmployee", () => {
 
   it("passes reason to history record", async () => {
     const updated = { ...currentEmployee, salaryAmount: "55000.00" };
-    mockSelectSequence([currentEmployee]);
-    mockUpdateResult([updated]);
+    mockSelectSequence(mockDb, [currentEmployee]);
+    mockUpdateResult(mockDb, [updated]);
 
     const result = await updateEmployee({
       id: validUuid,
@@ -538,8 +403,8 @@ describe("updateEmployee", () => {
 
   it("skips duplicate email check when email unchanged", async () => {
     const updated = { ...currentEmployee, firstName: "Janet" };
-    mockSelectSequence([currentEmployee]);
-    mockUpdateResult([updated]);
+    mockSelectSequence(mockDb, [currentEmployee]);
+    mockUpdateResult(mockDb, [updated]);
 
     const result = await updateEmployee({
       id: validUuid,
@@ -574,7 +439,7 @@ describe("deleteEmployee", () => {
   });
 
   it("returns error when employee not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
 
     const result = await deleteEmployee({ id: validUuid });
 
@@ -591,8 +456,8 @@ describe("deleteEmployee", () => {
 
   it("soft deletes successfully", async () => {
     const now = new Date();
-    mockSelectSequence([{ id: validUuid, deletedAt: null }]);
-    mockUpdateResult([{ id: validUuid, deletedAt: now }]);
+    mockSelectSequence(mockDb, [{ id: validUuid, deletedAt: null }]);
+    mockUpdateResult(mockDb, [{ id: validUuid, deletedAt: now }]);
 
     const result = await deleteEmployee({ id: validUuid });
 
@@ -619,7 +484,7 @@ describe("getEmployee", () => {
   });
 
   it("returns error when employee not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
 
     const result = await getEmployee({ id: validUuid });
 
@@ -647,7 +512,7 @@ describe("getEmployee", () => {
     };
 
     // 1: employee select; 2: user roles (salary-visible role)
-    mockSelectSequence([row], [{ role: "hr_manager" }]);
+    mockSelectSequence(mockDb, [row], [{ role: "hr_manager" }]);
 
     const result = await getEmployee({ id: validUuid });
 
@@ -680,7 +545,7 @@ describe("getEmployee", () => {
     };
 
     // 1: employee select; 2: user roles (employee role — no salary access)
-    mockSelectSequence([row], [{ role: "employee" }]);
+    mockSelectSequence(mockDb, [row], [{ role: "employee" }]);
 
     const result = await getEmployee({ id: validUuid });
 
@@ -711,7 +576,7 @@ describe("listEmployees", () => {
 
   it("returns empty list with pagination", async () => {
     // Promise.all: data query + count query
-    mockSelectSequence([], [{ count: 0 }]);
+    mockSelectSequence(mockDb, [], [{ count: 0 }]);
 
     const result = await listEmployees({});
 
@@ -745,7 +610,7 @@ describe("listEmployees", () => {
       },
     ];
 
-    mockSelectSequence(employees, [{ count: 25 }]);
+    mockSelectSequence(mockDb, employees, [{ count: 25 }]);
 
     const result = await listEmployees({ limit: 20, offset: 0 });
 
@@ -758,7 +623,7 @@ describe("listEmployees", () => {
   });
 
   it("applies search and filter parameters", async () => {
-    mockSelectSequence([], [{ count: 0 }]);
+    mockSelectSequence(mockDb, [], [{ count: 0 }]);
 
     const result = await listEmployees({
       search: "Jane",
@@ -773,7 +638,7 @@ describe("listEmployees", () => {
   });
 
   it("supports descending sort order", async () => {
-    mockSelectSequence([], [{ count: 0 }]);
+    mockSelectSequence(mockDb, [], [{ count: 0 }]);
 
     const result = await listEmployees({
       sortBy: "hireDate",
@@ -798,7 +663,7 @@ describe("getEmploymentHistory", () => {
   });
 
   it("returns empty array when no history exists", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
 
     const result = await getEmploymentHistory({ employeeId: validUuid });
 
@@ -827,7 +692,7 @@ describe("getEmploymentHistory", () => {
       },
     ];
 
-    mockSelectSequence(rows);
+    mockSelectSequence(mockDb, rows);
 
     const result = await getEmploymentHistory({ employeeId: validUuid });
 
@@ -855,7 +720,7 @@ describe("getNextEmployeeNumber", () => {
   });
 
   it("returns formatted next employee number from org settings", async () => {
-    mockSelectSequence([
+    mockSelectSequence(mockDb, [
       {
         settings: {
           employee_number_prefix: "CKM",
@@ -874,7 +739,7 @@ describe("getNextEmployeeNumber", () => {
   });
 
   it("throws when organization not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
 
     const result = await getNextEmployeeNumber({});
 

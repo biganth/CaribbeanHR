@@ -1,76 +1,24 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import type { AuthContext } from "@poultry-pro/auth";
 import {
   mockSelectSequence,
   mockInsertResult,
   mockUpdateResult,
   mockDeleteResult,
   resetMockDb,
+  drizzleOperators,
 } from "../../../test-utils";
 
 // ---------------------------------------------------------------------------
 // Hoisted mocks
 // ---------------------------------------------------------------------------
 
-const { mockDb, mockWithAuth, mockRevalidatePath, authMode, fakeCtx, drizzleOps } =
-  vi.hoisted(() => {
-    const mockRevalidatePath = vi.fn();
-    const authMode = { current: "success" as "success" | "unauthorized" | "forbidden" };
-    const fakeCtx: AuthContext = {
-      userId: "user-123", email: "test@example.com", orgId: "org-456",
-      employeeId: "emp-789", role: "employee", userMetadata: { full_name: "Test User" },
-    };
-
-    const mockWithAuth = vi.fn(
-      <TIn, TOut>(action: (input: TIn, ctx: AuthContext) => Promise<TOut>, _options?: { permission?: string }) => {
-        return async (input: TIn) => {
-          const start = performance.now();
-          if (authMode.current === "unauthorized") return { success: false, error: "Unauthorized", metadata: { executionTimeMs: performance.now() - start } };
-          if (authMode.current === "forbidden") return { success: false, error: "Forbidden", metadata: { executionTimeMs: performance.now() - start } };
-          try {
-            const data = await action(input, fakeCtx);
-            return { success: true, data, metadata: { executionTimeMs: performance.now() - start } };
-          } catch (err) {
-            const message = err instanceof Error ? err.message : "An unexpected error occurred";
-            return { success: false, error: message, metadata: { executionTimeMs: performance.now() - start } };
-          }
-        };
-      },
-    );
-
-    function createChain(result: unknown[] = []) {
-      const chain: Record<string, any> = {};
-      for (const m of ["from", "where", "orderBy", "limit", "offset", "leftJoin", "innerJoin", "rightJoin", "fullJoin", "set", "values", "onConflictDoUpdate", "onConflictDoNothing", "groupBy", "having"]) {
-        chain[m] = vi.fn(() => chain);
-      }
-      chain.returning = vi.fn(() => { const ret: Record<string, any> = {}; ret.then = (resolve: (v: unknown) => void) => resolve(result); return ret; });
-      chain.then = (resolve: (v: unknown) => void) => resolve(result);
-      return chain;
-    }
-
-    const mockDb: Record<string, any> = {
-      select: vi.fn(() => createChain()), insert: vi.fn(() => createChain()),
-      update: vi.fn(() => createChain()), delete: vi.fn(() => createChain()),
-      execute: vi.fn().mockResolvedValue([]), _createChain: createChain,
-      transaction: vi.fn(async (callback: (tx: any) => Promise<any>) => callback(mockDb)),
-    };
-
-    const drizzleOps = {
-      eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
-      and: vi.fn((...args: unknown[]) => ({ type: "and", args })),
-      or: vi.fn((...args: unknown[]) => ({ type: "or", args })),
-      isNull: vi.fn((col: unknown) => ({ type: "isNull", col })),
-      asc: vi.fn((col: unknown) => ({ type: "asc", col })),
-      desc: vi.fn((col: unknown) => ({ type: "desc", col })),
-      gte: vi.fn((...args: unknown[]) => ({ type: "gte", args })),
-      lte: vi.fn((...args: unknown[]) => ({ type: "lte", args })),
-      sql: Object.assign(
-        (strings: TemplateStringsArray, ...values: unknown[]) => ({ type: "sql", strings, values }),
-        { raw: (s: string) => ({ type: "sql_raw", value: s }) },
-      ),
-    };
-
-    return { mockDb, mockWithAuth, mockRevalidatePath, authMode, fakeCtx, drizzleOps };
+const { mockDb, mockWithAuth, mockRevalidatePath, authMode } =
+  await vi.hoisted(async () => {
+    const { createMockDb } = await import("../../../test-utils/mock-db");
+    const { createMockAuth } = await import("../../../test-utils/mock-auth");
+    const mockDb = createMockDb();
+    const { mockWithAuth, mockRevalidatePath, authMode } = createMockAuth();
+    return { mockDb, mockWithAuth, mockRevalidatePath, authMode };
   });
 
 // ---------------------------------------------------------------------------
@@ -112,7 +60,7 @@ vi.mock("@poultry-pro/db", () => ({
   employees: { id: "id", firstName: "first_name", lastName: "last_name", departmentId: "department_id" },
 }));
 
-vi.mock("drizzle-orm", () => drizzleOps);
+vi.mock("drizzle-orm", () => drizzleOperators);
 
 // ---------------------------------------------------------------------------
 // Imports (after mocks)

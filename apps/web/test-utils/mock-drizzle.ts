@@ -40,6 +40,12 @@ export const drizzleOperators = {
       raw: (s: string) => ({ type: "sql_raw", value: s }),
     },
   ),
+  aliasedTable: vi.fn((_table: unknown, aliasName: string) =>
+    new Proxy(
+      {},
+      { get: (_t, prop) => `${aliasName}_${String(prop)}` },
+    ),
+  ),
 };
 
 /**

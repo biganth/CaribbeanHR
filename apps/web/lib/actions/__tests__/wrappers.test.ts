@@ -5,15 +5,13 @@ import type { ActionState } from "@poultry-pro/types";
 
 // --- Hoisted mocks ---------------------------------------------------
 
-const { mockWithAuth, mockRevalidatePath } = vi.hoisted(() => {
-  const mockRevalidatePath = vi.fn();
-
-  // Mock withAuth that simulates the real auth flow:
-  // - Can be configured to return auth errors or succeed
-  const mockWithAuth = vi.fn();
-
-  return { mockWithAuth, mockRevalidatePath };
-});
+const { mockWithAuth, mockRevalidatePath, fakeCtx } = await vi.hoisted(
+  async () => {
+    const { createMockAuth } = await import("../../../test-utils/mock-auth");
+    const { mockWithAuth, mockRevalidatePath, fakeCtx } = createMockAuth();
+    return { mockWithAuth, mockRevalidatePath, fakeCtx };
+  },
+);
 
 // --- vi.mock calls ---------------------------------------------------
 
@@ -30,15 +28,6 @@ import { createAction, createFormAction } from "../wrappers";
 
 // --- Helpers ---------------------------------------------------------
 
-const fakeCtx: AuthContext = {
-  userId: "user-123",
-  email: "test@example.com",
-  orgId: "org-456",
-  employeeId: "emp-789",
-  role: "employee",
-  userMetadata: { full_name: "Test User" },
-};
-
 const testSchema = z.object({
   name: z.string().min(1),
   age: z.number().int().positive(),
@@ -49,8 +38,8 @@ type TestInput = z.infer<typeof testSchema>;
 /**
  * Configure mockWithAuth to simulate different auth outcomes.
  *
- * When "success", withAuth passes through to the wrapped action with fakeCtx.
- * When "unauthorized" or "forbidden", withAuth short-circuits and returns an error.
+ * This wraps `createMockAuth`'s mockWithAuth with additional fieldErrors
+ * extraction needed for testing the wrapper layer itself.
  */
 function setupWithAuth(
   mode: "success" | "unauthorized" | "forbidden" = "success",

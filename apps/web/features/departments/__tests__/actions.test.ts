@@ -1,103 +1,21 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import type { AuthContext } from "@poultry-pro/auth";
-import type { ActionState } from "@poultry-pro/types";
+import {
+  mockSelectSequence,
+  mockInsertResult,
+  mockUpdateResult,
+  resetMockDb,
+  drizzleOperators,
+  pgCoreMock,
+} from "../../../test-utils";
 
 // --- Hoisted mocks ---------------------------------------------------
 
-const { mockWithAuth, mockRevalidatePath, mockDb, authMode } = vi.hoisted(
-  () => {
-    const mockRevalidatePath = vi.fn();
-
-    const authMode = {
-      current: "success" as "success" | "unauthorized" | "forbidden",
-    };
-
-    const fakeCtx: AuthContext = {
-      userId: "user-123",
-      email: "test@example.com",
-      orgId: "org-456",
-      employeeId: "emp-789",
-      role: "employee",
-      userMetadata: { full_name: "Test User" },
-    };
-
-    const mockWithAuth = vi.fn(
-      <TIn, TOut>(
-        action: (input: TIn, ctx: AuthContext) => Promise<TOut>,
-        _options?: { permission?: string },
-      ) => {
-        return async (input: TIn): Promise<ActionState<TOut>> => {
-          const start = performance.now();
-
-          if (authMode.current === "unauthorized") {
-            return {
-              success: false,
-              error: "Unauthorized",
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          }
-          if (authMode.current === "forbidden") {
-            return {
-              success: false,
-              error: "Forbidden",
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          }
-
-          try {
-            const data = await action(input, fakeCtx);
-            return {
-              success: true,
-              data,
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          } catch (err) {
-            const message =
-              err instanceof Error
-                ? err.message
-                : "An unexpected error occurred";
-            return {
-              success: false,
-              error: message,
-              metadata: { executionTimeMs: performance.now() - start },
-            };
-          }
-        };
-      },
-    );
-
-    // Chainable mock db that returns empty arrays by default
-    function createChain(result: unknown[] = []) {
-      const chain: Record<string, any> = {};
-      for (const m of [
-        "from",
-        "where",
-        "orderBy",
-        "limit",
-        "offset",
-        "leftJoin",
-        "set",
-        "values",
-      ]) {
-        chain[m] = vi.fn(() => chain);
-      }
-      chain.returning = vi.fn(() => {
-        const ret: Record<string, any> = {};
-        ret.then = (resolve: (v: unknown) => void) => resolve(result);
-        return ret;
-      });
-      chain.then = (resolve: (v: unknown) => void) => resolve(result);
-      return chain;
-    }
-
-    const mockDb = {
-      select: vi.fn(() => createChain()),
-      insert: vi.fn(() => createChain()),
-      update: vi.fn(() => createChain()),
-      execute: vi.fn().mockResolvedValue([]),
-      _createChain: createChain,
-    };
-
+const { mockWithAuth, mockRevalidatePath, mockDb, authMode } = await vi.hoisted(
+  async () => {
+    const { createMockDb } = await import("../../../test-utils/mock-db");
+    const { createMockAuth } = await import("../../../test-utils/mock-auth");
+    const mockDb = createMockDb();
+    const { mockWithAuth, mockRevalidatePath, authMode } = createMockAuth();
     return { mockWithAuth, mockRevalidatePath, mockDb, authMode };
   },
 );
@@ -139,35 +57,9 @@ vi.mock("@poultry-pro/db", () => ({
   },
 }));
 
-vi.mock("drizzle-orm/pg-core", () => ({
-  alias: vi.fn((_table: unknown, _name: string) => ({
-    id: "alias_id",
-    name: "alias_name",
-    firstName: "alias_first_name",
-    lastName: "alias_last_name",
-  })),
-}));
+vi.mock("drizzle-orm/pg-core", () => pgCoreMock);
 
-vi.mock("drizzle-orm", () => ({
-  eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
-  and: vi.fn((...args: unknown[]) => ({ type: "and", args })),
-  or: vi.fn((...args: unknown[]) => ({ type: "or", args })),
-  isNull: vi.fn((col: unknown) => ({ type: "isNull", col })),
-  ilike: vi.fn((...args: unknown[]) => ({ type: "ilike", args })),
-  asc: vi.fn((col: unknown) => ({ type: "asc", col })),
-  desc: vi.fn((col: unknown) => ({ type: "desc", col })),
-  ne: vi.fn((...args: unknown[]) => ({ type: "ne", args })),
-  sql: Object.assign(
-    (strings: TemplateStringsArray, ...values: unknown[]) => ({
-      type: "sql",
-      strings,
-      values,
-    }),
-    {
-      raw: (s: string) => ({ type: "sql_raw", value: s }),
-    },
-  ),
-}));
+vi.mock("drizzle-orm", () => drizzleOperators);
 
 // --- Import after mocks ---------------------------------------------
 
@@ -180,33 +72,9 @@ import { getDepartmentTree } from "../actions/get-department-tree";
 
 // --- Helpers ---------------------------------------------------------
 
-/** Set up db.select() to return different results for each successive call */
-function mockSelectSequence(...results: unknown[][]) {
-  for (const result of results) {
-    mockDb.select.mockReturnValueOnce(mockDb._createChain(result));
-  }
-}
-
-function mockInsertResult(result: unknown[]) {
-  mockDb.insert.mockReturnValueOnce(mockDb._createChain(result));
-}
-
-function mockUpdateResult(result: unknown[]) {
-  mockDb.update.mockReturnValueOnce(mockDb._createChain(result));
-}
-
 function resetMocks() {
-  // Reset call history only — keep the default implementations
-  mockDb.select.mockClear();
-  mockDb.insert.mockClear();
-  mockDb.update.mockClear();
-  mockDb.execute.mockClear();
+  resetMockDb(mockDb);
   mockRevalidatePath.mockClear();
-  // Re-establish defaults (mockClear removes mockReturnValueOnce queue)
-  mockDb.select.mockImplementation(() => mockDb._createChain());
-  mockDb.insert.mockImplementation(() => mockDb._createChain());
-  mockDb.update.mockImplementation(() => mockDb._createChain());
-  mockDb.execute.mockResolvedValue([]);
   authMode.current = "success";
 }
 
@@ -237,7 +105,7 @@ describe("createDepartment", () => {
   });
 
   it("rejects duplicate code within the same org", async () => {
-    mockSelectSequence([{ id: "existing-dept" }]);
+    mockSelectSequence(mockDb, [{ id: "existing-dept" }]);
 
     const result = await createDepartment({
       name: "HR Department",
@@ -257,8 +125,8 @@ describe("createDepartment", () => {
     };
 
     // Duplicate check: empty; Insert: new dept
-    mockSelectSequence([]);
-    mockInsertResult([newDept]);
+    mockSelectSequence(mockDb, []);
+    mockInsertResult(mockDb, [newDept]);
 
     const result = await createDepartment({
       name: "Human Resources",
@@ -271,7 +139,7 @@ describe("createDepartment", () => {
 
   it("validates parent department exists when parentId provided", async () => {
     // Duplicate check: empty; Parent check: empty (not found)
-    mockSelectSequence([], []);
+    mockSelectSequence(mockDb, [], []);
 
     const result = await createDepartment({
       name: "Sub-HR",
@@ -294,7 +162,7 @@ describe("getDepartment", () => {
   });
 
   it("returns error when department not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
 
     const result = await getDepartment({
       id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
@@ -312,7 +180,7 @@ describe("getDepartment", () => {
       orgId: "org-456",
     };
 
-    mockSelectSequence([dept], [{ count: 3 }], [{ count: 10 }]);
+    mockSelectSequence(mockDb, [dept], [{ count: 3 }], [{ count: 10 }]);
 
     const result = await getDepartment({
       id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
@@ -336,7 +204,7 @@ describe("updateDepartment", () => {
   });
 
   it("returns error when department not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
 
     const result = await updateDepartment({
       id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
@@ -354,7 +222,7 @@ describe("updateDepartment", () => {
       parentId: null,
     };
 
-    mockSelectSequence([current], [{ id: "other-dept" }]);
+    mockSelectSequence(mockDb, [current], [{ id: "other-dept" }]);
 
     const result = await updateDepartment({
       id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
@@ -367,7 +235,7 @@ describe("updateDepartment", () => {
 
   it("prevents department from being its own parent", async () => {
     const deptId = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
-    mockSelectSequence([{ id: deptId, code: "HR", parentId: null }]);
+    mockSelectSequence(mockDb, [{ id: deptId, code: "HR", parentId: null }]);
 
     const result = await updateDepartment({ id: deptId, parentId: deptId });
 
@@ -383,8 +251,8 @@ describe("updateDepartment", () => {
     };
     const updated = { ...current, name: "Human Resources Updated" };
 
-    mockSelectSequence([current]);
-    mockUpdateResult([updated]);
+    mockSelectSequence(mockDb, [current]);
+    mockUpdateResult(mockDb, [updated]);
 
     const result = await updateDepartment({
       id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
@@ -406,7 +274,7 @@ describe("deleteDepartment", () => {
   });
 
   it("returns error when department not found", async () => {
-    mockSelectSequence([]);
+    mockSelectSequence(mockDb, []);
 
     const result = await deleteDepartment({
       id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
@@ -417,7 +285,7 @@ describe("deleteDepartment", () => {
   });
 
   it("blocks delete when child departments exist", async () => {
-    mockSelectSequence([{ id: "dept-1" }], [{ count: 2 }]);
+    mockSelectSequence(mockDb, [{ id: "dept-1" }], [{ count: 2 }]);
 
     const result = await deleteDepartment({
       id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
@@ -428,7 +296,7 @@ describe("deleteDepartment", () => {
   });
 
   it("blocks delete when active employees exist", async () => {
-    mockSelectSequence([{ id: "dept-1" }], [{ count: 0 }], [{ count: 5 }]);
+    mockSelectSequence(mockDb, [{ id: "dept-1" }], [{ count: 0 }], [{ count: 5 }]);
 
     const result = await deleteDepartment({
       id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
@@ -444,8 +312,8 @@ describe("deleteDepartment", () => {
       deletedAt: new Date(),
     };
 
-    mockSelectSequence([{ id: "dept-1" }], [{ count: 0 }], [{ count: 0 }]);
-    mockUpdateResult([deleted]);
+    mockSelectSequence(mockDb, [{ id: "dept-1" }], [{ count: 0 }], [{ count: 0 }]);
+    mockUpdateResult(mockDb, [deleted]);
 
     const result = await deleteDepartment({
       id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
@@ -504,7 +372,7 @@ describe("listDepartments", () => {
     ];
 
     // Promise.all calls db.select() twice (data + count)
-    mockSelectSequence(rawRows, [{ count: 2 }]);
+    mockSelectSequence(mockDb, rawRows, [{ count: 2 }]);
 
     const result = await listDepartments({ limit: 50, offset: 0 });
 
