@@ -1726,3 +1726,397 @@ INSERT INTO hr_directory_privacy (
   ('72000000-0000-0000-0000-000000000024', '50000000-0000-0000-0000-000000000024', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
   ('72000000-0000-0000-0000-000000000025', '50000000-0000-0000-0000-000000000025', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW())
 ON CONFLICT ON CONSTRAINT hr_directory_privacy_employee_id_unique DO NOTHING;
+
+-- ============================================================
+-- Stage 6: Document Management — Seed Data
+-- ============================================================
+
+-- ============================================================
+-- Document Categories
+-- ============================================================
+-- ID range: 80000000-0000-0000-0000-0000000000XX
+INSERT INTO hr_document_categories (
+  id, name, description, slug, parent_id, visibility, sort_order, icon, is_active,
+  org_id, created_at, updated_at
+) VALUES
+  ('80000000-0000-0000-0000-000000000001',
+   'HR Policies',
+   'Company-wide human resource policies, codes of conduct, and workplace guidelines.',
+   'hr-policies', NULL, 'all_employees', 1, 'Shield', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('80000000-0000-0000-0000-000000000002',
+   'Employee Records',
+   'Personal employment records, performance reviews, and disciplinary documents.',
+   'employee-records', NULL, 'hr_only', 2, 'UserCircle', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('80000000-0000-0000-0000-000000000003',
+   'Contracts',
+   'Employment contracts, offer letters, NDAs, and other legal agreements.',
+   'contracts', NULL, 'hr_only', 3, 'FileText', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('80000000-0000-0000-0000-000000000004',
+   'Training Materials',
+   'Training manuals, SOPs, food safety certifications, and onboarding guides.',
+   'training-materials', NULL, 'all_employees', 4, 'GraduationCap', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('80000000-0000-0000-0000-000000000005',
+   'Company Forms',
+   'Reusable forms for leave requests, expense claims, incident reports, and other HR workflows.',
+   'company-forms', NULL, 'all_employees', 5, 'ClipboardList', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- Sub-categories
+  ('80000000-0000-0000-0000-000000000006',
+   'Food Safety & HACCP',
+   'SQF, HACCP, and ISO 9001 training documents and certifications.',
+   'food-safety-haccp', '80000000-0000-0000-0000-000000000004', 'all_employees', 1, 'ShieldCheck', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('80000000-0000-0000-0000-000000000007',
+   'Benefits & Compensation',
+   'Benefits enrollment forms, salary structures, and compensation policies.',
+   'benefits-compensation', '80000000-0000-0000-0000-000000000002', 'managers', 2, 'DollarSign', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW())
+ON CONFLICT ON CONSTRAINT hr_document_categories_org_slug_unique DO NOTHING;
+
+-- ============================================================
+-- Document Templates
+-- ============================================================
+-- ID range: 81000000-0000-0000-0000-0000000000XX
+INSERT INTO hr_document_templates (
+  id, name, description, content, placeholders, category_id, status, is_active,
+  org_id, created_at, updated_at
+) VALUES
+  ('81000000-0000-0000-0000-000000000001',
+   'Offer Letter',
+   'Standard offer letter template for new hires at Chickmont Foods Ltd.',
+   '<h1>Offer of Employment</h1>
+<p>Date: {{date}}</p>
+<p>Dear {{employee_name}},</p>
+<p>We are pleased to offer you the position of <strong>{{job_title}}</strong> in the <strong>{{department}}</strong> department at Chickmont Foods Ltd., effective {{start_date}}.</p>
+<h2>Compensation</h2>
+<p>Your starting salary will be <strong>{{salary}} BBD</strong> per annum, paid {{pay_frequency}}.</p>
+<h2>Benefits</h2>
+<p>You will be eligible for our standard benefits package, including:</p>
+<ul>
+<li>{{vacation_days}} days annual vacation leave</li>
+<li>National Insurance Scheme (NIS) contributions</li>
+<li>Health insurance coverage after probation</li>
+</ul>
+<h2>Probation</h2>
+<p>This position includes a {{probation_months}}-month probationary period.</p>
+<p>Please confirm your acceptance by signing and returning this letter by {{response_deadline}}.</p>
+<p>Sincerely,<br/>{{hr_manager_name}}<br/>Human Resources Manager<br/>Chickmont Foods Ltd.</p>',
+   '[{"key":"employee_name","label":"Employee Name","type":"text"},{"key":"job_title","label":"Job Title","type":"text"},{"key":"department","label":"Department","type":"text"},{"key":"start_date","label":"Start Date","type":"date"},{"key":"salary","label":"Annual Salary (BBD)","type":"number"},{"key":"pay_frequency","label":"Pay Frequency","type":"text"},{"key":"vacation_days","label":"Vacation Days","type":"number"},{"key":"probation_months","label":"Probation Period (months)","type":"number"},{"key":"response_deadline","label":"Response Deadline","type":"date"},{"key":"hr_manager_name","label":"HR Manager Name","type":"text"},{"key":"date","label":"Date","type":"date"}]',
+   '80000000-0000-0000-0000-000000000003', 'active', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('81000000-0000-0000-0000-000000000002',
+   'Employment Contract',
+   'Standard employment contract for permanent full-time employees under Barbados labour law.',
+   '<h1>Employment Contract</h1>
+<p>This Employment Contract is entered into on {{date}} between:</p>
+<p><strong>Employer:</strong> Chickmont Foods Ltd., Balls Plantation, Oistins, Christ Church, Barbados</p>
+<p><strong>Employee:</strong> {{employee_name}}, National ID: {{national_id}}</p>
+<h2>1. Position</h2>
+<p>The Employee is hired as <strong>{{job_title}}</strong> in the <strong>{{department}}</strong> department, reporting to {{reports_to}}.</p>
+<h2>2. Commencement</h2>
+<p>Employment commences on {{start_date}}. The probationary period is {{probation_months}} months.</p>
+<h2>3. Compensation</h2>
+<p>Annual salary: <strong>{{salary}} BBD</strong>, payable {{pay_frequency}}.</p>
+<h2>4. Working Hours</h2>
+<p>Standard hours: {{hours_per_week}} hours per week, Monday to Friday, {{work_schedule}}.</p>
+<h2>5. Leave Entitlements</h2>
+<p>Annual vacation: {{vacation_days}} working days. Sick leave: as per the Holidays with Pay Act of Barbados.</p>
+<h2>6. Termination</h2>
+<p>Either party may terminate with {{notice_period}} written notice, subject to the Employment Rights Act.</p>
+<h2>7. Confidentiality</h2>
+<p>The Employee agrees to maintain confidentiality of proprietary information during and after employment.</p>
+<p>Signed:</p>
+<p>_________________________<br/>Employee: {{employee_name}}<br/>Date: {{signature_date}}</p>
+<p>_________________________<br/>For Chickmont Foods Ltd.<br/>{{hr_manager_name}}, HR Manager<br/>Date: {{signature_date}}</p>',
+   '[{"key":"employee_name","label":"Employee Name","type":"text"},{"key":"national_id","label":"National ID","type":"text"},{"key":"job_title","label":"Job Title","type":"text"},{"key":"department","label":"Department","type":"text"},{"key":"reports_to","label":"Reports To","type":"text"},{"key":"start_date","label":"Start Date","type":"date"},{"key":"probation_months","label":"Probation Period (months)","type":"number"},{"key":"salary","label":"Annual Salary (BBD)","type":"number"},{"key":"pay_frequency","label":"Pay Frequency","type":"text"},{"key":"hours_per_week","label":"Hours Per Week","type":"number"},{"key":"work_schedule","label":"Work Schedule","type":"text"},{"key":"vacation_days","label":"Vacation Days","type":"number"},{"key":"notice_period","label":"Notice Period","type":"text"},{"key":"hr_manager_name","label":"HR Manager Name","type":"text"},{"key":"date","label":"Date","type":"date"},{"key":"signature_date","label":"Signature Date","type":"date"}]',
+   '80000000-0000-0000-0000-000000000003', 'active', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('81000000-0000-0000-0000-000000000003',
+   'Non-Disclosure Agreement',
+   'NDA template for employees with access to sensitive operational or financial information.',
+   '<h1>Non-Disclosure Agreement</h1>
+<p>Date: {{date}}</p>
+<p>This Non-Disclosure Agreement ("NDA") is between Chickmont Foods Ltd. ("Company") and {{employee_name}} ("Employee").</p>
+<h2>1. Confidential Information</h2>
+<p>Confidential Information includes but is not limited to: trade secrets, production processes, feed formulations, customer lists, pricing strategies, financial data, and any proprietary operational information.</p>
+<h2>2. Obligations</h2>
+<p>The Employee agrees to:</p>
+<ul>
+<li>Not disclose Confidential Information to any third party without prior written consent.</li>
+<li>Use Confidential Information solely for the purposes of employment duties.</li>
+<li>Return all materials containing Confidential Information upon termination.</li>
+</ul>
+<h2>3. Duration</h2>
+<p>This NDA remains in effect during employment and for {{nda_duration_years}} years following termination.</p>
+<h2>4. Exceptions</h2>
+<p>Obligations do not apply to information that: (a) becomes publicly available through no fault of the Employee; (b) was known before employment; (c) is required by law to be disclosed.</p>
+<p>Signed:</p>
+<p>_________________________<br/>{{employee_name}}<br/>Date: {{signature_date}}</p>
+<p>_________________________<br/>{{hr_manager_name}}, HR Manager<br/>Chickmont Foods Ltd.<br/>Date: {{signature_date}}</p>',
+   '[{"key":"employee_name","label":"Employee Name","type":"text"},{"key":"nda_duration_years","label":"NDA Duration (years)","type":"number"},{"key":"hr_manager_name","label":"HR Manager Name","type":"text"},{"key":"date","label":"Date","type":"date"},{"key":"signature_date","label":"Signature Date","type":"date"}]',
+   '80000000-0000-0000-0000-000000000003', 'active', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('81000000-0000-0000-0000-000000000004',
+   'Policy Acknowledgment',
+   'Generic acknowledgment form for employees to confirm they have read and understood a company policy.',
+   '<h1>Policy Acknowledgment Form</h1>
+<p>Date: {{date}}</p>
+<p>I, <strong>{{employee_name}}</strong>, Employee Number <strong>{{employee_number}}</strong>, acknowledge that I have received, read, and understood the following policy:</p>
+<h2>Policy: {{policy_name}}</h2>
+<p>Effective Date: {{policy_effective_date}}</p>
+<p>I understand that:</p>
+<ul>
+<li>I am expected to comply with this policy as a condition of my employment.</li>
+<li>Violation of this policy may result in disciplinary action, up to and including termination.</li>
+<li>I may seek clarification from the HR Department if I have questions about any provision.</li>
+</ul>
+<p>Signed:</p>
+<p>_________________________<br/>{{employee_name}}<br/>{{job_title}}, {{department}}<br/>Date: {{signature_date}}</p>',
+   '[{"key":"employee_name","label":"Employee Name","type":"text"},{"key":"employee_number","label":"Employee Number","type":"text"},{"key":"policy_name","label":"Policy Name","type":"text"},{"key":"policy_effective_date","label":"Policy Effective Date","type":"date"},{"key":"job_title","label":"Job Title","type":"text"},{"key":"department","label":"Department","type":"text"},{"key":"date","label":"Date","type":"date"},{"key":"signature_date","label":"Signature Date","type":"date"}]',
+   '80000000-0000-0000-0000-000000000005', 'active', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW())
+ON CONFLICT ON CONSTRAINT hr_document_templates_org_name_unique DO NOTHING;
+
+-- ============================================================
+-- Sample Documents (linked to seed employees)
+-- ============================================================
+-- ID range: 82000000-0000-0000-0000-0000000000XX
+-- These are "virtual" documents — no actual files in storage, but the metadata
+-- records exist so the UI has data to display. storage_path references a
+-- plausible org-scoped path matching the Storage RLS convention.
+INSERT INTO hr_documents (
+  id, title, description, file_name, file_type, file_size, storage_path, mime_type,
+  category_id, tags, owner_employee_id, status, version_number, is_latest_version,
+  expires_at, template_id,
+  org_id, created_at, updated_at
+) VALUES
+  -- Company-wide policies (no owner — org-level docs)
+  ('82000000-0000-0000-0000-000000000001',
+   'Employee Handbook 2026',
+   'Comprehensive guide to company policies, benefits, and workplace expectations for all Chickmont Foods employees.',
+   'employee-handbook-2026.pdf', 'pdf', 2457600,
+   '00000000-0000-0000-0000-000000000001/hr-policies/employee-handbook-2026.pdf',
+   'application/pdf',
+   '80000000-0000-0000-0000-000000000001',
+   ARRAY['handbook', 'policies', '2026'],
+   NULL, 'active', 1, true, NULL, NULL,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('82000000-0000-0000-0000-000000000002',
+   'Code of Conduct',
+   'Standards of professional behaviour, anti-harassment policies, and ethical guidelines.',
+   'code-of-conduct.pdf', 'pdf', 524288,
+   '00000000-0000-0000-0000-000000000001/hr-policies/code-of-conduct.pdf',
+   'application/pdf',
+   '80000000-0000-0000-0000-000000000001',
+   ARRAY['conduct', 'ethics', 'policies'],
+   NULL, 'active', 1, true, NULL, NULL,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('82000000-0000-0000-0000-000000000003',
+   'Health & Safety Policy',
+   'Workplace health and safety requirements in compliance with Barbados Safety and Health at Work Act.',
+   'health-safety-policy.pdf', 'pdf', 819200,
+   '00000000-0000-0000-0000-000000000001/hr-policies/health-safety-policy.pdf',
+   'application/pdf',
+   '80000000-0000-0000-0000-000000000001',
+   ARRAY['safety', 'health', 'compliance'],
+   NULL, 'active', 1, true, NULL, NULL,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- Training document (food safety)
+  ('82000000-0000-0000-0000-000000000004',
+   'SQF Practitioner Training Manual',
+   'Safe Quality Food (SQF) practitioner training guide for processing and QA staff.',
+   'sqf-training-manual-2026.pdf', 'pdf', 3145728,
+   '00000000-0000-0000-0000-000000000001/training-materials/sqf-training-manual-2026.pdf',
+   'application/pdf',
+   '80000000-0000-0000-0000-000000000006',
+   ARRAY['sqf', 'food-safety', 'training', 'certification'],
+   NULL, 'active', 1, true,
+   '2027-03-31T23:59:59Z', NULL,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- Employee-specific: offer letter for employee #001 (Keisha Brathwaite, GM)
+  ('82000000-0000-0000-0000-000000000005',
+   'Offer Letter — Keisha Brathwaite',
+   'Signed offer letter for the General Manager position.',
+   'offer-letter-ckm-0001.pdf', 'pdf', 204800,
+   '00000000-0000-0000-0000-000000000001/contracts/offer-letter-ckm-0001.pdf',
+   'application/pdf',
+   '80000000-0000-0000-0000-000000000003',
+   ARRAY['offer-letter', 'signed'],
+   '50000000-0000-0000-0000-000000000001', 'active', 1, true, NULL,
+   '81000000-0000-0000-0000-000000000001',
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- Employee-specific: employment contract for employee #005 (Marlon Haynes, Processing Supervisor)
+  ('82000000-0000-0000-0000-000000000006',
+   'Employment Contract — Marlon Haynes',
+   'Signed employment contract for Processing Supervisor.',
+   'contract-ckm-0005.pdf', 'pdf', 307200,
+   '00000000-0000-0000-0000-000000000001/contracts/contract-ckm-0005.pdf',
+   'application/pdf',
+   '80000000-0000-0000-0000-000000000003',
+   ARRAY['contract', 'signed'],
+   '50000000-0000-0000-0000-000000000005', 'active', 1, true, NULL,
+   '81000000-0000-0000-0000-000000000002',
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- NDA for employee #003 (Dario Ifill, Operations Manager)
+  ('82000000-0000-0000-0000-000000000007',
+   'NDA — Dario Ifill',
+   'Non-disclosure agreement for the Operations Manager with access to production processes.',
+   'nda-ckm-0003.pdf', 'pdf', 153600,
+   '00000000-0000-0000-0000-000000000001/contracts/nda-ckm-0003.pdf',
+   'application/pdf',
+   '80000000-0000-0000-0000-000000000003',
+   ARRAY['nda', 'signed', 'confidentiality'],
+   '50000000-0000-0000-0000-000000000003', 'active', 1, true, NULL,
+   '81000000-0000-0000-0000-000000000003',
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- Company form: incident report template (blank)
+  ('82000000-0000-0000-0000-000000000008',
+   'Workplace Incident Report Form',
+   'Standard form for reporting workplace incidents, injuries, or near-misses.',
+   'incident-report-form.pdf', 'pdf', 102400,
+   '00000000-0000-0000-0000-000000000001/company-forms/incident-report-form.pdf',
+   'application/pdf',
+   '80000000-0000-0000-0000-000000000005',
+   ARRAY['form', 'incident', 'safety'],
+   NULL, 'active', 1, true, NULL, NULL,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- Expiring document: food handler permit for employee #010 (Rashida Sealy, QA Technician)
+  ('82000000-0000-0000-0000-000000000009',
+   'Food Handler Permit — Rashida Sealy',
+   'Ministry of Health food handler permit, required for processing floor access.',
+   'food-handler-permit-ckm-0010.pdf', 'pdf', 184320,
+   '00000000-0000-0000-0000-000000000001/employee-records/food-handler-permit-ckm-0010.pdf',
+   'application/pdf',
+   '80000000-0000-0000-0000-000000000002',
+   ARRAY['permit', 'food-handler', 'certification', 'expiring'],
+   '50000000-0000-0000-0000-000000000010', 'active', 1, true,
+   '2026-04-15T23:59:59Z', NULL,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- Draft document
+  ('82000000-0000-0000-0000-000000000010',
+   'Remote Work Policy (Draft)',
+   'Proposed policy for remote and hybrid work arrangements.',
+   'remote-work-policy-draft.docx', 'docx', 409600,
+   '00000000-0000-0000-0000-000000000001/hr-policies/remote-work-policy-draft.docx',
+   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+   '80000000-0000-0000-0000-000000000001',
+   ARRAY['draft', 'remote-work', 'policy'],
+   NULL, 'draft', 1, true, NULL, NULL,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW())
+ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- Document Expiration Alert (for the food handler permit)
+-- ============================================================
+-- ID range: 83000000-0000-0000-0000-0000000000XX
+INSERT INTO hr_document_expiration_alerts (
+  id, document_id, alert_days_before, is_recurring, status,
+  next_alert_at, alert_count,
+  org_id, created_at, updated_at
+) VALUES
+  ('83000000-0000-0000-0000-000000000001',
+   '82000000-0000-0000-0000-000000000009',
+   30, true, 'active',
+   '2026-03-16T08:00:00Z', 0,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW())
+ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- Document Access Grants (sample)
+-- ============================================================
+-- ID range: 84000000-0000-0000-0000-0000000000XX
+-- Give the HR department view access to the employee handbook
+-- Give the QA department download access to SQF training manual
+INSERT INTO hr_document_access (
+  id, document_id, grantee_type, grantee_employee_id, grantee_department_id, grantee_role,
+  access_type, org_id, granted_at
+) VALUES
+  -- All managers can view the employee handbook
+  ('84000000-0000-0000-0000-000000000001',
+   '82000000-0000-0000-0000-000000000001',
+   'role', NULL, NULL, 'manager',
+   'view',
+   '00000000-0000-0000-0000-000000000001', NOW()),
+
+  -- QA department gets download access to SQF manual
+  ('84000000-0000-0000-0000-000000000002',
+   '82000000-0000-0000-0000-000000000004',
+   'department', NULL, '30000000-0000-0000-0000-000000000009', NULL,
+   'download',
+   '00000000-0000-0000-0000-000000000001', NOW()),
+
+  -- Processing department gets download access to SQF manual
+  ('84000000-0000-0000-0000-000000000003',
+   '82000000-0000-0000-0000-000000000004',
+   'department', NULL, '30000000-0000-0000-0000-000000000004', NULL,
+   'download',
+   '00000000-0000-0000-0000-000000000001', NOW()),
+
+  -- Keisha Brathwaite (GM) has manage access to her own offer letter
+  ('84000000-0000-0000-0000-000000000004',
+   '82000000-0000-0000-0000-000000000005',
+   'employee', '50000000-0000-0000-0000-000000000001', NULL, NULL,
+   'manage',
+   '00000000-0000-0000-0000-000000000001', NOW())
+ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- Document Acknowledgments (sample — employees acknowledged handbook)
+-- ============================================================
+-- ID range: 85000000-0000-0000-0000-0000000000XX
+INSERT INTO hr_document_acknowledgments (
+  id, document_id, employee_id, acknowledged_at, ip_address, notes, org_id
+) VALUES
+  ('85000000-0000-0000-0000-000000000001',
+   '82000000-0000-0000-0000-000000000001',
+   '50000000-0000-0000-0000-000000000001',
+   NOW() - INTERVAL '10 days', '192.168.1.100', NULL,
+   '00000000-0000-0000-0000-000000000001'),
+
+  ('85000000-0000-0000-0000-000000000002',
+   '82000000-0000-0000-0000-000000000001',
+   '50000000-0000-0000-0000-000000000003',
+   NOW() - INTERVAL '9 days', '192.168.1.101', NULL,
+   '00000000-0000-0000-0000-000000000001'),
+
+  ('85000000-0000-0000-0000-000000000003',
+   '82000000-0000-0000-0000-000000000001',
+   '50000000-0000-0000-0000-000000000005',
+   NOW() - INTERVAL '8 days', '192.168.1.102', NULL,
+   '00000000-0000-0000-0000-000000000001'),
+
+  -- Code of conduct acknowledgments
+  ('85000000-0000-0000-0000-000000000004',
+   '82000000-0000-0000-0000-000000000002',
+   '50000000-0000-0000-0000-000000000001',
+   NOW() - INTERVAL '10 days', '192.168.1.100', NULL,
+   '00000000-0000-0000-0000-000000000001'),
+
+  ('85000000-0000-0000-0000-000000000005',
+   '82000000-0000-0000-0000-000000000002',
+   '50000000-0000-0000-0000-000000000003',
+   NOW() - INTERVAL '9 days', '192.168.1.101', NULL,
+   '00000000-0000-0000-0000-000000000001')
+ON CONFLICT DO NOTHING;
