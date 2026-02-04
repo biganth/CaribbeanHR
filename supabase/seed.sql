@@ -1557,3 +1557,172 @@ VALUES
    'Review office-specific emergency procedures, locate first aid supplies, and learn the office warden and floor marshal assignments.',
    'first_month', 'compliance', 'employee', NULL, 9, 21, true, false,
    '00000000-0000-0000-0000-000000000001', NOW(), NOW());
+
+-- ============================================================
+-- Stage 5: Self-Service Portal — Seed Data
+-- ============================================================
+
+-- ============================================================
+-- Announcements
+-- ============================================================
+INSERT INTO hr_announcements (
+  id, title, content, target_audience, priority, is_pinned, show_on_dashboard,
+  publish_at, expires_at, status, requires_acknowledgment, org_id, created_at, updated_at
+) VALUES
+  -- 1. Welcome / company info (pinned)
+  ('70000000-0000-0000-0000-000000000001',
+   'Welcome to the Chickmont Foods Employee Portal',
+   E'Welcome to our new Employee Self-Service Portal! This portal gives you access to:\n\n- **Your Profile** — View and update personal details\n- **Time Off** — Request leave and check balances\n- **Company Directory** — Find colleagues across all locations\n- **Company Resources** — Policies, forms, and helpful links\n- **Announcements** — Stay up to date with company news\n\nIf you need help getting started, contact HR at hr@chickmontfoods.com or ext. 8100.',
+   'all', 'normal', true, true,
+   '2026-01-06 08:00:00+00', NULL,
+   'published', false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- 2. Policy update (requires acknowledgment)
+  ('70000000-0000-0000-0000-000000000002',
+   'Updated Leave Policy — Effective 1 February 2026',
+   E'Please review the updated company leave policy. Key changes:\n\n1. **Personal leave** increased from 3 to 4 days per year for employees with 2+ years of service.\n2. **Bereavement leave** now covers extended family members (aunts, uncles, cousins) for 1 day.\n3. **Half-day requests** can now be submitted for all leave types.\n\nThe full updated policy is available in Company Resources. All employees must acknowledge they have read this update.',
+   'all', 'high', false, true,
+   '2026-01-20 08:00:00+00', '2026-03-31 23:59:59+00',
+   'published', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- 3. Holiday schedule
+  ('70000000-0000-0000-0000-000000000003',
+   '2026 Public Holiday Schedule — Barbados',
+   E'The following public holidays will be observed by Chickmont Foods in 2026:\n\n| Date | Holiday |\n|------|--------|\n| 1 Jan | New Year''s Day |\n| 21 Jan | Errol Barrow Day |\n| 3 Apr | Good Friday |\n| 6 Apr | Easter Monday |\n| 28 Apr | National Heroes Day |\n| 1 May | May Day |\n| 1 Jun | Whit Monday |\n| 1 Aug | Emancipation Day |\n| 3 Aug | Kadooment Day |\n| 30 Nov | Independence Day |\n| 25 Dec | Christmas Day |\n| 26 Dec | Boxing Day |\n\nWhen a holiday falls on a Sunday, the following Monday will be observed. Processing plant shift schedules for holiday periods will be posted separately by department managers.',
+   'all', 'normal', false, true,
+   '2026-01-02 08:00:00+00', '2026-12-31 23:59:59+00',
+   'published', false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- 4. Benefits enrollment
+  ('70000000-0000-0000-0000-000000000004',
+   'Open Benefits Enrollment — February 2026',
+   E'Open enrollment for the 2026-2027 benefits year begins **3 February** and closes **28 February**.\n\n**What you need to do:**\n1. Review your current benefit selections in the HR portal\n2. Update dependents if there have been any life changes\n3. Select or change your health plan tier (Individual, Individual + Spouse, Family)\n4. Confirm your NIS contributions are correct\n\n**New this year:**\n- Vision care add-on now available\n- Increased employer contribution to group health from 60% to 65%\n\nContact Keisha Holder in HR (ext. 8102) with questions.',
+   'all', 'high', false, true,
+   '2026-02-01 08:00:00+00', '2026-02-28 23:59:59+00',
+   'published', true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  -- 5. IT maintenance notice (draft)
+  ('70000000-0000-0000-0000-000000000005',
+   'Scheduled System Maintenance — 15 February',
+   E'The IT department will perform scheduled maintenance on the following systems:\n\n- **Employee Portal** — unavailable Saturday 15 Feb, 10pm–2am\n- **Email** — brief interruption expected around 11pm\n- **VPN** — no impact expected\n\nPlease save any pending work before 10pm on Saturday. Contact IT at ext. 8200 or it@chickmontfoods.com if you experience issues after maintenance.',
+   'all', 'normal', false, true,
+   '2026-02-14 08:00:00+00', '2026-02-16 23:59:59+00',
+   'draft', false,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW())
+ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- Company Resources
+-- ============================================================
+INSERT INTO hr_company_resources (
+  id, title, description, url, category, icon, visibility, display_order,
+  is_featured, is_active, org_id, created_at, updated_at
+) VALUES
+  ('71000000-0000-0000-0000-000000000001',
+   'Employee Handbook',
+   'Complete company policies, code of conduct, and workplace guidelines for all Chickmont Foods employees.',
+   'https://intranet.chickmontfoods.com/docs/employee-handbook-2026.pdf',
+   'policy', 'BookOpen', 'all', 1, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('71000000-0000-0000-0000-000000000002',
+   'Leave & Attendance Policy',
+   'Detailed leave entitlements, absence reporting procedures, and attendance expectations per Barbados labour law.',
+   'https://intranet.chickmontfoods.com/docs/leave-policy-2026.pdf',
+   'policy', 'Calendar', 'all', 2, false, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('71000000-0000-0000-0000-000000000003',
+   'Health & Safety Manual',
+   'Workplace health and safety guidelines, SQF/HACCP procedures, and emergency protocols for all facilities.',
+   'https://intranet.chickmontfoods.com/docs/health-safety-manual.pdf',
+   'policy', 'ShieldCheck', 'all', 3, false, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('71000000-0000-0000-0000-000000000004',
+   'Benefits Portal',
+   'Access your health insurance, NIS information, and other employee benefits. Manage dependents and claims.',
+   'https://benefits.chickmontfoods.com',
+   'benefit', 'Heart', 'all', 4, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('71000000-0000-0000-0000-000000000005',
+   'Expense Reimbursement Form',
+   'Submit expense claims for travel, meals, and business-related purchases. Attach receipts in BBD.',
+   'https://intranet.chickmontfoods.com/forms/expense-reimbursement.pdf',
+   'form', 'Receipt', 'all', 5, false, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('71000000-0000-0000-0000-000000000006',
+   'IT Equipment Request Form',
+   'Request new or replacement computer equipment, software licenses, or mobile devices.',
+   'https://intranet.chickmontfoods.com/forms/it-equipment-request.pdf',
+   'form', 'Monitor', 'all', 6, false, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('71000000-0000-0000-0000-000000000007',
+   'IT Helpdesk',
+   'Submit support tickets for technical issues, password resets, and system access requests.',
+   'https://helpdesk.chickmontfoods.com',
+   'tool', 'Headset', 'all', 7, true, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('71000000-0000-0000-0000-000000000008',
+   'Org Chart',
+   'View the company organizational structure, reporting lines, and department hierarchy.',
+   '/org-chart',
+   'tool', 'Network', 'all', 8, false, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('71000000-0000-0000-0000-000000000009',
+   'Food Safety Training Portal',
+   'Mandatory SQF and HACCP training modules for processing and quality staff. Track your certifications.',
+   'https://training.chickmontfoods.com/food-safety',
+   'training', 'GraduationCap', 'department', 9, false, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+
+  ('71000000-0000-0000-0000-000000000010',
+   'HR Department Contact',
+   'Reach the HR team for employment enquiries, benefits questions, or workplace concerns. Open 8am–4:30pm Mon–Fri.',
+   'mailto:hr@chickmontfoods.com',
+   'contact', 'Phone', 'all', 10, false, true,
+   '00000000-0000-0000-0000-000000000001', NOW(), NOW())
+ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- Directory Privacy Defaults (all 25 seed employees)
+-- ============================================================
+INSERT INTO hr_directory_privacy (
+  id, employee_id, show_personal_email, show_personal_phone, show_mobile_phone,
+  show_birthday, show_work_anniversary, org_id, created_at, updated_at
+) VALUES
+  ('72000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000002', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000003', '50000000-0000-0000-0000-000000000003', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000004', '50000000-0000-0000-0000-000000000004', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000005', '50000000-0000-0000-0000-000000000005', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000006', '50000000-0000-0000-0000-000000000006', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000007', '50000000-0000-0000-0000-000000000007', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000008', '50000000-0000-0000-0000-000000000008', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000009', '50000000-0000-0000-0000-000000000009', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000010', '50000000-0000-0000-0000-000000000010', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000011', '50000000-0000-0000-0000-000000000011', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000012', '50000000-0000-0000-0000-000000000012', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000013', '50000000-0000-0000-0000-000000000013', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000014', '50000000-0000-0000-0000-000000000014', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000015', '50000000-0000-0000-0000-000000000015', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000016', '50000000-0000-0000-0000-000000000016', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000017', '50000000-0000-0000-0000-000000000017', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000018', '50000000-0000-0000-0000-000000000018', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000019', '50000000-0000-0000-0000-000000000019', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000020', '50000000-0000-0000-0000-000000000020', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000021', '50000000-0000-0000-0000-000000000021', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000022', '50000000-0000-0000-0000-000000000022', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000023', '50000000-0000-0000-0000-000000000023', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000024', '50000000-0000-0000-0000-000000000024', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW()),
+  ('72000000-0000-0000-0000-000000000025', '50000000-0000-0000-0000-000000000025', false, false, true, true, true, '00000000-0000-0000-0000-000000000001', NOW(), NOW())
+ON CONFLICT ON CONSTRAINT hr_directory_privacy_employee_id_unique DO NOTHING;

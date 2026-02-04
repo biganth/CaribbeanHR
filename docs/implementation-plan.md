@@ -534,8 +534,8 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 | 5.15 | Company resources page — categorized links and documents | 2h | |
 | 5.16 | Resources admin — CRUD for company resources | 2h | |
 | 5.17 | Birthday/anniversary widgets on dashboard | 2h | Query employees by birth month/day, hire month/day |
-| 5.18 | Seed: sample announcements, resources | 1h | |
-| 5.19 | RLS safety-net policies for notifications, self-service tables | 1h | |
+| 5.18 | Seed: sample announcements, resources | 1h | **DONE** — Issue #97. 5 announcements (welcome, leave policy, holidays, benefits enrollment, IT maintenance draft), 10 company resources (3 policies, 1 benefit, 2 forms, 2 tools, 1 training, 1 contact), directory privacy defaults for all 25 seed employees. |
+| 5.19 | RLS safety-net policies for notifications, self-service tables | 1h | **DONE** — Issue #97. Migration `0005_rls_stage5_self_service.sql`: tenant isolation on all 8 Stage 5 tables. Notifications + notification_preferences enforce own-record access via `auth.uid()`. Immutable tables (self_service_actions, announcement_acknowledgments) have no UPDATE/DELETE policies. Fine-grained role checks (HR vs employee) handled in TypeScript layer per ADR-003. |
 
 **Total: ~46 hours (≈ 6 days)**
 
