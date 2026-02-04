@@ -33,3 +33,10 @@ export * from "./notification-preferences";
 export * from "./announcements";
 export * from "./directory-privacy";
 export * from "./company-resources";
+
+// Stage 6: Document Management
+export * from "./document-categories";
+export * from "./documents";
+export * from "./document-templates";
+export * from "./signature-requests";
+export * from "./document-expiration-alerts";

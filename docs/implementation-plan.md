@@ -596,8 +596,8 @@ design (HR, Feed Mill, Hatchery, Breeder, etc.).
 
 | # | Task | Effort | Notes |
 |---|------|--------|-------|
-| 6.1 | Define Drizzle schema: all 9 document tables | 4h | Include GIN index on tags array |
-| 6.2 | Generate + apply migration 006 | 1h | |
+| 6.1 | Define Drizzle schema: all 9 document tables | 4h | **DONE** — Issue #87. 5 schema files: `document-categories.ts`, `documents.ts` (+ access, access_log, acknowledgments), `document-templates.ts`, `signature-requests.ts` (+ recipients), `document-expiration-alerts.ts`. 9 enums, 9 tables, 32 indexes, 22 FKs. All tables follow `hr_` prefix, orgId multi-tenancy, audit columns pattern. |
+| 6.2 | Generate + apply migration 006 | 1h | **DONE** — Issue #87. Migration `0004_giant_starjammers.sql`. |
 | 6.3 | Configure Supabase Storage buckets: `documents` (private), `profile-photos` (public), `signatures` (private) | 1h | Via Supabase Dashboard or SQL |
 | 6.4 | Build service: `documents.ts` — upload, download, list, version, archive | 5h | Supabase Storage for files + Drizzle for metadata |
 | 6.5 | Build service: `document-access.ts` — grant, revoke, check access | 3h | TypeScript access checking with multi-level fallback (document → category → role) |
