@@ -34,6 +34,8 @@ const fakeCtx: AuthContext = {
   userId: "user-123",
   email: "test@example.com",
   orgId: "org-456",
+  employeeId: "emp-789",
+  role: "employee",
   userMetadata: { full_name: "Test User" },
 };
 

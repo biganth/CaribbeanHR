@@ -10,6 +10,7 @@ import {
   Briefcase,
   Clock,
   UserPlus,
+  ClipboardCheck,
   FolderOpen,
   FileText,
   Settings,
@@ -46,6 +47,7 @@ const hrMenuItems = [
   { href: "/job-titles", title: "Job Titles", icon: Briefcase },
   { href: "/time-off", title: "Time Off", icon: Clock },
   { href: "/onboarding", title: "Onboarding", icon: UserPlus },
+  { href: "/change-requests", title: "Change Requests", icon: ClipboardCheck },
   { href: "/documents", title: "Documents", icon: FolderOpen },
   { href: "/reports", title: "Reports", icon: FileText },
 ];

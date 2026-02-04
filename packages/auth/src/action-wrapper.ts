@@ -11,6 +11,8 @@ export interface AuthContext {
   userId: string;
   email: string;
   orgId: string;
+  employeeId: string | null;
+  role: string;
   userMetadata: Record<string, unknown>;
 }
 
@@ -85,7 +87,11 @@ export function withAuth<TInput, TOutput>(
 
       const { eq } = await import("drizzle-orm");
       const [profile] = await db
-        .select({ orgId: profiles.orgId })
+        .select({
+          orgId: profiles.orgId,
+          employeeId: profiles.employeeId,
+          role: profiles.role,
+        })
         .from(profiles)
         .where(eq(profiles.id, user.id))
         .limit(1);
@@ -116,6 +122,8 @@ export function withAuth<TInput, TOutput>(
         userId: user.id,
         email: user.email ?? "",
         orgId: profile.orgId,
+        employeeId: profile.employeeId,
+        role: profile.role,
         userMetadata: (user.user_metadata ?? {}) as Record<string, unknown>,
       };
 

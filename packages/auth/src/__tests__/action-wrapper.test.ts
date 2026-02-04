@@ -24,7 +24,11 @@ vi.mock("../rbac", () => ({
 }));
 
 // Mock profile query result — controls orgId resolution
-let mockProfileResult: { orgId: string | null }[] = [{ orgId: "org-456" }];
+let mockProfileResult: {
+  orgId: string | null;
+  employeeId: string | null;
+  role: string;
+}[] = [{ orgId: "org-456", employeeId: "emp-789", role: "employee" }];
 
 function createMockDb() {
   const chain = {
@@ -40,7 +44,12 @@ const mockDb = createMockDb();
 
 vi.mock("@poultry-pro/db", () => ({
   db: mockDb,
-  profiles: { id: "profiles.id", orgId: "profiles.orgId" },
+  profiles: {
+    id: "profiles.id",
+    orgId: "profiles.orgId",
+    employeeId: "profiles.employeeId",
+    role: "profiles.role",
+  },
 }));
 
 vi.mock("drizzle-orm", () => ({
@@ -69,7 +78,9 @@ function makeAction<TInput, TOutput>(
 describe("withAuth", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockProfileResult = [{ orgId: "org-456" }];
+    mockProfileResult = [
+      { orgId: "org-456", employeeId: "emp-789", role: "employee" },
+    ];
     // Reset the mock chain methods
     mockDb.select.mockReturnThis();
     mockDb.from.mockReturnThis();
@@ -107,7 +118,7 @@ describe("withAuth", () => {
 
   it("returns error when profile orgId is null", async () => {
     mockGetUser.mockResolvedValue({ data: { user: fakeUser } });
-    mockProfileResult = [{ orgId: null }];
+    mockProfileResult = [{ orgId: null, employeeId: null, role: "employee" }];
 
     const action = makeAction(async () => "should not run");
     const wrapped = withAuth(action);
