@@ -1,15 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
+import { createChain, drizzleOperators } from "../test-utils";
 
-// Mock drizzle-orm — provide eq/and/sql as identity functions for testing
-vi.mock("drizzle-orm", () => ({
-  eq: (a: unknown, b: unknown) => ({ op: "eq", a, b }),
-  and: (...args: unknown[]) => ({ op: "and", args }),
-  sql: (strings: TemplateStringsArray, ...values: unknown[]) => ({
-    op: "sql",
-    strings: [...strings],
-    values,
-  }),
-}));
+// Mock drizzle-orm with shared operators
+vi.mock("drizzle-orm", () => drizzleOperators);
 
 // Mock @poultry-pro/db schema tables — provide table references
 vi.mock("@poultry-pro/db", () => ({
@@ -31,26 +24,12 @@ vi.mock("@poultry-pro/db", () => ({
 
 import { hasRole, hasPermission, canAccess, getUserPermissions } from "../rbac";
 
-// Mock db that tracks queries
 function createMockDb(returnRows: Record<string, unknown>[] = []) {
-  const chainable = {
-    select: vi.fn().mockReturnThis(),
-    from: vi.fn().mockReturnThis(),
-    innerJoin: vi.fn().mockReturnThis(),
-    where: vi.fn().mockReturnThis(),
-    limit: vi.fn().mockResolvedValue(returnRows),
+  const chain = createChain(returnRows);
+  const db = {
+    select: vi.fn(() => chain),
   };
-  // When no .limit() is called, the where() should resolve as thenable
-  chainable.where.mockImplementation(() => {
-    const proxy = {
-      ...chainable,
-      limit: vi.fn().mockResolvedValue(returnRows),
-      then: (resolve: (v: unknown) => void) => resolve(returnRows),
-    };
-    return proxy;
-  });
-  chainable.select.mockReturnValue(chainable);
-  return chainable as any;
+  return db as any;
 }
 
 describe("hasRole", () => {

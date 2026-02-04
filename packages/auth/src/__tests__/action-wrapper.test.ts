@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { createChain, drizzleOperators } from "../test-utils";
 
 // --- Mocks -----------------------------------------------------------
 
@@ -30,17 +31,10 @@ let mockProfileResult: {
   role: string;
 }[] = [{ orgId: "org-456", employeeId: "emp-789", role: "employee" }];
 
-function createMockDb() {
-  const chain = {
-    select: vi.fn().mockReturnThis(),
-    from: vi.fn().mockReturnThis(),
-    where: vi.fn().mockReturnThis(),
-    limit: vi.fn(() => mockProfileResult),
-  };
-  return chain;
-}
-
-const mockDb = createMockDb();
+// Build a flat chain that acts as both `db` and the query chain
+const mockDb = createChain();
+mockDb.select = vi.fn(() => mockDb);
+mockDb.limit = vi.fn(() => mockProfileResult);
 
 vi.mock("@poultry-pro/db", () => ({
   db: mockDb,
@@ -52,9 +46,7 @@ vi.mock("@poultry-pro/db", () => ({
   },
 }));
 
-vi.mock("drizzle-orm", () => ({
-  eq: vi.fn((...args: unknown[]) => args),
-}));
+vi.mock("drizzle-orm", () => drizzleOperators);
 
 // --- Import after mocks ---------------------------------------------
 import { withAuth } from "../action-wrapper";
@@ -82,9 +74,9 @@ describe("withAuth", () => {
       { orgId: "org-456", employeeId: "emp-789", role: "employee" },
     ];
     // Reset the mock chain methods
-    mockDb.select.mockReturnThis();
-    mockDb.from.mockReturnThis();
-    mockDb.where.mockReturnThis();
+    mockDb.select.mockImplementation(() => mockDb);
+    mockDb.from.mockImplementation(() => mockDb);
+    mockDb.where.mockImplementation(() => mockDb);
     mockDb.limit.mockImplementation(() => mockProfileResult);
   });
 
