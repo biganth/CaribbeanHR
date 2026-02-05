@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { Search as SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSearch } from "./search-provider";
