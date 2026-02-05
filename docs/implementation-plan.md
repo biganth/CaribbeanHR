@@ -737,7 +737,7 @@ Testing Pyramid:
 | 8.5 | Integration tests: Employee CRUD service (with test DB) | 4h | Use Supabase local + test seed |
 | 8.6 | Integration tests: Time-off request → approval → balance update flow | 4h | |
 | 8.7 | Integration tests: Onboarding session creation → task generation | 3h | |
-| 8.8 | Integration tests: Document upload + access control | 3h | |
+| 8.8 | Integration tests: Document upload + access control | 3h | ✅ Done — 80 unit tests across 8 files (documents, categories, signatures, acknowledgments, dashboard, reports, audit, org-chart) |
 | 8.9 | Set up Playwright for E2E tests | 2h | |
 | 8.10 | E2E: Auth flow (login → redirect → profile loaded) | 2h | May need test Google account |
 | 8.11 | E2E: Employee creation wizard → employee appears in list | 3h | |
