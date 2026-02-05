@@ -32,14 +32,19 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Sign out</AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogTitle>
             Are you sure you want to sign out?
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            You will need to sign in again to access your account.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleSignOut}>
+          <AlertDialogAction
+            onClick={handleSignOut}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          >
             Sign out
           </AlertDialogAction>
         </AlertDialogFooter>
