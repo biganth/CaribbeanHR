@@ -15,10 +15,12 @@ import {
   Bird,
 } from "lucide-react";
 
+import { useTheme } from "next-themes";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { Header } from "@/components/layout/header";
 import { Search } from "@/components/layout/search";
 import { SearchProvider } from "@/components/layout/search-provider";
+import { CommandMenu, type NavGroup } from "@/components/layout/command-menu";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { ProfileDropdown } from "@/components/layout/profile-dropdown";
 import { NavUser } from "@/components/layout/nav-user";
@@ -53,12 +55,24 @@ const settingsMenuItems = [
   { href: "/portal/settings/privacy", title: "Privacy", icon: Shield },
 ];
 
+const commandNavGroups: NavGroup[] = [
+  {
+    title: "Portal",
+    items: portalMenuItems.map((item) => ({ title: item.title, url: item.href, icon: item.icon })),
+  },
+  {
+    title: "Settings",
+    items: settingsMenuItems.map((item) => ({ title: item.title, url: item.href, icon: item.icon })),
+  },
+];
+
 export default function PortalLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { setTheme } = useTheme();
 
   return (
     <SearchProvider>
@@ -142,6 +156,7 @@ export default function PortalLayout({
           </main>
         </SidebarInset>
       </SidebarProvider>
+      <CommandMenu navGroups={commandNavGroups} onThemeChange={setTheme} />
     </SearchProvider>
   );
 }
