@@ -98,9 +98,9 @@ describe("SignOutDialog", () => {
 
     const treeStr = JSON.stringify(result);
     // Title text
-    expect(treeStr).toContain("Sign out");
-    // Description text
     expect(treeStr).toContain("Are you sure you want to sign out?");
+    // Description text
+    expect(treeStr).toContain("You will need to sign in again to access your account.");
   });
 
   it("contains Cancel and Sign out action buttons", () => {
@@ -111,8 +111,6 @@ describe("SignOutDialog", () => {
 
     const treeStr = JSON.stringify(result);
     expect(treeStr).toContain("Cancel");
-    // There should be two "Sign out" strings: title and action button
-    const signOutMatches = treeStr.match(/Sign out/g);
-    expect(signOutMatches?.length).toBeGreaterThanOrEqual(2);
+    expect(treeStr).toContain("Sign out");
   });
 });
