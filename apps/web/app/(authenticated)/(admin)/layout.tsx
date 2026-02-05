@@ -25,6 +25,12 @@ import {
   Shield,
 } from "lucide-react";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import { Header } from "@/components/layout/header";
+import { Search } from "@/components/layout/search";
+import { SearchProvider } from "@/components/layout/search-provider";
+import { ThemeSwitch } from "@/components/theme-switch";
+import { ProfileDropdown } from "@/components/layout/profile-dropdown";
+import { NavUser } from "@/components/layout/nav-user";
 import {
   Sidebar,
   SidebarContent,
@@ -37,8 +43,8 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarInset,
-  SidebarTrigger,
   SidebarFooter,
+  SidebarRail,
 } from "@/components/ui/sidebar";
 
 const hrMenuItems = [
@@ -60,6 +66,13 @@ const hrMenuItems = [
   { href: "/audit-log", title: "Audit Log", icon: Shield },
 ];
 
+const settingsMenuItems = [
+  { href: "/settings", title: "Settings", icon: Settings },
+  { href: "/settings/custom-fields", title: "Custom Fields", icon: SlidersHorizontal },
+  { href: "/settings/notifications", title: "Notifications", icon: Bell },
+  { href: "/settings/document-categories", title: "Doc Categories", icon: FolderOpen },
+];
+
 export default function AdminLayout({
   children,
 }: {
@@ -68,108 +81,90 @@ export default function AdminLayout({
   const pathname = usePathname();
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <div className="flex items-center gap-2 px-4 py-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Bird className="h-4 w-4" />
+    <SearchProvider>
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarHeader>
+            <div className="flex items-center gap-2 px-4 py-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Bird className="h-4 w-4" />
+              </div>
+              <div className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-semibold">Poultry Pro</span>
+                <span className="truncate text-xs text-muted-foreground">
+                  Human Resources
+                </span>
+              </div>
             </div>
-            <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-semibold">Poultry Pro</span>
-              <span className="truncate text-xs text-muted-foreground">
-                Human Resources
-              </span>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>HR Module</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {hrMenuItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={
+                          item.href === "/dashboard"
+                            ? pathname === item.href
+                            : item.href === "/documents"
+                              ? pathname.startsWith("/documents") &&
+                                !pathname.startsWith("/documents/signatures")
+                              : pathname.startsWith(item.href)
+                        }
+                      >
+                        <Link href={item.href}>
+                          <item.icon className="h-4 w-4" />
+                          <span>{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+            <SidebarGroup>
+              <SidebarGroupLabel>Settings</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {settingsMenuItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={pathname === item.href}
+                      >
+                        <Link href={item.href}>
+                          <item.icon className="h-4 w-4" />
+                          <span>{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+          <SidebarFooter>
+            <NavUser />
+          </SidebarFooter>
+          <SidebarRail />
+        </Sidebar>
+        <SidebarInset className="flex flex-col min-w-0">
+          <Header fixed>
+            <Search />
+            <div className="ml-auto flex items-center gap-2">
+              <NotificationBell />
+              <ThemeSwitch />
+              <ProfileDropdown />
             </div>
-          </div>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>HR Module</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {hrMenuItems.map((item) => (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={
-                        item.href === "/dashboard"
-                          ? pathname === item.href
-                          : item.href === "/documents"
-                            ? pathname.startsWith("/documents") &&
-                              !pathname.startsWith("/documents/signatures")
-                            : pathname.startsWith(item.href)
-                      }
-                    >
-                      <Link href={item.href}>
-                        <item.icon className="h-4 w-4" />
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === "/settings"}
-              >
-                <Link href="/settings">
-                  <Settings className="h-4 w-4" />
-                  <span>Settings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === "/settings/custom-fields"}
-              >
-                <Link href="/settings/custom-fields">
-                  <SlidersHorizontal className="h-4 w-4" />
-                  <span>Custom Fields</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === "/settings/notifications"}
-              >
-                <Link href="/settings/notifications">
-                  <Bell className="h-4 w-4" />
-                  <span>Notifications</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === "/settings/document-categories"}
-              >
-                <Link href="/settings/document-categories">
-                  <FolderOpen className="h-4 w-4" />
-                  <span>Doc Categories</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset className="flex flex-col min-w-0">
-        <header className="flex h-12 shrink-0 items-center justify-between border-b px-4">
-          <SidebarTrigger className="-ml-1" />
-          <NotificationBell />
-        </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8 min-w-0 overflow-x-auto">
-          {children}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+          </Header>
+          <main className="flex-1 p-4 md:p-6 lg:p-8 min-w-0 overflow-x-auto">
+            {children}
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+    </SearchProvider>
   );
 }
