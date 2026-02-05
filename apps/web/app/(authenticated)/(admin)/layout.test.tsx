@@ -30,6 +30,16 @@ vi.mock("@/components/layout/search-provider", () => ({
     React.createElement("div", { "data-testid": "search-provider" }, children)),
 }));
 
+vi.mock("@/components/layout/command-menu", () => ({
+  CommandMenu: vi.fn((props: Record<string, unknown>) =>
+    React.createElement("div", { "data-testid": "command-menu", ...props })),
+}));
+
+const mockSetTheme = vi.fn();
+vi.mock("next-themes", () => ({
+  useTheme: () => ({ setTheme: mockSetTheme, theme: "light" }),
+}));
+
 vi.mock("@/components/theme-switch", () => ({
   ThemeSwitch: vi.fn(() => React.createElement("div", { "data-testid": "theme-switch" })),
 }));
@@ -71,6 +81,7 @@ vi.mock("@/components/ui/sidebar", () => ({
 }));
 
 import AdminLayout from "./layout";
+import { CommandMenu } from "@/components/layout/command-menu";
 import { SearchProvider } from "@/components/layout/search-provider";
 import { Header } from "@/components/layout/header";
 import { Search } from "@/components/layout/search";
@@ -215,5 +226,28 @@ describe("AdminLayout", () => {
     const mainChildren = React.Children.toArray(main.props.children);
     const childDiv = mainChildren[0] as React.ReactElement;
     expect(childDiv.props.children).toBe("Page Content");
+  });
+
+  it("renders CommandMenu with nav groups and theme change handler", () => {
+    const result = render();
+    const commandMenu = findByType(result, CommandMenu);
+    expect(commandMenu).not.toBeNull();
+    expect(commandMenu!.props.navGroups).toHaveLength(2);
+    expect(commandMenu!.props.navGroups[0].title).toBe("HR Module");
+    expect(commandMenu!.props.navGroups[1].title).toBe("Settings");
+    expect(commandMenu!.props.onThemeChange).toBe(mockSetTheme);
+  });
+
+  it("passes correct nav items to CommandMenu", () => {
+    const result = render();
+    const commandMenu = findByType(result, CommandMenu);
+    const hrItems = commandMenu!.props.navGroups[0].items;
+    expect(hrItems[0]).toEqual(
+      expect.objectContaining({ title: "Dashboard", url: "/dashboard" })
+    );
+    const settingsItems = commandMenu!.props.navGroups[1].items;
+    expect(settingsItems[0]).toEqual(
+      expect.objectContaining({ title: "Settings", url: "/settings" })
+    );
   });
 });
