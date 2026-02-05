@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import React from "react";
 
 // Mock next/headers cookies
 const mockCookieStore = {
@@ -29,11 +30,9 @@ vi.mock("@poultry-pro/auth", () => ({
   })),
 }));
 
-// Mock the AuthHeader component
-vi.mock("./auth-header", () => ({
-  AuthHeader: ({ displayName, avatarUrl }: { displayName: string; avatarUrl?: string }) => (
-    `AuthHeader:${displayName}:${avatarUrl ?? "no-avatar"}`
-  ),
+// Mock UserProvider as passthrough
+vi.mock("@/components/user-provider", () => ({
+  UserProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
 
 import AuthenticatedLayout from "./layout";
@@ -53,7 +52,7 @@ describe("AuthenticatedLayout", () => {
     expect(mockRedirect).toHaveBeenCalledWith("/login");
   });
 
-  it("renders children when user is authenticated", async () => {
+  it("renders children wrapped in UserProvider when user is authenticated", async () => {
     mockGetUser.mockResolvedValue({
       data: {
         user: {
@@ -71,7 +70,17 @@ describe("AuthenticatedLayout", () => {
       children: "dashboard content" as unknown as React.ReactNode,
     });
 
+    // Check that result is a React element with expected UserProvider props
     expect(result).toBeTruthy();
+    expect(React.isValidElement(result)).toBe(true);
+    if (React.isValidElement(result)) {
+      expect(result.props).toMatchObject({
+        displayName: "Test User",
+        avatarUrl: "https://example.com/avatar.jpg",
+        email: "test@example.com",
+        children: "dashboard content",
+      });
+    }
     expect(mockRedirect).not.toHaveBeenCalled();
   });
 
@@ -91,6 +100,12 @@ describe("AuthenticatedLayout", () => {
     });
 
     expect(result).toBeTruthy();
+    if (React.isValidElement(result)) {
+      expect(result.props).toMatchObject({
+        displayName: "test@example.com",
+        email: "test@example.com",
+      });
+    }
     expect(mockRedirect).not.toHaveBeenCalled();
   });
 
@@ -110,5 +125,9 @@ describe("AuthenticatedLayout", () => {
     });
 
     expect(result).toBeTruthy();
+    if (React.isValidElement(result)) {
+      expect(result.props.displayName).toBe("User");
+      expect(result.props.email).toBeUndefined();
+    }
   });
 });

@@ -2,14 +2,14 @@ import React from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerClient } from "@poultry-pro/auth";
-import { AuthHeader } from "./auth-header";
+import { UserProvider } from "@/components/user-provider";
 
 /**
  * Authenticated layout wrapper.
  *
  * Checks for a valid Supabase session on every request.
  * If no session exists the user is redirected to /login.
- * Otherwise renders children with a header showing user info and logout.
+ * Otherwise wraps children in UserProvider with user data.
  */
 export default async function AuthenticatedLayout({
   children,
@@ -48,9 +48,12 @@ export default async function AuthenticatedLayout({
     user.user_metadata?.avatar_url ?? user.user_metadata?.picture;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <AuthHeader displayName={displayName} avatarUrl={avatarUrl} />
-      <main className="flex-1">{children}</main>
-    </div>
+    <UserProvider
+      displayName={displayName}
+      avatarUrl={avatarUrl}
+      email={user.email ?? undefined}
+    >
+      {children}
+    </UserProvider>
   );
 }
