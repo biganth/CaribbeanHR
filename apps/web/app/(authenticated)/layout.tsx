@@ -9,7 +9,7 @@ import { UserProvider } from "@/components/user-provider";
  *
  * Checks for a valid Supabase session on every request.
  * If no session exists the user is redirected to /login.
- * Otherwise wraps children in UserProvider with user data.
+ * Otherwise wraps children in a UserProvider with user context.
  */
 export default async function AuthenticatedLayout({
   children,

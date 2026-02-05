@@ -30,12 +30,13 @@ vi.mock("@poultry-pro/auth", () => ({
   })),
 }));
 
-// Mock UserProvider as passthrough
+// Mock the UserProvider to capture props via React element inspection
 vi.mock("@/components/user-provider", () => ({
-  UserProvider: ({ children }: { children: React.ReactNode }) => children,
+  UserProvider: vi.fn(),
 }));
 
 import AuthenticatedLayout from "./layout";
+import { UserProvider } from "@/components/user-provider";
 
 describe("AuthenticatedLayout", () => {
   beforeEach(() => {
@@ -52,7 +53,7 @@ describe("AuthenticatedLayout", () => {
     expect(mockRedirect).toHaveBeenCalledWith("/login");
   });
 
-  it("renders children wrapped in UserProvider when user is authenticated", async () => {
+  it("wraps children in UserProvider with correct props", async () => {
     mockGetUser.mockResolvedValue({
       data: {
         user: {
@@ -70,17 +71,17 @@ describe("AuthenticatedLayout", () => {
       children: "dashboard content" as unknown as React.ReactNode,
     });
 
-    // Check that result is a React element with expected UserProvider props
-    expect(result).toBeTruthy();
-    expect(React.isValidElement(result)).toBe(true);
-    if (React.isValidElement(result)) {
-      expect(result.props).toMatchObject({
+    // The result is a React element with UserProvider as the type
+    const element = result as React.ReactElement;
+    expect(element.type).toBe(UserProvider);
+    expect(element.props).toEqual(
+      expect.objectContaining({
         displayName: "Test User",
         avatarUrl: "https://example.com/avatar.jpg",
         email: "test@example.com",
         children: "dashboard content",
-      });
-    }
+      })
+    );
     expect(mockRedirect).not.toHaveBeenCalled();
   });
 
@@ -99,13 +100,14 @@ describe("AuthenticatedLayout", () => {
       children: "content" as unknown as React.ReactNode,
     });
 
-    expect(result).toBeTruthy();
-    if (React.isValidElement(result)) {
-      expect(result.props).toMatchObject({
+    const element = result as React.ReactElement;
+    expect(element.type).toBe(UserProvider);
+    expect(element.props).toEqual(
+      expect.objectContaining({
         displayName: "test@example.com",
         email: "test@example.com",
-      });
-    }
+      })
+    );
     expect(mockRedirect).not.toHaveBeenCalled();
   });
 
@@ -124,10 +126,56 @@ describe("AuthenticatedLayout", () => {
       children: "content" as unknown as React.ReactNode,
     });
 
-    expect(result).toBeTruthy();
-    if (React.isValidElement(result)) {
-      expect(result.props.displayName).toBe("User");
-      expect(result.props.email).toBeUndefined();
-    }
+    const element = result as React.ReactElement;
+    expect(element.type).toBe(UserProvider);
+    expect(element.props).toEqual(
+      expect.objectContaining({
+        displayName: "User",
+        email: undefined,
+      })
+    );
+  });
+
+  it("passes avatarUrl from user_metadata.picture when avatar_url is absent", async () => {
+    mockGetUser.mockResolvedValue({
+      data: {
+        user: {
+          id: "123",
+          email: "test@example.com",
+          user_metadata: {
+            full_name: "Test User",
+            picture: "https://example.com/picture.jpg",
+          },
+        },
+      },
+    });
+
+    const result = await AuthenticatedLayout({
+      children: "content" as unknown as React.ReactNode,
+    });
+
+    const element = result as React.ReactElement;
+    expect(element.props.avatarUrl).toBe("https://example.com/picture.jpg");
+  });
+
+  it("prefers user_metadata.name over email for display name", async () => {
+    mockGetUser.mockResolvedValue({
+      data: {
+        user: {
+          id: "123",
+          email: "test@example.com",
+          user_metadata: {
+            name: "Display Name",
+          },
+        },
+      },
+    });
+
+    const result = await AuthenticatedLayout({
+      children: "content" as unknown as React.ReactNode,
+    });
+
+    const element = result as React.ReactElement;
+    expect(element.props.displayName).toBe("Display Name");
   });
 });
