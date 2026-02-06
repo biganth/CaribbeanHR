@@ -1,14 +1,25 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
 
-// All vi.mock factories must use inline functions (no referencing const above)
-vi.mock("next/link", () => ({
-  default: (props: Record<string, unknown>) =>
-    React.createElement("a", { href: props.href, ...props }),
-}));
+const { mockAppShell, mockSetTheme } = vi.hoisted(() => {
+  const React = require("react");
+  return {
+    mockAppShell: vi.fn(({ children, headerChildren, ...props }: Record<string, unknown>) =>
+      React.createElement("div", { "data-testid": "app-shell", ...props },
+        React.createElement("div", { "data-testid": "header-children" }, headerChildren as React.ReactNode),
+        children as React.ReactNode
+      )
+    ),
+    mockSetTheme: vi.fn(),
+  };
+});
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
+}));
+
+vi.mock("next-themes", () => ({
+  useTheme: () => ({ setTheme: mockSetTheme, theme: "light" }),
 }));
 
 vi.mock("@/features/notifications/components/notification-bell", () => ({
@@ -16,113 +27,16 @@ vi.mock("@/features/notifications/components/notification-bell", () => ({
     React.createElement("div", { "data-testid": "notification-bell", ...props })),
 }));
 
-vi.mock("@/components/layout/header", () => ({
-  Header: vi.fn(({ children, ...props }: Record<string, unknown>) =>
-    React.createElement("header", { "data-testid": "header", ...props }, children as React.ReactNode)),
-}));
-
-vi.mock("@/components/layout/search", () => ({
-  Search: vi.fn(() => React.createElement("div", { "data-testid": "search" })),
-}));
-
-vi.mock("@/components/layout/search-provider", () => ({
-  SearchProvider: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("div", { "data-testid": "search-provider" }, children)),
+vi.mock("@/components/layout/app-shell", () => ({
+  AppShell: mockAppShell,
 }));
 
 vi.mock("@/components/layout/command-menu", () => ({
-  CommandMenu: vi.fn((props: Record<string, unknown>) =>
-    React.createElement("div", { "data-testid": "command-menu", ...props })),
-}));
-
-const mockSetTheme = vi.fn();
-vi.mock("next-themes", () => ({
-  useTheme: () => ({ setTheme: mockSetTheme, theme: "light" }),
-}));
-
-vi.mock("@/components/theme-switch", () => ({
-  ThemeSwitch: vi.fn(() => React.createElement("div", { "data-testid": "theme-switch" })),
-}));
-
-vi.mock("@/components/layout/profile-dropdown", () => ({
-  ProfileDropdown: vi.fn(() => React.createElement("div", { "data-testid": "profile-dropdown" })),
-}));
-
-vi.mock("@/components/layout/nav-user", () => ({
-  NavUser: vi.fn(() => React.createElement("div", { "data-testid": "nav-user" })),
-}));
-
-vi.mock("@/components/ui/sidebar", () => ({
-  Sidebar: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("nav", { "data-testid": "sidebar" }, children)),
-  SidebarContent: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("div", { "data-testid": "sidebar-content" }, children)),
-  SidebarGroup: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("div", { "data-testid": "sidebar-group" }, children)),
-  SidebarGroupContent: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("div", { "data-testid": "sidebar-group-content" }, children)),
-  SidebarGroupLabel: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("span", { "data-testid": "sidebar-group-label" }, children)),
-  SidebarHeader: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("div", { "data-testid": "sidebar-header" }, children)),
-  SidebarMenu: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("ul", { "data-testid": "sidebar-menu" }, children)),
-  SidebarMenuButton: vi.fn(({ children, ...props }: Record<string, unknown>) =>
-    React.createElement("button", props, children as React.ReactNode)),
-  SidebarMenuItem: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("li", { "data-testid": "sidebar-menu-item" }, children)),
-  SidebarProvider: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("div", { "data-testid": "sidebar-provider" }, children)),
-  SidebarInset: vi.fn(({ children, ...props }: Record<string, unknown>) =>
-    React.createElement("div", { "data-testid": "sidebar-inset", ...props }, children as React.ReactNode)),
-  SidebarFooter: vi.fn(({ children }: { children: React.ReactNode }) =>
-    React.createElement("div", { "data-testid": "sidebar-footer" }, children)),
-  SidebarRail: vi.fn(() => React.createElement("div", { "data-testid": "sidebar-rail" })),
+  CommandMenu: vi.fn(),
 }));
 
 import AdminLayout from "./layout";
-import { CommandMenu } from "@/components/layout/command-menu";
-import { SearchProvider } from "@/components/layout/search-provider";
-import { Header } from "@/components/layout/header";
-import { Search } from "@/components/layout/search";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
-import { ThemeSwitch } from "@/components/theme-switch";
-import { ProfileDropdown } from "@/components/layout/profile-dropdown";
-import { NavUser } from "@/components/layout/nav-user";
-import {
-  SidebarProvider,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenuItem,
-  SidebarFooter,
-  SidebarRail,
-  SidebarInset,
-} from "@/components/ui/sidebar";
-
-// Helper to find elements by type in a React element tree
-function findByType(element: React.ReactElement, type: Function): React.ReactElement | null {
-  if (element.type === type) return element;
-  const children = React.Children.toArray(element.props.children);
-  for (const child of children) {
-    if (React.isValidElement(child)) {
-      const found = findByType(child, type);
-      if (found) return found;
-    }
-  }
-  return null;
-}
-
-function findAllByType(element: React.ReactElement, type: Function): React.ReactElement[] {
-  const results: React.ReactElement[] = [];
-  if (element.type === type) results.push(element);
-  const children = React.Children.toArray(element.props.children);
-  for (const child of children) {
-    if (React.isValidElement(child)) {
-      results.push(...findAllByType(child, type));
-    }
-  }
-  return results;
-}
 
 describe("AdminLayout", () => {
   beforeEach(() => {
@@ -134,120 +48,86 @@ describe("AdminLayout", () => {
     return AdminLayout({ children: child }) as React.ReactElement;
   }
 
-  it("wraps everything in SearchProvider", () => {
+  it("renders AppShell with correct title and subtitle", () => {
     const result = render();
-    expect(result.type).toBe(SearchProvider);
+    // The returned element's type is the mock, props contain what we passed
+    expect(result.type).toBe(mockAppShell);
+    expect(result.props.title).toBe("Poultry Pro");
+    expect(result.props.subtitle).toBe("Human Resources");
   });
 
-  it("renders SidebarProvider inside SearchProvider", () => {
+  it("passes Bird icon to AppShell", () => {
     const result = render();
-    const sidebarProvider = findByType(result, SidebarProvider);
-    expect(sidebarProvider).not.toBeNull();
+    expect(result.props.icon).toBeDefined();
+    // Lucide icons are forwardRef objects with a render function
+    expect(typeof result.props.icon === "function" || typeof result.props.icon === "object").toBe(true);
   });
 
-  it("renders Header with Search, NotificationBell, ThemeSwitch, and ProfileDropdown", () => {
+  it("passes two nav groups: HR Module and Settings", () => {
     const result = render();
-    const header = findByType(result, Header);
-    expect(header).not.toBeNull();
-    expect(header!.props.fixed).toBe(true);
-
-    // Header children: Search + div with NotificationBell, ThemeSwitch, ProfileDropdown
-    const headerChildren = React.Children.toArray(header!.props.children);
-    expect(headerChildren).toHaveLength(2);
-
-    // First child is Search
-    const search = headerChildren[0] as React.ReactElement;
-    expect(search.type).toBe(Search);
-
-    // Second child is the toolbar div
-    const toolbar = headerChildren[1] as React.ReactElement;
-    const toolbarChildren = React.Children.toArray(toolbar.props.children);
-    expect(toolbarChildren).toHaveLength(3);
-    expect((toolbarChildren[0] as React.ReactElement).type).toBe(NotificationBell);
-    expect((toolbarChildren[1] as React.ReactElement).type).toBe(ThemeSwitch);
-    expect((toolbarChildren[2] as React.ReactElement).type).toBe(ProfileDropdown);
+    expect(result.props.navGroups).toHaveLength(2);
+    expect(result.props.navGroups[0].title).toBe("HR Module");
+    expect(result.props.navGroups[1].title).toBe("Settings");
   });
 
-  it("renders NavUser in SidebarFooter", () => {
+  it("passes 16 HR menu items and 4 settings items", () => {
     const result = render();
-    const footer = findByType(result, SidebarFooter);
-    expect(footer).not.toBeNull();
-
-    const navUser = findByType(footer!, NavUser);
-    expect(navUser).not.toBeNull();
+    expect(result.props.navGroups[0].items).toHaveLength(16);
+    expect(result.props.navGroups[1].items).toHaveLength(4);
   });
 
-  it("renders SidebarRail", () => {
+  it("passes two command nav groups", () => {
     const result = render();
-    const rail = findByType(result, SidebarRail);
-    expect(rail).not.toBeNull();
+    expect(result.props.commandNavGroups).toHaveLength(2);
+    expect(result.props.commandNavGroups[0].title).toBe("HR Module");
+    expect(result.props.commandNavGroups[1].title).toBe("Settings");
   });
 
-  it("renders two sidebar groups: HR Module and Settings", () => {
+  it("passes correct command nav items", () => {
     const result = render();
-    const groups = findAllByType(result, SidebarGroup);
-    expect(groups.length).toBe(2);
-
-    const labels = findAllByType(result, SidebarGroupLabel);
-    const labelTexts = labels.map((l) => {
-      const children = React.Children.toArray(l.props.children);
-      return children[0];
-    });
-    expect(labelTexts).toContain("HR Module");
-    expect(labelTexts).toContain("Settings");
-  });
-
-  it("renders 4 settings menu items in the Settings group", () => {
-    const result = render();
-    const groups = findAllByType(result, SidebarGroup);
-    const settingsGroup = groups[1];
-
-    const menuItems = findAllByType(settingsGroup, SidebarMenuItem);
-    expect(menuItems.length).toBe(4);
-  });
-
-  it("renders 16 HR menu items", () => {
-    const result = render();
-    const groups = findAllByType(result, SidebarGroup);
-    const hrGroup = groups[0];
-    const menuItems = findAllByType(hrGroup, SidebarMenuItem);
-    expect(menuItems.length).toBe(16);
-  });
-
-  it("renders children in main content area", () => {
-    const result = render();
-    const inset = findByType(result, SidebarInset);
-    expect(inset).not.toBeNull();
-
-    const children = React.Children.toArray(inset!.props.children);
-    const main = children[1] as React.ReactElement;
-    expect(main.type).toBe("main");
-
-    const mainChildren = React.Children.toArray(main.props.children);
-    const childDiv = mainChildren[0] as React.ReactElement;
-    expect(childDiv.props.children).toBe("Page Content");
-  });
-
-  it("renders CommandMenu with nav groups and theme change handler", () => {
-    const result = render();
-    const commandMenu = findByType(result, CommandMenu);
-    expect(commandMenu).not.toBeNull();
-    expect(commandMenu!.props.navGroups).toHaveLength(2);
-    expect(commandMenu!.props.navGroups[0].title).toBe("HR Module");
-    expect(commandMenu!.props.navGroups[1].title).toBe("Settings");
-    expect(commandMenu!.props.onThemeChange).toBe(mockSetTheme);
-  });
-
-  it("passes correct nav items to CommandMenu", () => {
-    const result = render();
-    const commandMenu = findByType(result, CommandMenu);
-    const hrItems = commandMenu!.props.navGroups[0].items;
+    const hrItems = result.props.commandNavGroups[0].items;
     expect(hrItems[0]).toEqual(
       expect.objectContaining({ title: "Dashboard", url: "/dashboard" })
     );
-    const settingsItems = commandMenu!.props.navGroups[1].items;
+    const settingsItems = result.props.commandNavGroups[1].items;
     expect(settingsItems[0]).toEqual(
       expect.objectContaining({ title: "Settings", url: "/settings" })
     );
+  });
+
+  it("passes NotificationBell as headerChildren", () => {
+    const result = render();
+    const headerChildren = result.props.headerChildren;
+    expect(React.isValidElement(headerChildren)).toBe(true);
+    expect((headerChildren as React.ReactElement).type).toBe(NotificationBell);
+  });
+
+  it("renders children inside AppShell", () => {
+    const result = render();
+    const children = React.Children.toArray(result.props.children);
+    const content = children[0] as React.ReactElement;
+    expect(content.props.children).toBe("Page Content");
+  });
+
+  it("HR Module isActive handles dashboard exact match", () => {
+    const result = render();
+    const hrGroup = result.props.navGroups[0];
+    expect(hrGroup.isActive("/dashboard", "/dashboard")).toBe(true);
+    expect(hrGroup.isActive("/dashboard/foo", "/dashboard")).toBe(false);
+  });
+
+  it("HR Module isActive handles documents vs signatures", () => {
+    const result = render();
+    const hrGroup = result.props.navGroups[0];
+    expect(hrGroup.isActive("/documents", "/documents")).toBe(true);
+    expect(hrGroup.isActive("/documents/123", "/documents")).toBe(true);
+    expect(hrGroup.isActive("/documents/signatures", "/documents")).toBe(false);
+  });
+
+  it("Settings isActive uses exact match", () => {
+    const result = render();
+    const settingsGroup = result.props.navGroups[1];
+    expect(settingsGroup.isActive("/settings", "/settings")).toBe(true);
+    expect(settingsGroup.isActive("/settings/foo", "/settings")).toBe(false);
   });
 });

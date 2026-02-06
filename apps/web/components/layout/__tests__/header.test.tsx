@@ -81,8 +81,12 @@ describe("Header", () => {
 
     // Check header className contains expected classes
     const headerClass: string = result.props.className;
-    expect(headerClass).toContain("flex h-16 shrink-0");
-    expect(headerClass).toContain("sticky top-0 z-50 bg-background");
+    expect(headerClass).toContain("flex");
+    expect(headerClass).toContain("h-16");
+    expect(headerClass).toContain("shrink-0");
+    expect(headerClass).toContain("peer/header");
+    expect(headerClass).toContain("sticky");
+    expect(headerClass).toContain("top-0");
 
     // Check inner div
     const innerDiv = result.props.children;
@@ -92,7 +96,7 @@ describe("Header", () => {
     const innerChildren = innerDiv.props.children;
     expect(innerChildren).toHaveLength(3);
 
-    // SidebarTrigger — element type is the mock function, props are what Header passed
+    // SidebarTrigger
     expect(innerChildren[0].type).toBe(MockSidebarTrigger);
     expect(innerChildren[0].props.variant).toBe("outline");
     expect(innerChildren[0].props.className).toContain("max-md:scale-125");
@@ -112,12 +116,13 @@ describe("Header", () => {
     const result = (Header as Function)({ fixed: false, children: null });
 
     const headerClass: string = result.props.className;
-    expect(headerClass).toContain("flex h-16 shrink-0");
+    expect(headerClass).toContain("flex");
+    expect(headerClass).toContain("h-16");
     expect(headerClass).not.toContain("sticky");
-    expect(headerClass).not.toContain("z-50");
+    expect(headerClass).not.toContain("peer/header");
   });
 
-  it("applies shadow classes when scrolled past threshold with fixed", async () => {
+  it("applies shadow class when scrolled past threshold with fixed", async () => {
     const Header = await getHeader();
 
     // Set offset > 10 by pre-setting state value
@@ -127,7 +132,8 @@ describe("Header", () => {
     const result = (Header as Function)({ fixed: true, children: null });
 
     const headerClass: string = result.props.className;
-    expect(headerClass).toContain("shadow-sm backdrop-blur");
+    expect(headerClass).toContain("shadow");
+    expect(headerClass).not.toContain("shadow-none");
   });
 
   it("does not apply shadow classes when scrolled past threshold without fixed", async () => {
@@ -139,7 +145,6 @@ describe("Header", () => {
     const result = (Header as Function)({ fixed: false, children: null });
 
     const headerClass: string = result.props.className;
-    expect(headerClass).not.toContain("shadow-sm");
     expect(headerClass).not.toContain("backdrop-blur");
   });
 

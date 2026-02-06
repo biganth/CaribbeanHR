@@ -21,14 +21,21 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
   return (
     <header
       className={cn(
-        "flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear",
-        fixed && "sticky top-0 z-50 bg-background",
-        offset > 10 && fixed && "shadow-sm backdrop-blur",
+        "z-50 flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear",
+        fixed && "peer/header sticky top-0 w-[inherit] bg-background",
+        offset > 10 && fixed ? "shadow" : "shadow-none",
         className
       )}
       {...props}
     >
-      <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
+      <div
+        className={cn(
+          "flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6",
+          offset > 10 &&
+            fixed &&
+            "after:absolute after:inset-0 after:-z-10 after:bg-background/80 after:backdrop-blur-lg"
+        )}
+      >
         <SidebarTrigger variant="outline" className="max-md:scale-125" />
         <Separator orientation="vertical" className="mx-2 h-6" />
         {children}
