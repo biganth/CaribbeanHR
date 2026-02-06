@@ -1038,7 +1038,7 @@ INSERT INTO hr_public_holidays (id, org_id, name, date, year, is_observed, obser
   (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'National Heroes Day', '2027-04-28', 2027, true, NULL, 'Barbados', true),
   (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Labour Day', '2027-05-01', 2027, true, NULL, 'Barbados', true),
   (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Whit Monday', '2027-05-17', 2027, true, NULL, 'Barbados', true),
-  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Emancipation Day', '2027-08-01', 2027, true, true, '2027-08-02', 'Barbados', true),
+  (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Emancipation Day', '2027-08-01', 2027, true, '2027-08-02', 'Barbados', true),
   (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Kadooment Day', '2027-08-02', 2027, true, NULL, 'Barbados', true),
   (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Independence Day', '2027-11-30', 2027, true, NULL, 'Barbados', true),
   (gen_random_uuid(), '00000000-0000-0000-0000-000000000001', 'Christmas Day', '2027-12-25', 2027, true, NULL, 'Barbados', true),
