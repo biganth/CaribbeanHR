@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { createBrowserClient } from "@poultry-pro/auth";
+import { createBrowserClient } from "@poultry-pro/auth/client";
 import {
   AlertDialog,
   AlertDialogAction,

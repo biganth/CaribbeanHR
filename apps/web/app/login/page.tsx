@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createBrowserClient } from "@poultry-pro/auth/src/client";
+import { createBrowserClient } from "@poultry-pro/auth/client";
 import { Button } from "@/components/ui/button";
 
 export default function LoginPage() {
