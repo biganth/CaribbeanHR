@@ -153,11 +153,11 @@ export function FeedMillOverview() {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={salesData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="day" tick={{ fontSize: 12 }} tickLine={{ stroke: "hsl(var(--border))" }} />
+                    <XAxis dataKey="day" tick={{ fontSize: 12 }} tickLine={{ stroke: "var(--border)" }} />
                     <YAxis
                       tick={{ fontSize: 12 }}
-                      tickLine={{ stroke: "hsl(var(--border))" }}
-                      axisLine={{ stroke: "hsl(var(--border))" }}
+                      tickLine={{ stroke: "var(--border)" }}
+                      axisLine={{ stroke: "var(--border)" }}
                     />
                     <ChartTooltip content={<ChartTooltipContent />} />
                     <Line
@@ -186,11 +186,11 @@ export function FeedMillOverview() {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={productionData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="day" tick={{ fontSize: 12 }} tickLine={{ stroke: "hsl(var(--border))" }} />
+                    <XAxis dataKey="day" tick={{ fontSize: 12 }} tickLine={{ stroke: "var(--border)" }} />
                     <YAxis
                       tick={{ fontSize: 12 }}
-                      tickLine={{ stroke: "hsl(var(--border))" }}
-                      axisLine={{ stroke: "hsl(var(--border))" }}
+                      tickLine={{ stroke: "var(--border)" }}
+                      axisLine={{ stroke: "var(--border)" }}
                     />
                     <ChartTooltip content={<ChartTooltipContent />} />
                     <Line

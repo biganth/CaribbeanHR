@@ -20,8 +20,8 @@ import {
 } from "@/components/ui/chart";
 
 const chartConfig: ChartConfig = {
-  hires: { label: "Hires", color: "hsl(var(--chart-1))" },
-  terminations: { label: "Terminations", color: "hsl(var(--chart-3))" },
+  hires: { label: "Hires", color: "var(--chart-1)" },
+  terminations: { label: "Terminations", color: "var(--chart-3)" },
 };
 
 interface TurnoverReportProps {

@@ -19,8 +19,8 @@ import {
 } from "@/components/ui/chart";
 
 const chartConfig: ChartConfig = {
-  requestCount: { label: "Requests", color: "hsl(var(--chart-1))" },
-  totalDays: { label: "Total Days", color: "hsl(var(--chart-2))" },
+  requestCount: { label: "Requests", color: "var(--chart-1)" },
+  totalDays: { label: "Total Days", color: "var(--chart-2)" },
 };
 
 interface TimeOffReportProps {

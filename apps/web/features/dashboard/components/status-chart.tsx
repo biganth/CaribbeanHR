@@ -11,11 +11,11 @@ import {
 } from "@/components/ui/chart";
 
 const STATUS_COLORS: Record<string, string> = {
-  active: "hsl(var(--chart-1))",
-  on_leave: "hsl(var(--chart-2))",
-  terminated: "hsl(var(--chart-3))",
-  inactive: "hsl(var(--chart-4))",
-  suspended: "hsl(var(--chart-5))",
+  active: "var(--chart-1)",
+  on_leave: "var(--chart-2)",
+  terminated: "var(--chart-3)",
+  inactive: "var(--chart-4)",
+  suspended: "var(--chart-5)",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -43,7 +43,7 @@ export function StatusChart({ data }: StatusChartProps) {
     (acc, item) => {
       acc[item.status] = {
         label: STATUS_LABELS[item.status] ?? item.status,
-        color: STATUS_COLORS[item.status] ?? "hsl(var(--chart-1))",
+        color: STATUS_COLORS[item.status] ?? "var(--chart-1)",
       };
       return acc;
     },
@@ -67,7 +67,7 @@ export function StatusChart({ data }: StatusChartProps) {
           {data.map((entry) => (
             <Cell
               key={entry.status}
-              fill={STATUS_COLORS[entry.status] ?? "hsl(var(--chart-1))"}
+              fill={STATUS_COLORS[entry.status] ?? "var(--chart-1)"}
             />
           ))}
         </Pie>

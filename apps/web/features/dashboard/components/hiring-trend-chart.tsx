@@ -11,7 +11,7 @@ import {
 const chartConfig = {
   count: {
     label: "New Hires",
-    color: "hsl(var(--chart-1))",
+    color: "var(--chart-1)",
   },
 } satisfies ChartConfig;
 

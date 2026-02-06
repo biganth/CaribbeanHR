@@ -116,8 +116,8 @@ export function AppShell({
           )}
         >
           <Header fixed>
-            <Search />
             <div className="ml-auto flex items-center gap-2">
+              <Search />
               {headerChildren}
               <ThemeSwitch />
               <ProfileDropdown />
