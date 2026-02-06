@@ -13,6 +13,7 @@ Poultry Pro is an ERP system for poultry operations in Barbados/Caribbean, start
 
 ## Git Workflow
 
+- **ALWAYS `git pull origin main` before starting any work.** This ensures you have the latest code.
 - **Commit directly to main.** No feature branches or PRs unless explicitly requested.
 - A post-commit hook automatically runs build + tests + diff review in the background.
 - When the hook reports back, follow the review response protocol below.
