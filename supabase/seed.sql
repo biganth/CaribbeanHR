@@ -2120,3 +2120,35 @@ INSERT INTO hr_document_acknowledgments (
    NOW() - INTERVAL '9 days', '192.168.1.101', NULL,
    '00000000-0000-0000-0000-000000000001')
 ON CONFLICT DO NOTHING;
+
+-- ============================================================
+-- Auto-provision: link any existing auth user as admin
+-- ============================================================
+-- After `supabase start` + Google OAuth login, the auth.users row exists
+-- but profiles/user_roles are empty. This backfills them so the app works.
+INSERT INTO profiles (id, employee_id, email, role, org_id, created_at, updated_at)
+SELECT
+  u.id,
+  '50000000-0000-0000-0000-000000000001', -- David Browne (CEO)
+  u.email,
+  'admin',
+  '00000000-0000-0000-0000-000000000001',
+  NOW(), NOW()
+FROM auth.users u
+WHERE NOT EXISTS (SELECT 1 FROM profiles p WHERE p.id = u.id)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO user_roles (user_id, role, org_id, created_at)
+SELECT
+  u.id,
+  'admin',
+  '00000000-0000-0000-0000-000000000001',
+  NOW()
+FROM auth.users u
+WHERE NOT EXISTS (SELECT 1 FROM user_roles r WHERE r.user_id = u.id)
+ON CONFLICT DO NOTHING;
+
+-- Set org_id in JWT app_metadata so RLS policies work
+UPDATE auth.users
+SET raw_app_meta_data = raw_app_meta_data || '{"org_id": "00000000-0000-0000-0000-000000000001"}'::jsonb
+WHERE NOT (raw_app_meta_data ? 'org_id');
